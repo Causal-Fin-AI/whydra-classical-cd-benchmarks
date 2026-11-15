@@ -1,0 +1,298 @@
+{
+  "study": "2026-11-classical-cpu",
+  "source_project": {
+    "repository": "Causal-Fin-AI/whydra-experiments",
+    "figure_bundle_sha256": "35152893519dfac4132197ee763d17e33a657fca29cd840d685b807f923d6940"
+  },
+  "whydra": {
+    "repository": "Causal-Fin-AI/Whydra",
+    "revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+    "sha256": "0d51956440aeaf7587042097e7b7393f46b942d6ad812f9c4917e5714e72febe"
+  },
+  "dataset_generator": {
+    "python": "3.12.12",
+    "numpy": "2.4.4",
+    "networkx": "3.5",
+    "causal-learn": "0.1.4.8",
+    "scmgen": "0.10.0",
+    "scmgen_commit": "972c3c87b3ee473f9dcf3029889061593a04a358",
+    "source_sha256": "ced1d32ef990f621ea13addb82aa3562d88e06ed863239a31344ed4e7c9cc700",
+    "graph_code_sha256": "06f33d14aec373b5ce0170b9025c3194a45508684fe63dedb8102d155056d337",
+    "pag_code_sha256": "decc07d3734e08feb960be30f2d97d55539f446b9714bcdc68a584389ba7d82f",
+    "rng": "numpy SeedSequence with independent PCG64 graph/coefficient/sample/column streams"
+  },
+  "cloud_runtime": {
+    "image": "sha256:ae65a456131523301dce1c794604960c534a3d93a56495acf1a56124bf993cbd",
+    "requested_outer_base": "rocker/r-ver:4.5.2@sha256:fd4ccdd3a4a6f7ef805e2daeee2a0fe3bf126bc231f36351223baecf5a595a4c",
+    "libc": "glibc 2.39",
+    "r_version": "4.5.2",
+    "runner_revision": "a6b81054e3d8e451c86db2aa305035bb266b7488",
+    "runner_git_archive_sha256": "f8e8f892b4d31a3655dc3ad5cbcfdd736c45f841d2cc645864f7b98d852773fe",
+    "image_base_runner_revision": "e1778dfcb27b72f0f6acbbd13d19d07264118dc4",
+    "whydra_native_fisher": {
+      "sha256": "7758c14591200bc626c27e598c01380da907bcf69cc6a99f0ea427e2550c0441",
+      "math_compatible": true
+    },
+    "python": "3.12.12",
+    "peer_versions": {
+      "causal-learn": "0.1.4.8",
+      "pgmpy": "1.1.2",
+      "gCastle": "1.0.4",
+      "Andrey": "0.14.0",
+      "pcalg": "2.7-12",
+      "bnlearn-R": "5.2.1",
+      "py-tetrad_revision": "3fbec97c6cfb20999150785c2265a42c43759513",
+      "jar_sha256": "0ed834a888dabdd4735b107c646d3c8c7cc7a6dcd4691aacd30bcc2c6affac8d"
+    },
+    "environment_output_sha256": {
+      "andrey": "5eb83a49c992a88392172520444cbdcaf6c22ebb4d5e7a775d267846843f672e",
+      "bnlearn-r": "3275fcf5dd9837d9f96f3a29365d9c194e343cd86eb413a1eded0dda9593c898",
+      "causal-learn": "69179bab5114f813ddabe315c69b251294bc9b4665f7cf721bbaebe907ffb04d",
+      "gcastle": "c4d2bdceea21a4ac3151996e7698dd9746f98bc66baa2d1c3fbfad1d66e69d2f",
+      "pcalg": "3275fcf5dd9837d9f96f3a29365d9c194e343cd86eb413a1eded0dda9593c898",
+      "pgmpy": "1bc5fe87b48184894b1251c0aa8d43818ee5c36a630bbaff5479a69beee39d11",
+      "tetrad": "70ddc4169089d44fe98992a91db415d1d951c908e6c368f02e2fd3105c97e80e",
+      "whydra": "6fd56b4235665bc0b19ac1e32d8dc486ae0c16892a919623a1087da83c31ca53"
+    }
+  },
+  "allocations": [
+    {
+      "phase": "serial",
+      "family": "blocks",
+      "graph_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fit_seed": 0,
+      "workers": [
+        1
+      ],
+      "settings": 110,
+      "instance_type": "c1.4",
+      "recipe": "recipes/serial-blocks-n100-s0-4.json",
+      "recipe_sha256": "9341da64adb388170688809b54af6239876bf6e42d063e52f61af6b4dc788f11",
+      "data_manifest_sha256": "afb767776e50fd51108b4bcb5772f16cf560c45f285228f6d12ff839a06541e3",
+      "input_tar_sha256": "b5898fb9350c272457cf3d5ffaf71c9feae37cdd0928572a7b1928ba10ddc773",
+      "result_tar_sha256": "0f9cfc683bb65a81d7021d1f08c952c3260547253bfca74348d7dec59b9c99c6"
+    },
+    {
+      "phase": "serial",
+      "family": "copying",
+      "graph_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fit_seed": 0,
+      "workers": [
+        1
+      ],
+      "settings": 110,
+      "instance_type": "c1.4",
+      "recipe": "recipes/serial-copying-n100-s0-4.json",
+      "recipe_sha256": "6632e438edd3c78692218694994ed574904467c6fa291fe5360983656885aa3c",
+      "data_manifest_sha256": "85a457a1f8ac56956be11f1f40531aca3f7364f336015c23646dcde5d626ac9c",
+      "input_tar_sha256": "c979231556cf80c2ba481fbe565227055e52246e65a84a402c72e38a6e19eb4c",
+      "result_tar_sha256": "e7a7c5ee5baac2648cc87c618245be30bae2008e77a9b201a0ae9b04ff727500"
+    },
+    {
+      "phase": "serial",
+      "family": "er",
+      "graph_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fit_seed": 0,
+      "workers": [
+        1
+      ],
+      "settings": 110,
+      "instance_type": "c1.4",
+      "recipe": "recipes/serial-er-n100-s0-4.json",
+      "recipe_sha256": "3c96edd2b2dc2c23475717cab4bcd7fd48c01a265c4e32f237a588839ebbe040",
+      "data_manifest_sha256": "e82d1046f37675d5648e56090c533378bf4761bdedc2994c17b6158c4a027da6",
+      "input_tar_sha256": "3796c18ca1f4a7355a1a04b41b14b3d6068451d096232a3dc483fd4ee3b89e4f",
+      "result_tar_sha256": "3d578d5a77e3e7526bd0b9627c850f3772a9e7169cb2749d80f06bd7af71d919"
+    },
+    {
+      "phase": "serial",
+      "family": "layered",
+      "graph_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fit_seed": 0,
+      "workers": [
+        1
+      ],
+      "settings": 110,
+      "instance_type": "c1.4",
+      "recipe": "recipes/serial-layered-n100-s0-4.json",
+      "recipe_sha256": "cf4435978e2c8b78de50053f0a5d7f96fa4821b306f3a8c07c12f2878a0b75de",
+      "data_manifest_sha256": "046906f5650d63ebf4e01aca44e0667be083b422db7aff7426a3ea16745ff565",
+      "input_tar_sha256": "e000cf00cd6bdaf2be21529fd01f5c665b27e41a3708f9c1d4f873dc5e88acda",
+      "result_tar_sha256": "ab4baed2d55e6b539362c291091c6490a7db3212fd3858c66301c854556c6059"
+    },
+    {
+      "phase": "serial",
+      "family": "scale_free",
+      "graph_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fit_seed": 0,
+      "workers": [
+        1
+      ],
+      "settings": 110,
+      "instance_type": "c1.4",
+      "recipe": "recipes/serial-scale-free-n100-s0-4.json",
+      "recipe_sha256": "2abaa2b3b82872629c9e48cb2445e837da68e926eac73c94b5fa464cc43fdfaf",
+      "data_manifest_sha256": "ce817fcedac4bc7145120d3bd6fc3aa22cec8b14e8195ac8ca869f2204286a69",
+      "input_tar_sha256": "a0aa69b9c8cfddf1b66cc9240c83b2c2eb3326156e614fd40264c7efe4a15625",
+      "result_tar_sha256": "a56e76be5cbb70a80e0150bd57355a6070a43cb9f3d686a88702e7aac41a7adf"
+    },
+    {
+      "phase": "pilot",
+      "family": "layered",
+      "graph_seeds": [
+        5
+      ],
+      "fit_seed": 0,
+      "workers": [
+        8,
+        32
+      ],
+      "settings": 38,
+      "instance_type": "c1.32",
+      "recipe": "recipes/pilot-layered-n500-s5-5.json",
+      "recipe_sha256": "8fda1e6f7ccc1b6e075d662269bb7248e384f25aa0f508b34371ad9df8718d51",
+      "data_manifest_sha256": "b853b437b9fe44a49941c9ae4f9a62c03fba56eee3808cc88b22ed8cb4b6f2bb",
+      "input_tar_sha256": "399a595e2c81a558aa56f459367793e63462c67925c22668636f968a3487d607",
+      "result_tar_sha256": "e8a67fa7ea2c0e50ad056db326672f4d16335583e45f74c0fab4ebff11cbf613"
+    },
+    {
+      "phase": "remainder",
+      "family": "layered",
+      "graph_seeds": [
+        5
+      ],
+      "fit_seed": 0,
+      "workers": [
+        8,
+        12,
+        16,
+        24
+      ],
+      "settings": 76,
+      "instance_type": "c1.32",
+      "recipe": "recipes/remainder-layered-n500-s5-5.json",
+      "recipe_sha256": "8895e05fa24cf4c2d69fae65674152a89200584e2cfea51b8dbbfdf51085263f",
+      "data_manifest_sha256": "b853b437b9fe44a49941c9ae4f9a62c03fba56eee3808cc88b22ed8cb4b6f2bb",
+      "input_tar_sha256": "399a595e2c81a558aa56f459367793e63462c67925c22668636f968a3487d607",
+      "result_tar_sha256": "06dc9804582869dd3dc80a0493bf0d7fe98036904d936d6757a919aebe5c615d"
+    },
+    {
+      "phase": "remainder",
+      "family": "layered",
+      "graph_seeds": [
+        6
+      ],
+      "fit_seed": 0,
+      "workers": [
+        8,
+        12,
+        16,
+        24,
+        32
+      ],
+      "settings": 95,
+      "instance_type": "c1.32",
+      "recipe": "recipes/remainder-layered-n500-s6-6.json",
+      "recipe_sha256": "94720c9dc445c2348f0c51c7c6038276fc246b6fd7b6fc2ccf3fa12550881d70",
+      "data_manifest_sha256": "b853b437b9fe44a49941c9ae4f9a62c03fba56eee3808cc88b22ed8cb4b6f2bb",
+      "input_tar_sha256": "399a595e2c81a558aa56f459367793e63462c67925c22668636f968a3487d607",
+      "result_tar_sha256": "db5925bb1c184542355435800faeba09a2787fa620a852fdd3bd129ad400cbcd"
+    },
+    {
+      "phase": "remainder",
+      "family": "layered",
+      "graph_seeds": [
+        7
+      ],
+      "fit_seed": 0,
+      "workers": [
+        8,
+        12,
+        16,
+        24,
+        32
+      ],
+      "settings": 95,
+      "instance_type": "c1.32",
+      "recipe": "recipes/remainder-layered-n500-s7-7.json",
+      "recipe_sha256": "04a8ef21f272325cfc09fbedb0180772adf0bb3bc955b5a720d5bf839ab86e80",
+      "data_manifest_sha256": "b853b437b9fe44a49941c9ae4f9a62c03fba56eee3808cc88b22ed8cb4b6f2bb",
+      "input_tar_sha256": "399a595e2c81a558aa56f459367793e63462c67925c22668636f968a3487d607",
+      "result_tar_sha256": "4d2fee2620517d12a4a9139de7c66514f639c9bd39dbf8d660c50bc285b900e1"
+    },
+    {
+      "phase": "remainder",
+      "family": "layered",
+      "graph_seeds": [
+        8
+      ],
+      "fit_seed": 0,
+      "workers": [
+        8,
+        12,
+        16,
+        24,
+        32
+      ],
+      "settings": 95,
+      "instance_type": "c1.32",
+      "recipe": "recipes/remainder-layered-n500-s8-8.json",
+      "recipe_sha256": "bb7657713917f289a2b1f5fa47e9c9772b550cba69d3ec0825017613cad5c25d",
+      "data_manifest_sha256": "b853b437b9fe44a49941c9ae4f9a62c03fba56eee3808cc88b22ed8cb4b6f2bb",
+      "input_tar_sha256": "399a595e2c81a558aa56f459367793e63462c67925c22668636f968a3487d607",
+      "result_tar_sha256": "d3716a75d76bf1aba6a649c7d2f5aadc87b0d694e1e4bf0188406477631ffc99"
+    },
+    {
+      "phase": "remainder",
+      "family": "layered",
+      "graph_seeds": [
+        9
+      ],
+      "fit_seed": 0,
+      "workers": [
+        8,
+        12,
+        16,
+        24,
+        32
+      ],
+      "settings": 95,
+      "instance_type": "c1.32",
+      "recipe": "recipes/remainder-layered-n500-s9-9.json",
+      "recipe_sha256": "7f20bbd3a751c85a6efdf7cf5f5a25c2031e667f949ff6b4b7abdc7cc43876cb",
+      "data_manifest_sha256": "b853b437b9fe44a49941c9ae4f9a62c03fba56eee3808cc88b22ed8cb4b6f2bb",
+      "input_tar_sha256": "399a595e2c81a558aa56f459367793e63462c67925c22668636f968a3487d607",
+      "result_tar_sha256": "8680e928d66f4b33b3e63c3d78e108e0d44e96158e3dc3de0bd20284ea771e6b"
+    }
+  ]
+}

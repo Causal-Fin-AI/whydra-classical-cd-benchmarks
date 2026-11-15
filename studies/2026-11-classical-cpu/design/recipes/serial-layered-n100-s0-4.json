@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "jobs": [
+    1
+  ],
+  "repeat_seeds": [
+    0
+  ],
+  "order_seed": 42,
+  "pc_last": false,
+  "limits": {
+    "timeout_seconds": 600,
+    "memory_fraction": 0.8,
+    "minimum_available_ram_bytes": 2147483648,
+    "minimum_disk_free_bytes": 5368709120,
+    "sample_seconds": 0.5,
+    "cpu_budget": 1,
+    "pids": 2048
+  },
+  "datasets": [
+    "topology_layered_n100_seed0",
+    "topology_layered_n100_seed1",
+    "topology_layered_n100_seed2",
+    "topology_layered_n100_seed3",
+    "topology_layered_n100_seed4"
+  ],
+  "libraries": {
+    "whydra": {
+      "algorithms": [
+        "PC",
+        "RAI",
+        "FCI",
+        "CFCI",
+        "RFCI",
+        "GFCI",
+        "FCI+"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "causal-learn": {
+      "algorithms": [
+        "PC",
+        "FCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "pgmpy": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "gcastle": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "andrey": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "pcalg": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "CFCI",
+        "RFCI",
+        "FCI+"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "tetrad": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "RFCI",
+        "GFCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "bnlearn-r": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    }
+  },
+  "reference_workers": 1,
+  "capture_native_graph": true,
+  "order": "comparison_pairs"
+}

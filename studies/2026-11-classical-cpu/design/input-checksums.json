@@ -1,0 +1,872 @@
+[
+  {
+    "id": "topology_blocks_n100_seed0",
+    "family": "blocks",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 0,
+    "streams": {
+      "coefficient": 2503503979,
+      "column": 1275641237,
+      "graph": 326823170,
+      "sample": 1840844003
+    },
+    "graph": {
+      "components": 4,
+      "depth": 6,
+      "edges": 144,
+      "max_neighbors": 7,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "825074d28b1e447aa65e61c38c3b4cfbfa0a4a9c8ecc41403b7d359a3790faa1",
+      "column-order.npy": "350e8a9f909b2b9f32906a7c7437a23e18462f01b70770cd50969780d2733518",
+      "data.npy": "7193d716febbd28ce4c01a94f0f9747e4f0f3a804cabd091f4a6ab8b73057ca7",
+      "data.csv": "6e2190ee500fdf04d3bbb5ceef3a3be81e56be76a49f2f521e666cd2ddce7bb2",
+      "scm.json": "6a7328a3a4ccccff9fe603e90a2163064878c0b485482151906dcbe2f0762c5a",
+      "truth_cpdag.json": "9886605eaad4274f2afc6665650bf05155c648ef0e000305145b058712735691",
+      "truth_pag.json": "25e01d0026031b206b8b3aeae3e61c445365002358aca0e5c1bfecdc0f18d1a0"
+    }
+  },
+  {
+    "id": "topology_blocks_n100_seed1",
+    "family": "blocks",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 1,
+    "streams": {
+      "coefficient": 2589747348,
+      "column": 2376029904,
+      "graph": 900790162,
+      "sample": 930096065
+    },
+    "graph": {
+      "components": 2,
+      "depth": 7,
+      "edges": 164,
+      "max_neighbors": 7,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "ff31d1d221e591c2c089d66cda00c90e10bcb711ad55408a75a104941b9572ce",
+      "column-order.npy": "c8c3bb4aaa9e53f6ea7ecf30d5b942711201f993021557cffa45143f8120b31e",
+      "data.npy": "669e148b524caea47f450181f61a33602305c253f9bef5591633dac1f49a3c4d",
+      "data.csv": "b9328d388037f16563d8fca50a5ca198940d46dc7efcbf9c38cf22e6b79356fe",
+      "scm.json": "f04c66a01824ebefb95a57c132bae2f5213ee124ee8b127854831fa3fc2a8d82",
+      "truth_cpdag.json": "c4de7dd9d36038a73f224642a6414c6dfccc535cd80f038e58b779353552136b",
+      "truth_pag.json": "fcf019d8d75e4134895a95d5544da7391928b401cebe23d25d22fcbab31b78b5"
+    }
+  },
+  {
+    "id": "topology_blocks_n100_seed2",
+    "family": "blocks",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 2,
+    "streams": {
+      "coefficient": 401153660,
+      "column": 2861921856,
+      "graph": 2479878896,
+      "sample": 44648337
+    },
+    "graph": {
+      "components": 2,
+      "depth": 10,
+      "edges": 187,
+      "max_neighbors": 8,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "484a2538b03ed1b5c9e553e51f099264aa5cce3e9f86a34e5dd4e5e9c413f20a",
+      "column-order.npy": "696873ad3e652914b11a865ea86a34b54a5acb1e26528a36365c2b4683e5d86f",
+      "data.npy": "60666320b27ebbc67c1273fbfde321e89f8761d843d400780c1bc13fb536ac79",
+      "data.csv": "642ff8687c3d7380b1e05ad6967206e1281483e16eb1b2ae3bd0ea4e20ecb2bd",
+      "scm.json": "3ba8185898eee9d599e60ea22989b27e9fb9f8bfa38a2fbeeb320c5931e2f4c1",
+      "truth_cpdag.json": "3b7c9a1de43154e4c1d6ff47b4a4c8572afb8f04044a5d58b94b56fdb504cc87",
+      "truth_pag.json": "2e14d0977862395fcf81cb81d6857860992866f326ad5c4ce856dcb37473334e"
+    }
+  },
+  {
+    "id": "topology_blocks_n100_seed3",
+    "family": "blocks",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 3,
+    "streams": {
+      "coefficient": 980143486,
+      "column": 440826968,
+      "graph": 1463417652,
+      "sample": 885187663
+    },
+    "graph": {
+      "components": 3,
+      "depth": 7,
+      "edges": 185,
+      "max_neighbors": 8,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "2e33903e31583c7bf97b1d32113d9b167ef9517e565a9d18a600c326c624bdb2",
+      "column-order.npy": "3c23de1e6f86520f4add525c85e749fa54495b400b7c417924812ed54dbf65b8",
+      "data.npy": "ab5cf000a8123caf8063d508b6162536fbd1a5350a9002fccd692d756ff0ce60",
+      "data.csv": "f31367b9def48216af2e41a620527147ee8e9fa42a9e1c7b47e4d44b96317cea",
+      "scm.json": "f38fbdc36ecfdb8862a7d4f9b6a351748b621ad132f7f8d01a1dc4f3216b0f02",
+      "truth_cpdag.json": "ae33c2ece86fa53a5686d41ec13ef2eaa2a2a6c4c9c113a3dba59b598ed52e95",
+      "truth_pag.json": "633b6f5ae1183bcdbe5d6d6c2a6431743e174edc5dbc9efee76f672625ffb5a0"
+    }
+  },
+  {
+    "id": "topology_blocks_n100_seed4",
+    "family": "blocks",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 4,
+    "streams": {
+      "coefficient": 429974027,
+      "column": 142694835,
+      "graph": 3019289773,
+      "sample": 4244365151
+    },
+    "graph": {
+      "components": 4,
+      "depth": 7,
+      "edges": 206,
+      "max_neighbors": 11,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "049e21363ab7df7f938308f2f80c2230345dc45e41e09a2972b99d5a189af044",
+      "column-order.npy": "2d9046981cb3124c39091c632a63944a500776adc49bce3ecf84951287f528e9",
+      "data.npy": "4d7370e6a9231c32572454992332edcd1685e5187f16d6784ecbde085c337d32",
+      "data.csv": "24815579c6df4b35dcd94d05e6c79f7f832877ca7668c5a09c3a7e2913a8892e",
+      "scm.json": "07d9e800d8fb5842c7af0ec4c9f0ddf6947535034845936e80d67e1fb5245fe2",
+      "truth_cpdag.json": "b51c9ce06736ef97fb7f9b722a17092054f12901955d193104cf31b41ca9a31f",
+      "truth_pag.json": "d7a5b22663027e58854519dde49fdfaad48269867878a7384ba55fb0bac94260"
+    }
+  },
+  {
+    "id": "topology_copying_n100_seed0",
+    "family": "copying",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 0,
+    "streams": {
+      "coefficient": 1789983263,
+      "column": 2037686901,
+      "graph": 685925361,
+      "sample": 965184548
+    },
+    "graph": {
+      "components": 4,
+      "depth": 4,
+      "edges": 132,
+      "max_neighbors": 69,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "832230e8369de9d1d35977080ce82adc2748fcf716dc9830dc128f3f120f4d1f",
+      "column-order.npy": "daa36f243b462540607d603d0394ec99b73d1a11afeda05345dbc3ffa1bb3d60",
+      "data.npy": "eec23abfa94baabbdcf64175e65d89fb1eab50859570726361055f01246c6e38",
+      "data.csv": "947bf27a193ec190537fa56026a188c18dd9885ba32242976e60fedf49d083a0",
+      "scm.json": "a7dd2e4f219d8abe10c27644246f64c54b76ace238916c88b0051b716a5b6bbf",
+      "truth_cpdag.json": "048fd1025c1a5f8837022754300a308e42cb748be678e6f8d9cc942c2d939840",
+      "truth_pag.json": "70867df8c612639ebeab58c2fd967a3d718fbe92d491dfae1437c49acb9a1ac2"
+    }
+  },
+  {
+    "id": "topology_copying_n100_seed1",
+    "family": "copying",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 1,
+    "streams": {
+      "coefficient": 1337033435,
+      "column": 2475717154,
+      "graph": 3867636192,
+      "sample": 2249403867
+    },
+    "graph": {
+      "components": 5,
+      "depth": 5,
+      "edges": 132,
+      "max_neighbors": 36,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "dfd4a7bffa42f8b316ad543cd3e436da86b282a7cb78e8798fa8683cf954ddab",
+      "column-order.npy": "6dcc6571e8a7e894863633ee17f190f667c1013bbe6e817e0fdf7226ba19ccdf",
+      "data.npy": "6e6c0a90d1201dd363e7d721f07d51bc138b4a1b6cb20fb22f5680d5fd45de86",
+      "data.csv": "a3d6a1744854446061a9e9355ffc18ebfc3ef9ec9b0cdeeff00303365bfbf3df",
+      "scm.json": "3caaf11e4b492da0eab04f1ad42b54d2ed20ee0c1861dcde525046e114c83d12",
+      "truth_cpdag.json": "52ebca26a4fdb6a7ea2cb41852f5b7b7fc0266d1d46ee15840d58719446304d0",
+      "truth_pag.json": "abbbe86566aedc4f7f26c25ae9ec9a9dc1507f82ed37cc1778a803ba6d8f637e"
+    }
+  },
+  {
+    "id": "topology_copying_n100_seed2",
+    "family": "copying",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 2,
+    "streams": {
+      "coefficient": 2939235055,
+      "column": 3086847464,
+      "graph": 246900872,
+      "sample": 3266113237
+    },
+    "graph": {
+      "components": 4,
+      "depth": 3,
+      "edges": 124,
+      "max_neighbors": 48,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "502742c549e4cacef84145e78fff34b241522b61b677acd0ff6c6c2ce3444495",
+      "column-order.npy": "3cb3a571fa706e49f1aec23666e5bae6f83d8d54e43f6c5ee5deee2d1389777d",
+      "data.npy": "da484905b85ec0733ab6b7f2c625bf44bc7a7d4eede46d566778f371781aa8cd",
+      "data.csv": "6ff0dedba8a16392f91465e9860bfab15ea604bd99a6da76b345295b53f323ac",
+      "scm.json": "c60897b9dc0a6fb19598695085c7c1ac6509ebd39af6c322239d2fd1ef4eb381",
+      "truth_cpdag.json": "6cfc3c7eab021a3a95065554379c6f7fc10e91c469f7125cb2cef890f3f934c0",
+      "truth_pag.json": "1ecefebf453df13a19be0f02fd94a5f975e7b38d658a5be8b1157cf7739e48eb"
+    }
+  },
+  {
+    "id": "topology_copying_n100_seed3",
+    "family": "copying",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 3,
+    "streams": {
+      "coefficient": 270189832,
+      "column": 539233764,
+      "graph": 3610269134,
+      "sample": 590073995
+    },
+    "graph": {
+      "components": 4,
+      "depth": 4,
+      "edges": 130,
+      "max_neighbors": 48,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "5ff683af58e301a84830d7f185238d15bf222383da5f6a59e4d3694346079231",
+      "column-order.npy": "081b174b996a6022f30ec6d366625fc2d9836fc343eadee4ce3721e579fe47c6",
+      "data.npy": "ad92260c81ecc898ad925feeab150ed47bf9735eac758f7d4e66cf0d9d5efe26",
+      "data.csv": "d95ea42f8c116aa98b76f32e74114860a391abc3d569772e621b9451b04e3598",
+      "scm.json": "ad3128a3c2dab612bb71cb05699da2b43a905255ef78506dcbd375dfcd01e93b",
+      "truth_cpdag.json": "98e6586bff8fd930e132472daa30f235eaee7258de9443985852810b6e7e17ee",
+      "truth_pag.json": "0fe08443ee66f58c487af3f71f4c0f2aa67836fba5fb63f7a7e17ccff9792f26"
+    }
+  },
+  {
+    "id": "topology_copying_n100_seed4",
+    "family": "copying",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 4,
+    "streams": {
+      "coefficient": 284192718,
+      "column": 2488815595,
+      "graph": 369444692,
+      "sample": 3408699995
+    },
+    "graph": {
+      "components": 4,
+      "depth": 3,
+      "edges": 127,
+      "max_neighbors": 61,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "591d862846b4d4eb36cb4df1bb7b94ea1d1c9f1b914dd1264f3ad4e6f63b6778",
+      "column-order.npy": "76dc603801032bf8704d49cd286e9b363e01e2cf8f32aa05eb8692d4d3577f96",
+      "data.npy": "69fb491fdfb9d82b15835d2211f45abf5698cd9bd547b3db24954fc287492960",
+      "data.csv": "a61405da0ddd37f7272937fa3f663f6b64a8271b060b75511ea130c1c174b8e8",
+      "scm.json": "d15141db5f2848e8adbb24ece37d6a4532b4a3f2b059fee78b762ae218e248b1",
+      "truth_cpdag.json": "f0dae5497747bcf76cf6f38ebc2cb481bc115d05810f43eedbf9866fa64b3919",
+      "truth_pag.json": "000f6b999690fcfefdf89a2d4c6e04a53164b5d2e77ed2a9cc856960f36c90c0"
+    }
+  },
+  {
+    "id": "topology_er_n100_seed0",
+    "family": "er",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 0,
+    "streams": {
+      "coefficient": 722964880,
+      "column": 2704473650,
+      "graph": 3746297612,
+      "sample": 912545059
+    },
+    "graph": {
+      "components": 2,
+      "depth": 7,
+      "edges": 190,
+      "max_neighbors": 9,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "957f26b02393c5ce7a87422abeae356098ffc47dccef7484213550baace89d86",
+      "column-order.npy": "6b533f598ed01fd31b2679cb39e086f663f0f60036ed8a7cffcb5f84771d5819",
+      "data.npy": "0472d36ab9d5bad16196249a1f551c5644e9e8017adf6df0fb2e52a43e60442a",
+      "data.csv": "433c58fd0b8190eb037b6d3d51bc5bebbaa00698667a3a13a6373ef1c98048e8",
+      "scm.json": "28f26fb47115fd97d6759a40d31cadaa298a3dd2fd145f80c28f396c90f42684",
+      "truth_cpdag.json": "3002c46c2fae8de01f9d6a1a034070793b729931e618e7cff163b30de38c08c4",
+      "truth_pag.json": "d157cbe211e82dfa6b04dda2fa9d27aaa92afd49c2df315ee4b415fde41933b1"
+    }
+  },
+  {
+    "id": "topology_er_n100_seed1",
+    "family": "er",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 1,
+    "streams": {
+      "coefficient": 2662882675,
+      "column": 2493381889,
+      "graph": 1393824461,
+      "sample": 1891864468
+    },
+    "graph": {
+      "components": 3,
+      "depth": 9,
+      "edges": 178,
+      "max_neighbors": 9,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "72a087169a79ab0fce2c3a65e837fabb272411d9c1f597649ac3283c1130313b",
+      "column-order.npy": "664c5d996a4d5b1f7d88cff1da6215d2ade52f8b38aa362cd3b7be8c931afc72",
+      "data.npy": "14e31e0c7c4ce7f459912536ab7be0ffdf052cbe3ad91473d6d79e297cb39893",
+      "data.csv": "80b803108c201b56c0b74e2749c607ded2fd7f0172f9bc4e4ac4021a3b16f9a8",
+      "scm.json": "365ed03bc3a633ed2abf456deac0b6406f563f23de246af5004cc810cc3317e8",
+      "truth_cpdag.json": "32020d0626b81afdf1e54375aa8b70d10321d62fe4800fcb9888c4f3cd25acfd",
+      "truth_pag.json": "a4c84b1c13c18a4b90a247ca86b112f9586f4e629676ec168a3da5777623e739"
+    }
+  },
+  {
+    "id": "topology_er_n100_seed2",
+    "family": "er",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 2,
+    "streams": {
+      "coefficient": 2732633458,
+      "column": 3941095318,
+      "graph": 2484022405,
+      "sample": 2941710379
+    },
+    "graph": {
+      "components": 3,
+      "depth": 9,
+      "edges": 176,
+      "max_neighbors": 8,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "33c0dff5ef7755ad1903e683ded6a0b7a03fcf990ec74e6d84a0c60b40f81bf2",
+      "column-order.npy": "e8867ad2c4585ecd2f09b982e27403e4cc2cf9b6b66b49bcde76743bd4af2465",
+      "data.npy": "ec8221c91b6c4b60cde42dda82b8b57f0b87efe8c3911e402faf527c3e400d57",
+      "data.csv": "2a7044b9934c7a7027dce41bc5615c24bcc0de61c700dfc6245940a7cc0c7eaf",
+      "scm.json": "d99ecede5bbbd998eb8df8883085aa9dd14f4ef3079427f32f1488d73f2dae70",
+      "truth_cpdag.json": "d0ad9dffc7e7987b655507eeab6a456ee2a552c4e753916c50cda717f5168e1b",
+      "truth_pag.json": "3a69520eeb9468972c375ef6e112a68031a8225b4bf31278d23e72db36fc38c7"
+    }
+  },
+  {
+    "id": "topology_er_n100_seed3",
+    "family": "er",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 3,
+    "streams": {
+      "coefficient": 3633300013,
+      "column": 2242749564,
+      "graph": 1537445489,
+      "sample": 268816484
+    },
+    "graph": {
+      "components": 2,
+      "depth": 6,
+      "edges": 174,
+      "max_neighbors": 8,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "7dfeb8d180c499601e1cc6aa6deb0408fe64852e76ad39273a0128d5731aaf24",
+      "column-order.npy": "3adec18c42ef5acdb320adb41b9bdd5f44225938138e6c5d3c08349e2aad5c87",
+      "data.npy": "492da5be222dc17280b53136b0fa8f34a5a2dffa1e54eec7a9cca4a932e161ba",
+      "data.csv": "58f5db4d739509fd6d635140d4013073e7ae9af59b3ab2821bbee4c46cc70769",
+      "scm.json": "ca1044cfc1b810d69c09610e5cab151f37a6ee7b2effeaeac12a717dc65400a5",
+      "truth_cpdag.json": "0653b207402d435167f9d00efc2606a194c6b603b24f2ba3809730106bd39b05",
+      "truth_pag.json": "f218f5fa13f7ea993fc029cd9b1a6640508672c86e33ad51a7fd8d80b3a0a760"
+    }
+  },
+  {
+    "id": "topology_er_n100_seed4",
+    "family": "er",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 4,
+    "streams": {
+      "coefficient": 3037061585,
+      "column": 3974167819,
+      "graph": 3616775274,
+      "sample": 90601601
+    },
+    "graph": {
+      "components": 2,
+      "depth": 7,
+      "edges": 198,
+      "max_neighbors": 8,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "a505c7f80bc21996b4237b0e9a017e015f439e74844ad2eac71497be2d8096cc",
+      "column-order.npy": "7eb3f197af03e15f6bf548384d3a4e011bc75e1ee073ab5c7763e339f249eaa9",
+      "data.npy": "026565d2bb458d99239cb2fc1b96d20f1573fcbf1d89057ab054733330886bc1",
+      "data.csv": "19cceb653faeaa39f81a7c788d4436c8ce7f9c851abc3225b72aeeabe0551730",
+      "scm.json": "8cc32108b52e1ba9138782e58973ef173577585e543f1619e76b6706928e6e92",
+      "truth_cpdag.json": "794b2eb0ffd785e6306118a7f6d03b8521521c28c9de51f28981b4554fc211cc",
+      "truth_pag.json": "617c6e8675273bd2bbcf14e35f9f6ab4160b010a07b94dd22c49f7d80184392a"
+    }
+  },
+  {
+    "id": "topology_layered_n100_seed0",
+    "family": "layered",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 0,
+    "streams": {
+      "coefficient": 356053293,
+      "column": 1537534797,
+      "graph": 2680620321,
+      "sample": 3197134350
+    },
+    "graph": {
+      "components": 19,
+      "depth": 3,
+      "edges": 89,
+      "max_neighbors": 6,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "3d272e677cf82c9ee595b5034c4b8d39e60cf7f348a12ba83d16f0d4ee49bb94",
+      "column-order.npy": "86580646b223a22a345e244fcf08cbd529d221ebe6c1c301e15d3c39965c87ab",
+      "data.npy": "57f7aaf7ce9a2a48ee2ea8a08db5c1adcc768aaa3b96cd4ed8fcb42a410cef66",
+      "data.csv": "b86cabb06da729cf39dc29c1fb3838393866d29c7a260fbe0a1eca3303d360f2",
+      "scm.json": "0da0c9eeff0b5978655c376ea07e5da6e7ff745e2b8f9dd31cd12a0c28220872",
+      "truth_cpdag.json": "ec2bc26f1985f3783e79d8c4288bb89727da8d0bd6ea78c04d30be4422a3f522",
+      "truth_pag.json": "c77c826d4c8ab7cd392faa7b395f42dd1b13442584e51cce015243a0704a4be6"
+    }
+  },
+  {
+    "id": "topology_layered_n100_seed1",
+    "family": "layered",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 1,
+    "streams": {
+      "coefficient": 590226165,
+      "column": 2538853821,
+      "graph": 1094164417,
+      "sample": 1188695973
+    },
+    "graph": {
+      "components": 22,
+      "depth": 3,
+      "edges": 86,
+      "max_neighbors": 6,
+      "max_parents": 3
+    },
+    "files_sha256": {
+      "adjacency.npy": "6ed927df44af87775dab9d31c0d5338a089ea12604d5dd67306b1369165e0560",
+      "column-order.npy": "574c0a5d2f45c1e46a7a137fff41e6e3b3a5eacce44d2c17318ff118cd8d3cbf",
+      "data.npy": "bf549452df5b2aa3ac33e20961e2891f866c54f50791cb4c83d7f4b5c57b97ac",
+      "data.csv": "b321b976d508bf8a9741490000bb3e07d7f30d4909685d8fef7e7a464b29d21e",
+      "scm.json": "8fa5974014971dee171fecbba6aa70498f6fe0ef0f7acecb81df489b2a4a02ea",
+      "truth_cpdag.json": "0d9ee2b359ce5c45a980afbe2b0e807a00b8603c4e0de6ffb97f92e02517809a",
+      "truth_pag.json": "51cff9258d653304ffc22274a0931f2e20a5faab903b6ed02cb1f5dcd78786b2"
+    }
+  },
+  {
+    "id": "topology_layered_n100_seed2",
+    "family": "layered",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 2,
+    "streams": {
+      "coefficient": 2406394363,
+      "column": 3024578281,
+      "graph": 2677506268,
+      "sample": 1152392294
+    },
+    "graph": {
+      "components": 34,
+      "depth": 3,
+      "edges": 69,
+      "max_neighbors": 5,
+      "max_parents": 3
+    },
+    "files_sha256": {
+      "adjacency.npy": "58ac0c2765f8c2c831b8d05afd5a3fd8adecf6e75ef0b0b242463f056e522ab4",
+      "column-order.npy": "e63baac2d3c3ddfc92c7e26789cb041110685b204d668f8dbe5df16361c5c100",
+      "data.npy": "ceb34b48bae12aee240397ebfcfa8d0e4eed06635617d06af8402aafb71691ca",
+      "data.csv": "ee8846c242d9b90bd94cbb50045be8c67b93396de7de7944da6f4ccc74d8d0e7",
+      "scm.json": "adb6c80e6af1e72df7b6573f491d8fa74a709eb2096853fd45b8219687dd1e6b",
+      "truth_cpdag.json": "5a45b1fd6eefb2f55bf2d3569d15f1c65df4a35d619f69a44b62812800e0e43f",
+      "truth_pag.json": "ebbb197ab643c1f23c7ac2e07e44baccedec71b025ff246d551fb64cf4bbdd70"
+    }
+  },
+  {
+    "id": "topology_layered_n100_seed3",
+    "family": "layered",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 3,
+    "streams": {
+      "coefficient": 1064194802,
+      "column": 708661655,
+      "graph": 1178429795,
+      "sample": 867721369
+    },
+    "graph": {
+      "components": 31,
+      "depth": 3,
+      "edges": 71,
+      "max_neighbors": 4,
+      "max_parents": 3
+    },
+    "files_sha256": {
+      "adjacency.npy": "7e5a1de422e73273ffc4b21f38355769ce377d428f6deda43559242df91a16dc",
+      "column-order.npy": "635f6a4b9bcbbc384d9f2b14e408be61be05db80c607245633bb4dbc0dd819be",
+      "data.npy": "357c08cb59a241b418e997166dbccde81684c54add7ef9a09a70f51700ecea85",
+      "data.csv": "39c2073b219f458ea79ed4f3ad2c2008269d22b5c32a0861d8282dc097e21d16",
+      "scm.json": "d62f6739bc19159c93d93e4ba77385af9ea72ece5cd51712d163035f89f9f5ec",
+      "truth_cpdag.json": "4ec1c13ff6ad36c34f5981f5a6238dd7b561d985f5f4f49c0dd031bea36fd51b",
+      "truth_pag.json": "735fc765adfc2075e889d8a29f0580fc728a9f4738bfb2bc9d18d6f761648aa7"
+    }
+  },
+  {
+    "id": "topology_layered_n100_seed4",
+    "family": "layered",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 4,
+    "streams": {
+      "coefficient": 1641422865,
+      "column": 1535722689,
+      "graph": 983044516,
+      "sample": 2378564440
+    },
+    "graph": {
+      "components": 24,
+      "depth": 3,
+      "edges": 93,
+      "max_neighbors": 5,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "8e27a00580187d2ab28de201c63a60a333e0bba654b724ef6750033d5a94d6fc",
+      "column-order.npy": "0ea8eac12987b36e22b496bedbf8efa5fa6dfa72ab866920e85378590e9267e4",
+      "data.npy": "9f3418407bf3044da82dd22b3d8a35a081277f157e5e0e480fcf8a622cfbed44",
+      "data.csv": "05b64743e74072237588fe3e5f40da62528a6ccefd29755ddd24cf1ac5b95540",
+      "scm.json": "5f9b085338360dd7b528d5f97e3ea7a26bfc96bf01e50c6a12b9e92414738376",
+      "truth_cpdag.json": "cdf8650e78e32f87e0417fa95c96e9e40b2648d930b946761a5515a3c53ad4c5",
+      "truth_pag.json": "cb7d876b77d52d80960b6b39d95692c685cd1648f60f892b3eed2f74adc8a682"
+    }
+  },
+  {
+    "id": "topology_scale_free_n100_seed0",
+    "family": "scale_free",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 0,
+    "streams": {
+      "coefficient": 1077816041,
+      "column": 2443524474,
+      "graph": 2079982155,
+      "sample": 2096973531
+    },
+    "graph": {
+      "components": 8,
+      "depth": 12,
+      "edges": 181,
+      "max_neighbors": 23,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "33a68a094ba5fc1635a04a27401d86019c2fdd6e1450233ce35d0e1dc8528755",
+      "column-order.npy": "3f895be88871535c3345b71d6b0c15a4dec33355dc5c2ab3bc5f2101b0aea03f",
+      "data.npy": "b29e759c337bd74c12d36a13ea4a14bedb9600dc9b258ee5612583306d9db49f",
+      "data.csv": "359b8a95855fa2849ed261d68c2126a25e858c5e0db97fdbcd0ba73a17b1e695",
+      "scm.json": "034701d41183f55add83de8580c6fc12793e0dd77a8ac0a4aa4c9eb75b37c6c7",
+      "truth_cpdag.json": "a7bd86054ffd85a49d17c741114d22bd9c7de171075f1f6ae479b41c2855e28a",
+      "truth_pag.json": "24c4b2f7a7759beffdc1da142129c9928672be288037eaf7a5dc5e1d50260772"
+    }
+  },
+  {
+    "id": "topology_scale_free_n100_seed1",
+    "family": "scale_free",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 1,
+    "streams": {
+      "coefficient": 315139296,
+      "column": 1709382422,
+      "graph": 2544123139,
+      "sample": 2376733383
+    },
+    "graph": {
+      "components": 10,
+      "depth": 9,
+      "edges": 137,
+      "max_neighbors": 11,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "1981a7c42e609c87dd281960c7f23483c070573e67057332748552ac5c053c35",
+      "column-order.npy": "6ecc8d861cdfb9435ba727067da64b6f9303698c79d8fa9554fcc8fc7808ae99",
+      "data.npy": "d4c4d1e3a6b8a5c2e962ea7d4869feba153dbd854f4f1f4980edb22655bc5dc2",
+      "data.csv": "df32d9f3b2fc176c6cd8ce55a9eeb9386c2e44e46dd120a2f6c075cb76824193",
+      "scm.json": "e1188a58dd230bcb2c576ebc6b0ae8644730442338e89e06ab3adc1705ab3706",
+      "truth_cpdag.json": "f2f47b9c19f05f0939a6883787b7a039b7ecc18dc9de44c421917d8d4a4af81c",
+      "truth_pag.json": "5c2302d5ebc90b09094148c2eacd86b422b657a73ffc74b2893fc0df17fbd640"
+    }
+  },
+  {
+    "id": "topology_scale_free_n100_seed2",
+    "family": "scale_free",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 2,
+    "streams": {
+      "coefficient": 705283878,
+      "column": 256605517,
+      "graph": 1791335904,
+      "sample": 1122897825
+    },
+    "graph": {
+      "components": 12,
+      "depth": 9,
+      "edges": 153,
+      "max_neighbors": 13,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "d568d16bf053b8d5ddf9c205ff7954338b04b11d71c8b27fa9d64578f9646459",
+      "column-order.npy": "225d808e003795cc7e0b0793743137b9cf86a77761caaaa435f79ee28907f3b6",
+      "data.npy": "4e6febadf9cae7c54caf2bfe34d8ebbd932238bba80f3db9cea2e6f477405c7f",
+      "data.csv": "5cf699622a00f4a20a56a72fad474b3a529a4c6d23e9e5af861bbf5f06f2288d",
+      "scm.json": "8732ef98bc4873b010654bcce513d6fa32cf3cd418ee0b52ec62d3567d572fa8",
+      "truth_cpdag.json": "f13cea29f40bc52e9affd78f7e855159df7e67a8bb6467f1d8e099980c9e511b",
+      "truth_pag.json": "bd5d965c70ffb60e5711145b1d5314aaa6a14a853005c3029da90c55df9cc6d0"
+    }
+  },
+  {
+    "id": "topology_scale_free_n100_seed3",
+    "family": "scale_free",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 3,
+    "streams": {
+      "coefficient": 3161876378,
+      "column": 1531113387,
+      "graph": 3103740622,
+      "sample": 122390081
+    },
+    "graph": {
+      "components": 9,
+      "depth": 7,
+      "edges": 153,
+      "max_neighbors": 17,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "5381b6ee8089b8b2beb6f837500895af86a419d83dfab778cdccce8a41219bb4",
+      "column-order.npy": "74f8bb7c191978b75396996ddbc519dec88e347e77ec9eab398f515db2cde0ab",
+      "data.npy": "3d21ccad6f40e1c5abf15c940feb5d52717e21b2ab79514d50ad398b5bc5bb51",
+      "data.csv": "4478f4c7263fa6ca22eb363e584c2521e1978e5f7ec2286766208b5c9679a89e",
+      "scm.json": "d8e7bff5a3a83c10b5d6d0805237cd156c42c2b1283f445402c8de133e359043",
+      "truth_cpdag.json": "2d30948efbf0086ac684cc1cc333b08ded18c945f2b75235cfb92457c0623e2b",
+      "truth_pag.json": "9f08b37a44c03379419bf40d6b070f6f754826a5540e9d6b209a8e460e5d63c7"
+    }
+  },
+  {
+    "id": "topology_scale_free_n100_seed4",
+    "family": "scale_free",
+    "variables": 100,
+    "rows": 10000,
+    "seed": 4,
+    "streams": {
+      "coefficient": 1977768772,
+      "column": 679340577,
+      "graph": 3309402685,
+      "sample": 3231951297
+    },
+    "graph": {
+      "components": 12,
+      "depth": 9,
+      "edges": 168,
+      "max_neighbors": 20,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "0dd25daa8c44218cd2a37dd2766a7f8839cfd42e2fc3e5d2f815adcd98e00d0f",
+      "column-order.npy": "10c77c5d5c21261a45ff0f10cf16d2a40e0554dc2192db1c2a516f3c3dc695e7",
+      "data.npy": "4f1526a031d982a109362704803bc56dc6f26e87bb71bb15aad01ae719e395c5",
+      "data.csv": "895dcf3bf630a3ee19ed13ca68cbdedaebbd667d70a01489866c4b01a2520a11",
+      "scm.json": "e252eabb2d49a6293ca8fe25218b89ed6f261d98b3b6b5d714947c07c9635c37",
+      "truth_cpdag.json": "bead545c774d0c4ba4f9c16534f01f0bf6c5ce7218e3ed6ce05595ad9b126f11",
+      "truth_pag.json": "82e5633e60fe0d490ed40f2ffd4748eac4b6de951f221317e0e37ce70fd4d2a3"
+    }
+  },
+  {
+    "id": "topology_layered_n500_seed5",
+    "family": "layered",
+    "variables": 500,
+    "rows": 10000,
+    "seed": 5,
+    "streams": {
+      "coefficient": 4131958905,
+      "column": 4288377385,
+      "graph": 839933835,
+      "sample": 3526176034
+    },
+    "graph": {
+      "components": 116,
+      "depth": 3,
+      "edges": 427,
+      "max_neighbors": 8,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "f715e1f3bb433cc60390e47c8e81d8c46d5d8e9e20b6a18fec4432bd0e10ba72",
+      "column-order.npy": "4d560200b8556a449802359106cbf264784dd43af50939359bd7c940b0aba09c",
+      "data.npy": "ab82a2b3c571ea29c48ba33d06ea74461dd4845985ed3c744c680e0d9842bc0d",
+      "data.csv": "6cbfb309366d1a197d892f9bff99dfb813ced690546004a3b1d4d17ed59322b1",
+      "scm.json": "3bff1cc1445d63add0d9a01e218aac84c96aad69a266d0db5b75771d83ccf9c1",
+      "truth_cpdag.json": "36e759133c2955883c08a359128fd27c8bae161c5e19012ec41a962c5d7bd583",
+      "truth_pag.json": "f643b432c1c3c7206b590050881c1ea1650747ec0d39db82e4b61db73e8104da"
+    }
+  },
+  {
+    "id": "topology_layered_n500_seed6",
+    "family": "layered",
+    "variables": 500,
+    "rows": 10000,
+    "seed": 6,
+    "streams": {
+      "coefficient": 386549955,
+      "column": 2868765982,
+      "graph": 4148988256,
+      "sample": 4031372837
+    },
+    "graph": {
+      "components": 107,
+      "depth": 3,
+      "edges": 441,
+      "max_neighbors": 6,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "5ef7a87cafd4b9b69fd18d6577d2537db3891fc526c48d4f8a619a49cfff79f9",
+      "column-order.npy": "55bea576ff7c748172cb260dd43f1373488c58f8a137bd144d1058df28935270",
+      "data.npy": "d15dbc23c5d135a8747b34c777a5a65b928c8c34668788073c93e22de8241f30",
+      "data.csv": "6d2c898dc51d0b9dae8578335b7fae451ad2b567e3d158980e795c3913c1e53b",
+      "scm.json": "2222963ba2c5fbf0d84121282073f9d155d173b64237c952edc84489db655e5c",
+      "truth_cpdag.json": "03d15bb74ca2afc8e8b3193fb3a2b4c6720a54a2757095ff3ee851b3387c98cc",
+      "truth_pag.json": "f9b8344dba27790669c4a16bec5689d32eec0ece2ba5c04002b2cb9d18c8bc43"
+    }
+  },
+  {
+    "id": "topology_layered_n500_seed7",
+    "family": "layered",
+    "variables": 500,
+    "rows": 10000,
+    "seed": 7,
+    "streams": {
+      "coefficient": 2841766967,
+      "column": 622280881,
+      "graph": 716140596,
+      "sample": 371249520
+    },
+    "graph": {
+      "components": 122,
+      "depth": 3,
+      "edges": 427,
+      "max_neighbors": 6,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "2bad3964a2e97da75aad7b54e5f264b8a12c0eb6ff6303d5dc0c1a0e4b770cb7",
+      "column-order.npy": "e28f93c42f698c2332e9e27138fbf5f9a1cffaa9509701ef50c3c828ed901b1f",
+      "data.npy": "a8d9de0bdb9ace94da963ba317389456d8d05bec492e301159d6791b8b14192e",
+      "data.csv": "e5dcdc43adcf5d2f606fac1049af9c63b25414add52d477d9d894565f8ca0304",
+      "scm.json": "7e838681992a1d0246550c617dbef908fe3b7e37e34708b09265c605c157a568",
+      "truth_cpdag.json": "9a486752462a4b26444447870b961d4564241f75978fd665a544fe64707644e9",
+      "truth_pag.json": "c8482ee488490c95f84dfc585aa7c17e33c03e651b3584d78604a16ba785659d"
+    }
+  },
+  {
+    "id": "topology_layered_n500_seed8",
+    "family": "layered",
+    "variables": 500,
+    "rows": 10000,
+    "seed": 8,
+    "streams": {
+      "coefficient": 346989832,
+      "column": 2122954822,
+      "graph": 1567896046,
+      "sample": 4184913681
+    },
+    "graph": {
+      "components": 144,
+      "depth": 3,
+      "edges": 395,
+      "max_neighbors": 8,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "8dddcf9b9e73dcec4fbccf77d8c5bc7bafa8774782438526ee29a6ea614ac22d",
+      "column-order.npy": "439d5ae2240682474ce1fe63291c267406044c68d620aeba5b17ee2d69b222af",
+      "data.npy": "a5ceb962ed5f1b6ab7cdc667fb9544f755fb36a6586da7361b08329cc3bfbc72",
+      "data.csv": "a3c1dc427681cf713d035330ce4f37f7d98aef245f24b1a419b32036badf2c81",
+      "scm.json": "105f7fb24687e37a52b85415b117d85ab755236dc99658685664f2b76a0c9c78",
+      "truth_cpdag.json": "e3d83015acafa700169db4c36f64ba665a76e258f010deaa9cf97beb18874b43",
+      "truth_pag.json": "38af4f672f278f8ec2a4642bf71646741d2ef993aaac51886c99e0ecf0344d17"
+    }
+  },
+  {
+    "id": "topology_layered_n500_seed9",
+    "family": "layered",
+    "variables": 500,
+    "rows": 10000,
+    "seed": 9,
+    "streams": {
+      "coefficient": 847216124,
+      "column": 2640920299,
+      "graph": 4002658615,
+      "sample": 1077327490
+    },
+    "graph": {
+      "components": 127,
+      "depth": 3,
+      "edges": 415,
+      "max_neighbors": 7,
+      "max_parents": 4
+    },
+    "files_sha256": {
+      "adjacency.npy": "491d1c33f357840d20656ac645751838a0eb4c61e50ae22650ac6d520c0b760d",
+      "column-order.npy": "25d116e16e4682d229b2555252855113f64f9e141466d5fc5ed42583c71decc8",
+      "data.npy": "b29cae0fad03884efe8cf7e327b1b77d3e6cdda32f4b3e966e25ce96e81c241a",
+      "data.csv": "4e9ffca86a11fc6d0c848a402f6a762b25390a606aeee73f3298e46b20bc2caf",
+      "scm.json": "6f51c406153d0bb81ea8c5b426bf17322f4035d682a328d766ffaef34aa7e7d1",
+      "truth_cpdag.json": "a3110b9d7272e006037ba1bb1ae0d5c99b1359bda7c7e476c1850dc84da15678",
+      "truth_pag.json": "617ee5e910113af5be760266bc814292e8081341ebc51c58287b5fd396d06ad5"
+    }
+  }
+]

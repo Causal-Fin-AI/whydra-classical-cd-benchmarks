@@ -1,0 +1,11 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[margin=0.85in]{geometry}
+% In the standalone copy, start each subsequent result on a fresh page.
+\AddToHook{cmd/paragraph/before}{\ifnum\value{figure}>0\relax\clearpage\fi}
+\begin{document}
+\input{classical-results}
+\bibliographystyle{plain}
+\bibliography{classical-references}
+\end{document}

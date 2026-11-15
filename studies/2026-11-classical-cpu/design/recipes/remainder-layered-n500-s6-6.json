@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "jobs": [
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "repeat_seeds": [
+    0
+  ],
+  "order_seed": 42,
+  "pc_last": false,
+  "limits": {
+    "timeout_seconds": 300,
+    "memory_fraction": 0.8,
+    "minimum_available_ram_bytes": 2147483648,
+    "minimum_disk_free_bytes": 5368709120,
+    "sample_seconds": 0.5,
+    "cpu_budget": 32,
+    "pids": 2048
+  },
+  "datasets": [
+    "topology_layered_n500_seed6"
+  ],
+  "libraries": {
+    "whydra": {
+      "algorithms": [
+        "PC",
+        "RAI",
+        "FCI",
+        "CFCI",
+        "RFCI",
+        "GFCI",
+        "FCI+"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "pgmpy": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "gcastle": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "andrey": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "pcalg": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "CFCI",
+        "RFCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "tetrad": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "RFCI",
+        "GFCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "bnlearn-r": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    }
+  },
+  "reference_workers": 8,
+  "capture_native_graph": true,
+  "order": "comparison_pairs"
+}

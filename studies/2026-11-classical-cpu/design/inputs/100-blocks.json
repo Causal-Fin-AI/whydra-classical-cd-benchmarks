@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "graph": {
+    "average_parents": 2,
+    "max_parents": 4,
+    "max_neighbors": 12,
+    "calibration_rows": 10000
+  },
+  "suites": {
+    "topology": {
+      "families": [
+        "blocks"
+      ],
+      "sizes": [
+        100
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rows": 10000
+    }
+  }
+}
