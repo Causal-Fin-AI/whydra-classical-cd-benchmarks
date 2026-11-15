@@ -35,6 +35,54 @@ The [fit recipes](design/recipes/) are the unmodified inputs from all 11 allocat
 
 [Provenance](design/provenance.json) records runner and Whydra revisions, input and result archive hashes for each allocation, the cloud image, generator dependencies and peer pins. All 11 archives record the same Whydra revision (`fc387a37`) and runner revision (`a6b81054`). The same cloud image and shared library-environment fingerprints were used across stages; the parallel roster omitted the causal-learn environment. Whydra’s native Fisher module was active.
 
+## Download and verify the frozen input graphs
+
+The [study release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) includes the original observations and ground-truth graphs. You can reuse them without access to SCMGen. Each archive contains one `datasets/` directory with `manifest.json` and five case directories below `cases/`.
+
+| Nodes | Input archives |
+| ---: | --- |
+| 100 | `classical-100-blocks-inputs.tar.gz`, `classical-100-copying-inputs.tar.gz`, `classical-100-er-inputs.tar.gz`, `classical-100-layered-inputs.tar.gz`, `classical-100-scale-free-inputs.tar.gz` |
+| 500 | `classical-500-layered-inputs.tar.gz` |
+
+From the repository root, set `WORK` to an external, absolute output directory. This downloads the six packs and their release checksums, then extracts each into its own directory.
+
+```sh
+STUDY=studies/2026-11-classical-cpu
+: "${WORK:?Set an absolute output directory}"
+(
+  set -e
+  mkdir -p "$WORK/packs"
+  gh release download classical-cpu-2026-11 --repo Causal-Fin-AI/whydra-classical-benchmarks \
+    --pattern 'classical-*-inputs.tar.gz' --pattern SHA256SUMS.txt --dir "$WORK/packs"
+  (cd "$WORK/packs" && awk '/-inputs[.]tar[.]gz$/ {print}' SHA256SUMS.txt | shasum -a 256 -c -)
+  for name in 100-blocks 100-copying 100-er 100-layered 100-scale-free 500-layered; do
+    mkdir -p "$WORK/$name"
+    tar -xzf "$WORK/packs/classical-$name-inputs.tar.gz" -C "$WORK/$name"
+    python3 "$STUDY/reproduce/verify_inputs.py" "$WORK/$name/datasets"
+  done
+)
+```
+
+Use the unpacked `datasets/` directory to plan all 110 one-worker layered fits. Set `CORE_PY` to the coordinator Python.
+
+```sh
+"$CORE_PY" benchmarking/synthetic/run.py --dry-run --data "$WORK/100-layered/datasets" \
+  --config "$STUDY/design/recipes/serial-layered-n100-s0-4.json" --output "$WORK/downloaded-plan"
+```
+
+## Audit returned graphs from a new run
+
+Use the [post-run audit](reproduce/audit_run.py) on an allocation’s output directory (the one containing `manifest.json` and `settings/`). Set `TETRAD_PY` to the runner’s pinned Tetrad Python environment, with Java 21 available to JPype and `JAVA_HOME` pointing to that JDK. From the repository root, run the following command.
+
+```sh
+"$TETRAD_PY" studies/2026-11-classical-cpu/reproduce/audit_run.py "$WORK/my-run" \
+  --output "$WORK/my-run-audit.csv"
+```
+
+The CSV includes one row per planned setting. `raw_status` records what the runner reported. `captured_search_output` means the run saved a canonical graph or native output. `structural_outcome=pass` means the returned graph passed both checks for its expected class and used the input variables. A timeout, a fit error, an invalid graph from the adapter and a graph rejected by the class audit have separate outcomes. A planned setting lacking a record is labeled `not_run`. The runner records reconstruction errors against ground truth in separate metrics.
+
+The [graph checker](reproduce/check_classes.py) and its outcome rules are copied from the final study audit. For PC and RAI it tests CPDAG legality and whether a consistent DAG extension converts back to the original CPDAG. For the other five algorithms it calls Tetrad’s two PAG legality checks. Disagreement is recorded explicitly. The checker verifies the historical JAR digest at startup. The Python packages and JAR are pinned in the [runner environment](../../benchmarking/synthetic/env/).
+
 ## Rebuild one historical input pack and inspect its fit plan
 
 Start in the repository root with the pinned generation environment and Tetrad environment prepared. Set `CORE_PY` and `TETRAD_PY` to their Python executables and `WORK` to an external output directory. Java 21 and the pinned Tetrad JAR are required for PAG truth.
