@@ -1,0 +1,26 @@
+name: Benchmark study
+description: Plan a run and keep its results together.
+title: "[Study] "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question
+      description: Which change, algorithm or graph family do you want to compare?
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Inputs, versions and comparison
+      description: Record the Whydra revision, peer versions, graph families and seeds, dataset identity, worker counts and baseline. Link the study folder or recipe when available.
+  - type: textarea
+    id: execution
+    attributes:
+      label: Execution
+      description: Record hardware, runtime and memory limits, repetitions, and the command or launch recipe. For a paid run, record the budget.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Results
+      description: Add the completed, rejected, failed and timed-out counts, links to measurements and artifacts, and a short conclusion.
