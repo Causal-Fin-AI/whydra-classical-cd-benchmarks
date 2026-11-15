@@ -1,0 +1,2 @@
+# Preserve the original bytes of the archived measurement tables.
+*.csv -text whitespace=cr-at-eol
