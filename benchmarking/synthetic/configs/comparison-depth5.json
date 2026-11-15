@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "jobs": [
+    1
+  ],
+  "repeat_seeds": [
+    0
+  ],
+  "order_seed": 42,
+  "pc_last": true,
+  "limits": {
+    "timeout_seconds": 1800,
+    "memory_fraction": 0.8,
+    "minimum_available_ram_bytes": 2147483648,
+    "minimum_disk_free_bytes": 5368709120,
+    "sample_seconds": 0.5,
+    "cpu_budget": 80,
+    "pids": 2048
+  },
+  "datasets": [
+    "scaling_mixed_n*_seed*"
+  ],
+  "libraries": {
+    "whydra": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": 5,
+        "profile": "fisherz-depth5"
+      }
+    },
+    "pgmpy": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": 5,
+        "profile": "fisherz-depth5"
+      }
+    },
+    "bnlearn-python": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": 5,
+        "profile": "fisherz-depth5"
+      }
+    }
+  }
+}

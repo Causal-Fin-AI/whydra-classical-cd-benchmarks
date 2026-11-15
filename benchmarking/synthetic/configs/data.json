@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "graph": {
+    "average_parents": 2,
+    "max_parents": 4,
+    "max_neighbors": 12,
+    "calibration_rows": 10000
+  },
+  "suites": {
+    "scaling": {
+      "families": [
+        "mixed"
+      ],
+      "sizes": [
+        10,
+        20,
+        50,
+        100,
+        200,
+        500
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rows": 10000
+    },
+    "topology": {
+      "families": [
+        "er",
+        "scale_free",
+        "blocks"
+      ],
+      "sizes": [
+        50,
+        200
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rows": 10000
+    },
+    "latent": {
+      "families": [
+        "mixed"
+      ],
+      "sizes": [
+        50,
+        200
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rows": 10000,
+      "hidden_fraction": 0.1
+    },
+    "small_sample": {
+      "families": [
+        "mixed"
+      ],
+      "sizes": [
+        50,
+        200
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rows": 500
+    },
+    "density": {
+      "families": [
+        "mixed"
+      ],
+      "sizes": [
+        50,
+        200
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rows": 10000,
+      "graph": {
+        "average_parents": 3,
+        "max_parents": 6,
+        "max_neighbors": 16
+      }
+    }
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "r": "4.5.2",
+  "bioconductor": "3.22",
+  "packages": [
+    {
+      "name": "jsonlite",
+      "version": "2.0.0",
+      "file": "jsonlite_2.0.0.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/jsonlite_2.0.0.tar.gz",
+      "sha256": "75eb910c82b350ec33f094779da0f87bff154c232e4ae39c9896a9b89f3ac82d"
+    },
+    {
+      "name": "bnlearn",
+      "version": "5.2.1",
+      "file": "bnlearn_5.2.1.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/bnlearn_5.2.1.tar.gz",
+      "sha256": "c61c05842a758a2c1f71521fbe37aa698838d986a5a9909fcf96b41f3e4c1ddd"
+    },
+    {
+      "name": "abind",
+      "version": "1.4-8",
+      "file": "abind_1.4-8.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/abind_1.4-8.tar.gz",
+      "sha256": "264a051b523ceae1795a0879e7768949ea55c586ac8db0adf1f5ebeddd2623e1"
+    },
+    {
+      "name": "generics",
+      "version": "0.1.4",
+      "file": "generics_0.1.4.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/generics_0.1.4.tar.gz",
+      "sha256": "bbe95a097792d38fc3b7e677738af1b95b66ea5e5017e33b8beac6a6088d0801"
+    },
+    {
+      "name": "BiocGenerics",
+      "version": "0.56.0",
+      "file": "BiocGenerics_0.56.0.tar.gz",
+      "url": "https://bioconductor.posit.co/packages/3.22/bioc/src/contrib/BiocGenerics_0.56.0.tar.gz",
+      "sha256": "17795ff63ca767a48df95d2f4c774400c6098102dce9ffcb5db2596a6d9b68e0"
+    },
+    {
+      "name": "graph",
+      "version": "1.88.1",
+      "file": "graph_1.88.1.tar.gz",
+      "url": "https://bioconductor.posit.co/packages/3.22/bioc/src/contrib/graph_1.88.1.tar.gz",
+      "sha256": "eb1bd8b54276c3fe104e3743b76b877e81c8ee428b2b66b007ac251d56d68f50"
+    },
+    {
+      "name": "BH",
+      "version": "1.90.0-1",
+      "file": "BH_1.90.0-1.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/BH_1.90.0-1.tar.gz",
+      "sha256": "2e1fafb05938e81073561ae4892dc543ef15807e375e0ea8fa75e3ab79f0281b"
+    },
+    {
+      "name": "RBGL",
+      "version": "1.86.0",
+      "file": "RBGL_1.86.0.tar.gz",
+      "url": "https://bioconductor.posit.co/packages/3.22/bioc/src/contrib/RBGL_1.86.0.tar.gz",
+      "sha256": "2ec4cb71b4146634b90aa7c02939bc7882a2e56c8b8fbca204bf601ed7a96f20"
+    },
+    {
+      "name": "cli",
+      "version": "3.6.6",
+      "file": "cli_3.6.6.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/cli_3.6.6.tar.gz",
+      "sha256": "b2b58d6dd82f5798b335e39c00591686a01fd3e94399ef898e146173e36f18f9"
+    },
+    {
+      "name": "rlang",
+      "version": "1.3.0",
+      "file": "rlang_1.3.0.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/rlang_1.3.0.tar.gz",
+      "sha256": "80aa537d49e72265f443a15e8936128af583caa5e572086518b503cbf064279c"
+    },
+    {
+      "name": "lifecycle",
+      "version": "1.0.5",
+      "file": "lifecycle_1.0.5.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/lifecycle_1.0.5.tar.gz",
+      "sha256": "61841e3e6edba056a88355a3f1d6698ab8d5d9cb3c05f2af0ec5a44ab516f8ee"
+    },
+    {
+      "name": "magrittr",
+      "version": "2.0.5",
+      "file": "magrittr_2.0.5.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/magrittr_2.0.5.tar.gz",
+      "sha256": "3f5b5b1d4e6d12807a95c50b6c88cb1d8af2c5eb5213f08bfe58f278eca2ed23"
+    },
+    {
+      "name": "lattice",
+      "version": "0.23-1",
+      "file": "lattice_0.23-1.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/lattice_0.23-1.tar.gz",
+      "sha256": "34e9b2fc023582c4246959b543c331233c62118efd922bcc1ba72b4888adc590"
+    },
+    {
+      "name": "Matrix",
+      "version": "1.7-6",
+      "file": "Matrix_1.7-6.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/Matrix_1.7-6.tar.gz",
+      "sha256": "694239dbe47e659d6d39a49af95157f46bd94977c283df00c4e8a016601cf143"
+    },
+    {
+      "name": "pkgconfig",
+      "version": "2.0.3",
+      "file": "pkgconfig_2.0.3.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/pkgconfig_2.0.3.tar.gz",
+      "sha256": "330fef440ffeb842a7dcfffc8303743f1feae83e8d6131078b5a44ff11bc3850"
+    },
+    {
+      "name": "glue",
+      "version": "1.8.1",
+      "file": "glue_1.8.1.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/glue_1.8.1.tar.gz",
+      "sha256": "1c55905d3efc3d5c199ceb0bd12218e97f0d4c64df6038ff41ecef415478a122"
+    },
+    {
+      "name": "vctrs",
+      "version": "0.7.3",
+      "file": "vctrs_0.7.3.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/vctrs_0.7.3.tar.gz",
+      "sha256": "b45078413e06ac624dddb7221a3a43908b405c8abec09822cb86638d30b0435b"
+    },
+    {
+      "name": "cpp11",
+      "version": "0.5.5",
+      "file": "cpp11_0.5.5.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/cpp11_0.5.5.tar.gz",
+      "sha256": "72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4"
+    },
+    {
+      "name": "igraph",
+      "version": "2.3.4",
+      "file": "igraph_2.3.4.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/igraph_2.3.4.tar.gz",
+      "sha256": "38b114f4ebc9b61af6c29a56d72a2329cd08191e4b3612df4f184c519ee60740"
+    },
+    {
+      "name": "BiocManager",
+      "version": "1.30.27",
+      "file": "BiocManager_1.30.27.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/BiocManager_1.30.27.tar.gz",
+      "sha256": "acbfdcf09602c8279085556ca54531c2ada0ac3c1775d54ce2c3b9a3dc03fbb5"
+    },
+    {
+      "name": "ggm",
+      "version": "2.5.4",
+      "file": "ggm_2.5.4.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/ggm_2.5.4.tar.gz",
+      "sha256": "316582142bdf519094af1b9c1acdec1955c78c8279fbdaf316bbf58d8feed68f"
+    },
+    {
+      "name": "corpcor",
+      "version": "1.6.10",
+      "file": "corpcor_1.6.10.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/corpcor_1.6.10.tar.gz",
+      "sha256": "71a04c503c93ec95ddde09abe8c7ddeb36175b7da76365a14b27066383e10e09"
+    },
+    {
+      "name": "DEoptimR",
+      "version": "1.2-2",
+      "file": "DEoptimR_1.2-2.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/DEoptimR_1.2-2.tar.gz",
+      "sha256": "d121f283396a90bbdfd7ebcaeb34b6153d36475a1bfbf91d9415c7353fb251de"
+    },
+    {
+      "name": "robustbase",
+      "version": "0.99-7",
+      "file": "robustbase_0.99-7.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/robustbase_0.99-7.tar.gz",
+      "sha256": "9f5d19d1bcace8c9edc3c96fa5b9a7fdff7566528d0b68422ca6a92e7c588cfd"
+    },
+    {
+      "name": "MASS",
+      "version": "7.3-66",
+      "file": "MASS_7.3-66.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/MASS_7.3-66.tar.gz",
+      "sha256": "59c619c70bfca653f1c74aef880e69405daefd0134e716a1862ecc5334b4e155"
+    },
+    {
+      "name": "colorspace",
+      "version": "2.1-4",
+      "file": "colorspace_2.1-4.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/colorspace_2.1-4.tar.gz",
+      "sha256": "3bb168c19772bc3f11d15933da008d96505376eab31cb5b3106392a322e9c62c"
+    },
+    {
+      "name": "zoo",
+      "version": "1.9-1",
+      "file": "zoo_1.9-1.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/zoo_1.9-1.tar.gz",
+      "sha256": "a2d998726a9b528efd20af449099e4b2df53887a0d10f48ac9ba63992b3a053a"
+    },
+    {
+      "name": "lmtest",
+      "version": "0.9-40",
+      "file": "lmtest_0.9-40.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/lmtest_0.9-40.tar.gz",
+      "sha256": "64400d4d6cc635316531042971f1783539686e9015c76f5741c07304fa14d997"
+    },
+    {
+      "name": "vcd",
+      "version": "1.4-14",
+      "file": "vcd_1.4-14.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/vcd_1.4-14.tar.gz",
+      "sha256": "7257bea5f4c13b3a0b427149e61f5c40c69050b22a4f9dd1ed5af9d4c3abd13c"
+    },
+    {
+      "name": "Rcpp",
+      "version": "1.1.2",
+      "file": "Rcpp_1.1.2.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/Rcpp_1.1.2.tar.gz",
+      "sha256": "2746cf2fb188e5f0a84dbf5c8f68915b54564ed33e5754572f174e7b32e7f4f3"
+    },
+    {
+      "name": "bdsmatrix",
+      "version": "1.3-7",
+      "file": "bdsmatrix_1.3-7.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/bdsmatrix_1.3-7.tar.gz",
+      "sha256": "c3505e5ac06d5e01b3a6bad94177f8375cd9867bb0146cc9c63d92424ecb7922"
+    },
+    {
+      "name": "sfsmisc",
+      "version": "1.1-26",
+      "file": "sfsmisc_1.1-26.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/sfsmisc_1.1-26.tar.gz",
+      "sha256": "f74f3a82df5f56b236f032c283f7c7e355d587b2e2e239c02189a88fdc377241"
+    },
+    {
+      "name": "fastICA",
+      "version": "1.2-8",
+      "file": "fastICA_1.2-8.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/fastICA_1.2-8.tar.gz",
+      "sha256": "66ee547a83a2d6aed221c8019e7c67aeeaf8760c6d6603b98089cf046a0d8864"
+    },
+    {
+      "name": "cluster",
+      "version": "2.1.8.3",
+      "file": "cluster_2.1.8.3.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/cluster_2.1.8.3.tar.gz",
+      "sha256": "e240bebe2aa85f9d9f674cd7addc3dc9023f9e4c3f462eca94e582e22a5ce2e9"
+    },
+    {
+      "name": "clue",
+      "version": "0.3-68",
+      "file": "clue_0.3-68.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/clue_0.3-68.tar.gz",
+      "sha256": "66841e71db41197000ef443d88cbb6da6c0b9c825903cb7b0db44537838a3216"
+    },
+    {
+      "name": "RcppArmadillo",
+      "version": "15.6.2-1",
+      "file": "RcppArmadillo_15.6.2-1.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/RcppArmadillo_15.6.2-1.tar.gz",
+      "sha256": "66fb2b707e237e1086b4f39111a172794f43a8bb815c1b589363d2219d61368d"
+    },
+    {
+      "name": "pcalg",
+      "version": "2.7-12",
+      "file": "pcalg_2.7-12.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/pcalg_2.7-12.tar.gz",
+      "sha256": "898f07401edf426031af9a60e7564fe9e31635631f753df20501a5275127e973"
+    }
+  ]
+}

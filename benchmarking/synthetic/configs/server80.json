@@ -1,0 +1,8 @@
+{
+  "study": "synthetic-80vcpu-v1",
+  "recipes": ["scaling.json", "comparison.json", "comparison-depth5.json"],
+  "vcpus": 80,
+  "whydra_revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+  "dataset_manifest_sha256": "7119a87d40d56410970568ba6438f23c8d0265756d6d9814d4ec519a1539a912",
+  "dataset_archive_sha256": "69b30613a7e69bd1b26b69b312e5f827bb26b7b7e6dedf83da463c535d91512e"
+}

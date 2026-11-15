@@ -1,0 +1,518 @@
+{
+  "datasets": {
+    "scaling_mixed_n100_seed0": {
+      "case_metadata_sha256": "2bbfd6732c530d02c6f9ac95e3eae56910d7975b9e108da90bd2360c3ac4b2b8",
+      "case_path": "cases/scaling_mixed_n100_seed0",
+      "files": {
+        "adjacency.npy": "ae7f3155a0234405d5181e65027461799c7f373799a9d95e984a0ff4bafaffe6",
+        "column-order.npy": "a1fa3bfdd49023d70ae2a7d0672cb5bb63a72feabe4867d31ce7479a7655526d",
+        "data.csv": "eb7d9d6357c525919f70090bb62ec1440a445ab5794c632ad383e5b9ec016616",
+        "data.npy": "9e46f1de5edc5221fbf7592a7c325e531364b5fe43e5e8b3de56972d3873f00d",
+        "recipe.json": "854614c6a0391ed12d274c9a1a0cf0cc16bc1dd6a3258f2155c5305ea11d8a62",
+        "scm.json": "5756f41d097c957ff3828be6d1a01bed5518343382fef4d244cd0de5c1193a9a",
+        "truth_cpdag.json": "279038388f07aad3369c5d934bc7586fed5bb265014bbdad5303b06c80ea0d48",
+        "truth_pag.json": "f821ebfda80edaec17d554d3928a5921783fe6a1f50c39b8565c6be4e3134ff6",
+        "truth_pag_provenance.json": "70b073246509e239e6834022e56fdf53e71137874b47a0d3e39a2a82f6a0a68b"
+      },
+      "graph_seed": 0,
+      "recipe_spec_sha256": "95002b9cfd6b817324117129edb30b9282f3324d3a8e0052c26b9688dc6a5451",
+      "rng_streams": {
+        "coefficient": 608821001,
+        "column": 300335819,
+        "graph": 3990657365,
+        "sample": 1471071140
+      },
+      "rows": 10000,
+      "variables": 100
+    },
+    "scaling_mixed_n10_seed0": {
+      "case_metadata_sha256": "8f62d1f64fb8ff7d860013eb304d9bdb61635af663afbd25be9df8dea904e732",
+      "case_path": "cases/scaling_mixed_n10_seed0",
+      "files": {
+        "adjacency.npy": "bd2bd558c91e0cdc60baa839340a153b98d9a357d0a6c1931acc0f7c2e6a8cbe",
+        "column-order.npy": "764c008cacd71d112cfad3f5022e24b5c5b18cd3d1fdbe487f7cd74ec2302941",
+        "data.csv": "1e6a6b1206ebbb58ac7ad79acf81b53bbd371d64e1e064d3da014c1c3ecf9976",
+        "data.npy": "8bef1f0e54de00d0cec1e786c49ba0bc388496dce01d0fcb66bace34b50802f3",
+        "recipe.json": "937ee066bb47333211d64ef48a4fede537f17cb99cbb42ee986b6a438a6d35b0",
+        "scm.json": "c360fb02a6b45025774f61d76b253f4168f7fc2919001c9ff9618bc714b421c2",
+        "truth_cpdag.json": "7d43c79860d5d6e6c667daae18217d78883b49ec442eef388833f51a4ff8be70",
+        "truth_pag.json": "b31ba2886eeffa92f2da000c1be982c3d4df7a800e74a9e485e5d478421bde78",
+        "truth_pag_provenance.json": "b17ec905c3c9641247e35ce980876773f54c01354f5f5a23d490c21d52b11450"
+      },
+      "graph_seed": 0,
+      "recipe_spec_sha256": "131dbb347782365aa0b205612f60185d95c0e8aa750984bfe88203cbb825765d",
+      "rng_streams": {
+        "coefficient": 3580276544,
+        "column": 357240937,
+        "graph": 3360836449,
+        "sample": 2837635073
+      },
+      "rows": 10000,
+      "variables": 10
+    },
+    "scaling_mixed_n200_seed0": {
+      "case_metadata_sha256": "8c397869eba6bde3a50e69d6e1888fcdb9aa6593e68876b45b6d28b54a692eea",
+      "case_path": "cases/scaling_mixed_n200_seed0",
+      "files": {
+        "adjacency.npy": "7f5126e5f5a17215d2a47d069f5fc2d0e0e9d9042e66424482cf70b0940d7df3",
+        "column-order.npy": "3677b1590b4142bd795840a42188911ee2e6381852bf54250536befd4518687d",
+        "data.csv": "60e87dbdfea73eec7dc6dd7d7d29ece80d5f222140fe146d138f34e7d526260d",
+        "data.npy": "7caa83a79f46311cf874ff55e352ff75b62a85a3fbd70647a488e1d3d82dbb48",
+        "recipe.json": "8b8b62c149a53567c8b90421d5c342fca42b3dab75081848891571505ca20baf",
+        "scm.json": "ea2a8d89d431ded315950a4c5b034377449a855936eef548a4764105956f39ef",
+        "truth_cpdag.json": "beaa6b2c475ccbf1e681eb1e5d67cb1f083df3af49407ebe783635c4620637d8",
+        "truth_pag.json": "0bcc623b88e69365a17352cae6a2499ac87a6395fb6e166935bb05a21dc9df84",
+        "truth_pag_provenance.json": "fd2a18797a1cfc2816989ba4ade4615b899a70489ff817a7d43c93595ba9fb2a"
+      },
+      "graph_seed": 0,
+      "recipe_spec_sha256": "c82cedc193d446e132b172759416a19f544598f3f7e2cfb5defd0f12813cdcfb",
+      "rng_streams": {
+        "coefficient": 1352566453,
+        "column": 2447597602,
+        "graph": 241198163,
+        "sample": 2205227771
+      },
+      "rows": 10000,
+      "variables": 200
+    },
+    "scaling_mixed_n20_seed0": {
+      "case_metadata_sha256": "8830fecfec36ac1eb0fa2a481d9cee3cbe125a17ae7111766be8eae2a4dd25cf",
+      "case_path": "cases/scaling_mixed_n20_seed0",
+      "files": {
+        "adjacency.npy": "44359918ee33ffb58b8efee0328b6c77b52e75a3ec5fc2a4925ce4932f860adb",
+        "column-order.npy": "f212818a787dad53662b95a287952b0590abbdd287f3641fb427183b23e3ce14",
+        "data.csv": "a4a34100b8c53512222a206bae643c7b10d590ef6ef6643cf6904f743aa3cbbf",
+        "data.npy": "c7ab220f75a810840c119e2cbf5e02f3340e024542fa5e3e71b2462be82f323a",
+        "recipe.json": "0bda1b5881979f801f16b97279f9190e6b32f53faa3a3bf3b8be2c89d46f836b",
+        "scm.json": "29f87ae2f16705f2379f55bf27f6c29774578557bccef6e501587563b06c8c2c",
+        "truth_cpdag.json": "68e01ffd4a93d18c4fcfa1ff97c78f4142c1d88c3937d0e1bbc900d1f23daef3",
+        "truth_pag.json": "3f9af248981991d7e7b7c4be2405eb280f1084d479da6374475a73aa1665f57b",
+        "truth_pag_provenance.json": "4d72c8cf4241c896337bf6d0c9bf14df1f56751f301644828bc1006560a85e3b"
+      },
+      "graph_seed": 0,
+      "recipe_spec_sha256": "e22960da26cfa727fa3f3b339c5c2a376fc39e5f6d6aa0504c3f97d2eeda47eb",
+      "rng_streams": {
+        "coefficient": 1443444406,
+        "column": 2523713136,
+        "graph": 2816673887,
+        "sample": 432068670
+      },
+      "rows": 10000,
+      "variables": 20
+    },
+    "scaling_mixed_n500_seed0": {
+      "case_metadata_sha256": "3cee024bc6d1115213010f6e79d29de21745da0d547d4cadceda82084974b38a",
+      "case_path": "cases/scaling_mixed_n500_seed0",
+      "files": {
+        "adjacency.npy": "fd083064f6556effae55574c9eca3c9c772bf671322aafc5ceb5d827b2bd0aa5",
+        "column-order.npy": "a2ae4c990f20154f9b9a71e4e19264aad91b4f3f96c11dcaf26d65c873a4612c",
+        "data.csv": "7be208025abcde9d178b4a23ed3af8329e5a2c17c79c887ffc68e1f7fb2cb633",
+        "data.npy": "51d6f14856ac1fa01e3f1240edf189747f8db9e58fe111eda75136e37718e31c",
+        "recipe.json": "93e9e851129f090025e8ca5b0a7c5d0f2fabdcff7760535e9ee042a00090c5e7",
+        "scm.json": "80745d3db070eed74d178f1dee41790f128742ade88e7a2b5052b2bd241af548",
+        "truth_cpdag.json": "396bc7bc6a961c3d7b00de6276f5d9547ea7295d439fdb9fd0bb454489e3dab8",
+        "truth_pag.json": "b921bb2ca6972f4d00b80059f29668bb80f6817cc3b9f3ea0e66cd66a7f0f77f",
+        "truth_pag_provenance.json": "68583c8395fd070df266d1a13a480e23fac9b1c7800c1f7dba58e56fe3626928"
+      },
+      "graph_seed": 0,
+      "recipe_spec_sha256": "ed6e4a691df74238eb612fc0f34604ecab7c57a3380942ac9e8185850d470d14",
+      "rng_streams": {
+        "coefficient": 3181313636,
+        "column": 235361630,
+        "graph": 927494013,
+        "sample": 1809842992
+      },
+      "rows": 10000,
+      "variables": 500
+    },
+    "scaling_mixed_n50_seed0": {
+      "case_metadata_sha256": "443bc93cb43764145517ffebfea2941c064c29119f41bfd077f5f73e67951935",
+      "case_path": "cases/scaling_mixed_n50_seed0",
+      "files": {
+        "adjacency.npy": "825a63aeaeb03a5c8cb57479c859b8b82c48c7ab3d388a23acfb43ac0a807f2c",
+        "column-order.npy": "edc538d321caf72608dbe9e2f088b04eab9e70062189898c37e24ba8060522d8",
+        "data.csv": "e65c4dc7c7896ca38b7349c2645969964bd78b32d49a30e778d05676f72e72ea",
+        "data.npy": "1981bec9564f2e1c8ea92a1b7a9332e3c0677c0216ccfccdcdc34ea9edc7166d",
+        "recipe.json": "2950b3581ba85529ec3fbad5411fb1936c55c1468b5a3143071663ced33bc4fd",
+        "scm.json": "200c9d0a9eb16c2f3d509c694bbae71701669e7c14ab6ca47871564f4f65e56b",
+        "truth_cpdag.json": "d1586e55f45e36b586579e7aa97d26db100a47b1c20eaf7e8d573089595f86ab",
+        "truth_pag.json": "ac17abe9a2dfbf523d6f055bd2b70261493c931fe77c873642d031e029ae2ce9",
+        "truth_pag_provenance.json": "ed383e828124f8d0c992f18c9a018a73b84c6f4d9206577586d0e0d0275fad54"
+      },
+      "graph_seed": 0,
+      "recipe_spec_sha256": "6324eb4dc32aa542501ec8ecb92a624d9fa737bfd277566afc3aa0052262b92e",
+      "rng_streams": {
+        "coefficient": 3950768052,
+        "column": 1518645160,
+        "graph": 3085928375,
+        "sample": 1313789089
+      },
+      "rows": 10000,
+      "variables": 50
+    }
+  },
+  "expected_fits": 666,
+  "fit_seed": 0,
+  "graph_seed": 0,
+  "jobs": {
+    "n10": {
+      "algorithms": [
+        "CFCI",
+        "FCI",
+        "FCI+",
+        "GFCI",
+        "PC",
+        "RAI",
+        "RFCI"
+      ],
+      "by_library": {
+        "andrey": 24,
+        "bnlearn-python": 1,
+        "bnlearn-r": 6,
+        "causal-learn": 2,
+        "dodiscover": 12,
+        "gcastle": 6,
+        "pcalg": 25,
+        "pgmpy": 7,
+        "tetrad": 24,
+        "whydra": 43
+      },
+      "cpu_budget": 8,
+      "dataset_ids": [
+        "scaling_mixed_n10_seed0"
+      ],
+      "design_ids_sha256": "8ff8e9d08765e07e213aedac9934131585f8ce1d8c61b1139283b0d7c4424154",
+      "fits": 150,
+      "has_one_worker_baseline": true,
+      "instance_type": "c1.8",
+      "kind": "library_comparison",
+      "memory_gib": 64,
+      "parallel_only": false,
+      "recipe_count": 15,
+      "recipes_sha256": "e26521a9fa3e799b92fd4a192734aa5dcee9307dea907eb48dcceec389c761ca",
+      "reference_workers": 1,
+      "requested_workers": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16
+      ],
+      "unit_ids": [
+        "cfci-n10-seed0",
+        "fci-n10-seed0",
+        "fciplus-n10-seed0",
+        "gfci-n10-seed0",
+        "pc-n10-seed0",
+        "rai-n10-seed0",
+        "rfci-n10-seed0"
+      ],
+      "units_sha256": "1baa3a3613cb2e723384395533120d42e3407f3736d1ec139c9e4d280df526c5",
+      "worker_grid": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16
+      ]
+    },
+    "n100": {
+      "algorithms": [
+        "CFCI",
+        "FCI",
+        "FCI+",
+        "GFCI",
+        "PC",
+        "RAI",
+        "RFCI"
+      ],
+      "by_library": {
+        "andrey": 12,
+        "bnlearn-r": 3,
+        "dodiscover": 6,
+        "gcastle": 3,
+        "pcalg": 12,
+        "pgmpy": 3,
+        "tetrad": 12,
+        "whydra": 21
+      },
+      "cpu_budget": 80,
+      "dataset_ids": [
+        "scaling_mixed_n100_seed0"
+      ],
+      "design_ids_sha256": "87413a28595c041c9272a5d9111ef803fb76e7eef5efffcc6704da4023c5335e",
+      "fits": 72,
+      "has_one_worker_baseline": false,
+      "instance_type": "c1.80",
+      "kind": "library_comparison",
+      "memory_gib": 640,
+      "parallel_only": true,
+      "recipe_count": 14,
+      "recipes_sha256": "a7ce32ebc39769414fa007aa22e9904b8128f39253d351886e689027f15ddef3",
+      "reference_workers": 32,
+      "requested_workers": [
+        32,
+        64,
+        128
+      ],
+      "unit_ids": [
+        "cfci-n100-seed0",
+        "fci-n100-seed0",
+        "fciplus-n100-seed0",
+        "gfci-n100-seed0",
+        "pc-n100-seed0",
+        "rai-n100-seed0",
+        "rfci-n100-seed0"
+      ],
+      "units_sha256": "0426f4386da87da5c135ce774e57870580b4bb3e7fd24610ffd5fe21006a4ad2",
+      "worker_grid": [
+        32,
+        64,
+        128
+      ]
+    },
+    "n20": {
+      "algorithms": [
+        "CFCI",
+        "FCI",
+        "FCI+",
+        "GFCI",
+        "PC",
+        "RAI",
+        "RFCI"
+      ],
+      "by_library": {
+        "andrey": 24,
+        "bnlearn-python": 1,
+        "bnlearn-r": 6,
+        "causal-learn": 2,
+        "dodiscover": 12,
+        "gcastle": 6,
+        "pcalg": 25,
+        "pgmpy": 7,
+        "tetrad": 24,
+        "whydra": 43
+      },
+      "cpu_budget": 8,
+      "dataset_ids": [
+        "scaling_mixed_n20_seed0"
+      ],
+      "design_ids_sha256": "740fce2bcc570744482265104498453627e24187f163fd5dc90e5dbdeb5b449c",
+      "fits": 150,
+      "has_one_worker_baseline": true,
+      "instance_type": "c1.8",
+      "kind": "library_comparison",
+      "memory_gib": 64,
+      "parallel_only": false,
+      "recipe_count": 15,
+      "recipes_sha256": "c0301be0f1e7654352d82124fc040d1b27c50188e714b6c8c111ef2da56c2e79",
+      "reference_workers": 1,
+      "requested_workers": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16
+      ],
+      "unit_ids": [
+        "cfci-n20-seed0",
+        "fci-n20-seed0",
+        "fciplus-n20-seed0",
+        "gfci-n20-seed0",
+        "pc-n20-seed0",
+        "rai-n20-seed0",
+        "rfci-n20-seed0"
+      ],
+      "units_sha256": "1d07c7efbd58a3565bbbe1b611377f7dad9dd372bc1f8703669a921424c28f0d",
+      "worker_grid": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16
+      ]
+    },
+    "n200": {
+      "algorithms": [
+        "CFCI",
+        "FCI",
+        "FCI+",
+        "GFCI",
+        "PC",
+        "RAI",
+        "RFCI"
+      ],
+      "by_library": {
+        "andrey": 12,
+        "bnlearn-r": 3,
+        "dodiscover": 6,
+        "gcastle": 3,
+        "pcalg": 12,
+        "pgmpy": 3,
+        "tetrad": 12,
+        "whydra": 21
+      },
+      "cpu_budget": 80,
+      "dataset_ids": [
+        "scaling_mixed_n200_seed0"
+      ],
+      "design_ids_sha256": "fd31e0a2a1aa920080fd15ad7175146f7e3ffee2afe43d797da5a2ceb70578e3",
+      "fits": 72,
+      "has_one_worker_baseline": false,
+      "instance_type": "c1.80",
+      "kind": "library_comparison",
+      "memory_gib": 640,
+      "parallel_only": true,
+      "recipe_count": 14,
+      "recipes_sha256": "c2322024868090b2c95162d003ee828af83dab6c057353ec3ec59da59141834e",
+      "reference_workers": 32,
+      "requested_workers": [
+        32,
+        64,
+        128
+      ],
+      "unit_ids": [
+        "cfci-n200-seed0",
+        "fci-n200-seed0",
+        "fciplus-n200-seed0",
+        "gfci-n200-seed0",
+        "pc-n200-seed0",
+        "rai-n200-seed0",
+        "rfci-n200-seed0"
+      ],
+      "units_sha256": "b63c851cd5bd5f221158f3e757c3d399345132220855ce06827829234ea3d789",
+      "worker_grid": [
+        32,
+        64,
+        128
+      ]
+    },
+    "n50": {
+      "algorithms": [
+        "CFCI",
+        "FCI",
+        "FCI+",
+        "GFCI",
+        "PC",
+        "RAI",
+        "RFCI"
+      ],
+      "by_library": {
+        "andrey": 24,
+        "bnlearn-python": 1,
+        "bnlearn-r": 6,
+        "causal-learn": 2,
+        "dodiscover": 12,
+        "gcastle": 6,
+        "pcalg": 25,
+        "pgmpy": 7,
+        "tetrad": 24,
+        "whydra": 43
+      },
+      "cpu_budget": 8,
+      "dataset_ids": [
+        "scaling_mixed_n50_seed0"
+      ],
+      "design_ids_sha256": "3599a9135e1522d3816aeb7fa1ed0f7791505dafb656f2a68a8d75c14eb5f379",
+      "fits": 150,
+      "has_one_worker_baseline": true,
+      "instance_type": "c1.8",
+      "kind": "library_comparison",
+      "memory_gib": 64,
+      "parallel_only": false,
+      "recipe_count": 15,
+      "recipes_sha256": "ba558e0d9e3b33349bc5a7db71479cea5b418bc8df591d985d0d4423a8eb8a73",
+      "reference_workers": 1,
+      "requested_workers": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16
+      ],
+      "unit_ids": [
+        "cfci-n50-seed0",
+        "fci-n50-seed0",
+        "fciplus-n50-seed0",
+        "gfci-n50-seed0",
+        "pc-n50-seed0",
+        "rai-n50-seed0",
+        "rfci-n50-seed0"
+      ],
+      "units_sha256": "f514827b9a2bc69b16b46f3833386d27d02ec9665bb8664354b6b599ce350a25",
+      "worker_grid": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16
+      ]
+    },
+    "n500": {
+      "algorithms": [
+        "CFCI",
+        "FCI",
+        "FCI+",
+        "GFCI",
+        "PC",
+        "RAI",
+        "RFCI"
+      ],
+      "by_library": {
+        "andrey": 12,
+        "bnlearn-r": 3,
+        "dodiscover": 6,
+        "gcastle": 3,
+        "pcalg": 12,
+        "pgmpy": 3,
+        "tetrad": 12,
+        "whydra": 21
+      },
+      "cpu_budget": 80,
+      "dataset_ids": [
+        "scaling_mixed_n500_seed0"
+      ],
+      "design_ids_sha256": "e964c10d0d3e1d94030e09a5a7571e399e8a893f536ff4ba5a183f26a9beac3c",
+      "fits": 72,
+      "has_one_worker_baseline": false,
+      "instance_type": "c1.80",
+      "kind": "library_comparison",
+      "memory_gib": 640,
+      "parallel_only": true,
+      "recipe_count": 14,
+      "recipes_sha256": "dad53d27afd3d1c7eed3a48124b8ab89f2f61ae70589a32d5ee3d78ccdaae587",
+      "reference_workers": 32,
+      "requested_workers": [
+        32,
+        64,
+        128
+      ],
+      "unit_ids": [
+        "cfci-n500-seed0",
+        "fci-n500-seed0",
+        "fciplus-n500-seed0",
+        "gfci-n500-seed0",
+        "pc-n500-seed0",
+        "rai-n500-seed0",
+        "rfci-n500-seed0"
+      ],
+      "units_sha256": "fcae214ae781dcf06fc15e4d67ef1f5171d2cc4f72cb42a329bbc69fc3ad674a",
+      "worker_grid": [
+        32,
+        64,
+        128
+      ]
+    }
+  },
+  "manifest_canonical_sha256": "29bcb6eabc1ca0b4c0be1c8a385d6c08ea7976718c9d3a240e726aeaf5b9c34d",
+  "manifest_sha256": "7119a87d40d56410970568ba6438f23c8d0265756d6d9814d4ec519a1539a912",
+  "name": "comparison-seed0-v1",
+  "schema": 1,
+  "scmgen_commit": "972c3c87b3ee473f9dcf3029889061593a04a358"
+}

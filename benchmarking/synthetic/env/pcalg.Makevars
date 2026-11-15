@@ -1,0 +1,4 @@
+# pcalg's Unix Makevars omit OpenMP even though its skeleton code supports it.
+# Add compiler/linker flags without editing package source or changing its search.
+CXXFLAGS += $(SHLIB_OPENMP_CXXFLAGS)
+SHLIB_CXXLDFLAGS += $(SHLIB_OPENMP_CXXFLAGS)

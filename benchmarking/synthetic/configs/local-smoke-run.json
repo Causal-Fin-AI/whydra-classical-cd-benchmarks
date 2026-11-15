@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "jobs": [
+    1
+  ],
+  "repeat_seeds": [
+    0
+  ],
+  "order_seed": 42,
+  "pc_last": false,
+  "limits": {
+    "timeout_seconds": 30,
+    "memory_bytes": 2147483648,
+    "minimum_available_ram_bytes": 2147483648,
+    "minimum_disk_free_bytes": 1073741824,
+    "sample_seconds": 0.1,
+    "cpu_budget": 2,
+    "pids": 128
+  },
+  "datasets": [
+    "topology_layered_n10_seed0"
+  ],
+  "libraries": {
+    "whydra": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "causal-learn": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    }
+  },
+  "capture_native_graph": true
+}

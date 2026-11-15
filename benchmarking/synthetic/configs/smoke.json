@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "jobs": [
+    1,
+    2
+  ],
+  "repeat_seeds": [
+    0
+  ],
+  "order_seed": 42,
+  "pc_last": true,
+  "limits": {
+    "timeout_seconds": 30,
+    "memory_bytes": 2147483648,
+    "minimum_available_ram_bytes": 2147483648,
+    "minimum_disk_free_bytes": 1073741824,
+    "sample_seconds": 0.1,
+    "cpu_budget": 2,
+    "pids": 128
+  },
+  "datasets": [
+    "scaling_mixed_n10_seed0"
+  ],
+  "libraries": {
+    "whydra": {
+      "algorithms": [
+        "PC",
+        "RAI",
+        "FCI",
+        "CFCI",
+        "RFCI",
+        "GFCI",
+        "FCI+"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "causal-learn": {
+      "algorithms": [
+        "PC",
+        "FCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "pgmpy": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "gcastle": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "dodiscover": {
+      "algorithms": [
+        "PC",
+        "FCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "andrey": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "CFCI",
+        "GFCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "pcalg": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "CFCI",
+        "RFCI",
+        "FCI+"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "tetrad": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "RFCI",
+        "GFCI"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "bnlearn-r": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": null
+      }
+    },
+    "bnlearn-python": {
+      "algorithms": [
+        "PC"
+      ],
+      "parameters": {
+        "ci_test": "fisherz",
+        "alpha": 0.05,
+        "max_cond_vars": 5,
+        "profile": "fisherz-depth5"
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "whydra",
+      "repository": "Causal-Fin-AI/Whydra",
+      "revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+      "file": "whydra-fc387a37ab52e4fa658ebc310bd97c5c73f64231.tar.gz",
+      "private": true,
+      "sha256": "0d51956440aeaf7587042097e7b7393f46b942d6ad812f9c4917e5714e72febe"
+    },
+    {
+      "name": "scmgen",
+      "repository": "Causal-Fin-AI/scmgen",
+      "revision": "972c3c87b3ee473f9dcf3029889061593a04a358",
+      "file": "scmgen-972c3c87b3ee473f9dcf3029889061593a04a358.tar.gz",
+      "private": true,
+      "sha256": "e258c623459a2171bd8d3fcf3f30e662d9bbd1fb8c5de25b4d77670a52a6ab92"
+    },
+    {
+      "name": "pywhy-graphs",
+      "repository": "py-why/pywhy-graphs",
+      "revision": "4b0b061de4d14bb677d6916f5d0fc242b8a32df9",
+      "file": "pywhy-graphs-4b0b061de4d14bb677d6916f5d0fc242b8a32df9.tar.gz",
+      "private": false,
+      "sha256": "93fb73499e733e94ee1cdd48ca7a32e332444e86ab86bf88b1141dec4a5eb086"
+    },
+    {
+      "name": "dodiscover",
+      "repository": "py-why/dodiscover",
+      "revision": "6e64456198a5b66e515f250a8f4b143ebc31c9a6",
+      "file": "dodiscover-6e64456198a5b66e515f250a8f4b143ebc31c9a6.tar.gz",
+      "private": false,
+      "sha256": "0ecad15ddfb57db058092b53bf4d98850c30fe460f560ab8b60337e69781cbd7"
+    },
+    {
+      "name": "py-tetrad",
+      "repository": "cmu-phil/py-tetrad",
+      "revision": "3fbec97c6cfb20999150785c2265a42c43759513",
+      "file": "py-tetrad-3fbec97c6cfb20999150785c2265a42c43759513.tar.gz",
+      "private": false,
+      "sha256": "3a5860d8d632b461fee5932640858d4985184cbb6c6867a83e138d66e1348f2b",
+      "jar_sha256": "0ed834a888dabdd4735b107c646d3c8c7cc7a6dcd4691aacd30bcc2c6affac8d",
+      "java_major": 21
+    }
+  ]
+}

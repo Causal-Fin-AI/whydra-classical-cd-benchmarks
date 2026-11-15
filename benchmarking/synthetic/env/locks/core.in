@@ -1,0 +1,17 @@
+numpy==2.4.4
+scipy==1.17.1
+pandas==3.0.2
+scikit-learn==1.8.0
+networkx==3.5
+joblib==1.5.3
+threadpoolctl==3.6.0
+psutil==7.2.2
+setuptools==84.2.1
+wheel==0.46.3
+causal-learn==0.1.4.8
+matplotlib==3.11.2
+pytest==9.2.0
+ruff==0.17.3
+pyyaml==6.0.3
+tigramite==5.2.10.1
+tqdm==4.67.3

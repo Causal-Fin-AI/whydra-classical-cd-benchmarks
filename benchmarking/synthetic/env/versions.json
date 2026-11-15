@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "python": "3.12.12",
+  "uv": "0.12.1",
+  "platform": "linux/amd64",
+  "r": "4.5.2",
+  "environments": [
+    "core",
+    "whydra",
+    "causal-learn",
+    "pgmpy",
+    "gcastle",
+    "dodiscover",
+    "andrey",
+    "bnlearn-python",
+    "tetrad"
+  ],
+  "source_packages": {
+    "core": [
+      "scmgen",
+      "whydra"
+    ],
+    "whydra": [
+      "whydra"
+    ],
+    "dodiscover": [
+      "pywhy-graphs",
+      "dodiscover"
+    ],
+    "tetrad": [
+      "py-tetrad"
+    ]
+  },
+  "platform_locks": {
+    "gcastle": {
+      "Darwin": "gcastle-macos"
+    }
+  }
+}
