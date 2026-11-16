@@ -49,8 +49,12 @@ def matched_runs(path):
     return groups
 
 
-def panel(fig, left, right, values_x, title, groups, field, color, ticks, limits, *, log_scale=False):
-    ax = fig.add_axes((left, .215, right - left, .666))
+def serial_panel(fig, groups, title_y, title, field, color, ticks, limits, *, log_scale=False):
+    left, right = .006, .412
+    plot_left, plot_right = .195, .355
+    axis_height = .266
+    bottom = title_y - .337
+    ax = fig.add_axes((plot_left, bottom, plot_right - plot_left, axis_height))
     if log_scale:
         ax.set_xscale("log", base=2)
     ax.set_xlim(*limits)
@@ -59,59 +63,67 @@ def panel(fig, left, right, values_x, title, groups, field, color, ticks, limits
     ax.minorticks_off()
     ax.set_yticks([])
     ax.spines[:].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=3, colors=MUTED, labelsize=7)
+    ax.tick_params(axis="x", length=0, pad=2, colors=MUTED, labelsize=6.8)
     ax.set_axisbelow(True)
     ax.grid(axis="x", lw=.38, color=GRID)
-    ax.axvline(1, linewidth=.85, color="#727980", zorder=2)
-    fig.text(left, .943, title, fontsize=8.3, weight="bold", va="center")
+    ax.axvline(1, linewidth=.9, color="#727980", zorder=2)
+    fig.text(left, title_y, title, fontsize=8.1, color=INK, weight="bold", va="center")
+    graphs_x = .164
+    for x, label, ha in ((left, "Alg.", "left"), (.057, "Peer", "left"),
+                         (graphs_x, "Graphs", "center"), (plot_left, "Peer / Whydra", "left"),
+                         (right, "Median", "right")):
+        fig.text(x, title_y - .047, label, fontsize=6.8, color=MUTED, ha=ha, va="center")
+
     for row, group in enumerate(ORDER):
+        algorithm, peer_name = group
         ratios = [float(peer[field]) / float(ref[field]) for peer, ref in groups[group]]
         value = median(ratios)
-        ax.barh(row, value - 1, left=1, height=.42, color=color, zorder=3)
+        ax.barh(row, value - 1, left=1, height=.53, color=color, zorder=3)
         bounds = min(ratios), max(ratios)
-        # A white outline keeps the part of the whisker crossing the bar legible.
-        for ink, linewidth, cap_size in (("white", 1.48, 4.65), (INK, .74, 3.9)):
-            ax.plot(bounds, [row, row], lw=linewidth, marker="|", ms=cap_size,
-                    mew=linewidth, color=ink, solid_capstyle="butt", zorder=4)
-        y = fig.transFigure.inverted().transform(ax.transData.transform((1, row)))[1]
-        fig.text(values_x, y, f"{value:.2f}×", fontsize=7.4, ha="right", va="center")
-    return ax
+        # A white outline keeps the whisker legible where it crosses the bar.
+        for ink, lw, cap in (("white", 1.3, 4.1), (INK, .7, 3.5)):
+            ax.plot(bounds, [row, row], lw=lw, marker="|", ms=cap, mew=lw,
+                    color=ink, solid_capstyle="butt", zorder=4)
+
+        y = bottom + axis_height * (5.5 - row) / 6
+        if row == 0 or ORDER[row-1][0] != algorithm:
+            fig.text(left, y, algorithm, fontsize=7.05, weight="bold", va="center")
+        fig.text(.057, y, DISPLAY.get(peer_name, peer_name), fontsize=7.05, va="center")
+        fig.text(graphs_x, y, str(len(ratios)), fontsize=7, ha="center", va="center")
+        fig.text(right, y, f"{value:.2f}×", fontsize=7.15, ha="right", va="center")
+    y = bottom + axis_height
+    fig.add_artist(Line2D([left, right], [y, y], transform=fig.transFigure,
+                          color=RULE, lw=.46, zorder=1))
+
+
+def draw_serial_panels(fig, groups):
+    """Draw the one-worker comparisons on the left of a 7-by-3.2-inch figure."""
+    serial_panel(fig, groups, .870, "End-to-end time", "wall_seconds", TIME,
+                 (1, 2, 4, 8, 16), (.89, 17), log_scale=True)
+    serial_panel(fig, groups, .445, "Peak memory", "peak_tree_pss_bytes", MEMORY,
+                 (1, 2, 3, 4, 5, 6), (.84, 6.08))
+
+    y = .025
+    fig.add_artist(Line2D([.006, .025], [y, y], transform=fig.transFigure,
+                          solid_capstyle="butt", lw=3.4, color=MUTED))
+    fig.text(.033, y, "Median", va="center", fontsize=6.8)
+    fig.add_artist(Line2D([.096, .121], [y, y], transform=fig.transFigure,
+                          marker="|", markersize=3.5, markeredgewidth=.7, lw=.7, color=INK))
+    fig.text(.129, y, "Observed range", va="center", fontsize=6.8)
+    fig.add_artist(Line2D([.273, .273], [y - .012, y + .012], transform=fig.transFigure,
+                          lw=.9, color="#727980"))
+    fig.text(.282, y, "1× = equal", va="center", fontsize=6.8)
 
 
 def draw(groups, output):
     use_paper_style()
-    fig = plt.figure(figsize=(3.33, 1.96))
-    time = panel(fig, .321, .541, .646, "(a) End-to-end time", groups, "wall_seconds",
-                 TIME, (1, 4, 16), (.91, 16.4), log_scale=True)
-    panel(fig, .677, .901, .999, "(b) Peak memory", groups, "peak_tree_pss_bytes",
-          MEMORY, (1, 3, 5), (.87, 5.8))
-
-    def y_position(row):
-        return fig.transFigure.inverted().transform(time.transData.transform((1, row)))[1]
-
-    for x, label, align in ((.002, "Alg.", "left"), (.095, "Peer", "left"), (.292, "n", "right")):
-        fig.text(x, .943, label, ha=align, va="center", fontsize=7.5, weight="bold")
-    for row, (algorithm, library) in enumerate(ORDER):
-        y = y_position(row)
-        if row == 0 or algorithm != ORDER[row-1][0]:
-            fig.text(.002, y, algorithm, va="center", weight="bold", fontsize=7.5)
-        fig.text(.095, y, DISPLAY.get(library, library), va="center", fontsize=7.6)
-        fig.text(.292, y, str(len(groups[algorithm, library])), ha="right", va="center", fontsize=7.3)
-    for row in (-.5, 1.5, 3.5, 4.5, 5.5):
-        edge = row in (-.5, 5.5)
-        fig.add_artist(Line2D([.002, .999], [y_position(row)]*2, transform=fig.transFigure,
-                              color=RULE if edge else GRID, linewidth=.52 if edge else .34, zorder=1.5))
-
-    # One key serves both panels. Each ratio uses Whydra on the same input.
-    y = .041
-    fig.add_artist(Line2D([.006, .051], [y]*2, transform=fig.transFigure,
-                          solid_capstyle="butt", lw=2.8, color=MUTED))
-    fig.text(.061, y, "Median", va="center", fontsize=7.2)
-    fig.add_artist(Line2D([.194, .245], [y]*2, transform=fig.transFigure,
-                          marker="|", markersize=3.2, markeredgewidth=.62, lw=.62, color=MUTED))
-    fig.text(.257, y, "Observed range", va="center", fontsize=7.2)
-    fig.text(.999, y, "Peer / Whydra (1× = equal)", ha="right", va="center", fontsize=7.2)
-    fig.savefig(output, metadata={"Title": "Single-worker time and memory on matched 100-node inputs"})
+    fig = plt.figure(figsize=(7, 3.2))
+    draw_serial_panels(fig, groups)
+    # Keep the standalone export at the same physical size as the combined panel.
+    from matplotlib.transforms import Bbox
+    left_panel = Bbox.from_extents(0, 0, 7 * .422, 3.2 * .906)
+    fig.savefig(output, bbox_inches=left_panel,
+                metadata={"Title": "Single-worker time and memory on matched 100-node inputs"})
     plt.close(fig)
 
 

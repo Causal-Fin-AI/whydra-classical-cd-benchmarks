@@ -1,4 +1,4 @@
-"""Load the ACM text typeface for the two conference figures."""
+"""Load Arial for the combined CPU benchmark figure."""
 import os
 from pathlib import Path
 
@@ -11,8 +11,5 @@ def use_paper_style():
     if font_dir:
         for path in font_manager.findSystemFonts(fontpaths=[font_dir]):
             font_manager.fontManager.addfont(path)
-    for family in ("Linux Libertine G", "Linux Libertine O", "Linux Libertine"):
-        if family in font_manager.fontManager.get_font_names():
-            plt.rcParams["font.serif"] = [family]
-            return
-    raise RuntimeError("Install Linux Libertine or set WHYDRA_FIGURE_FONT_DIR to its font directory.")
+    if "Arial" not in font_manager.fontManager.get_font_names():
+        raise RuntimeError("Install Arial or set WHYDRA_FIGURE_FONT_DIR to its font directory.")

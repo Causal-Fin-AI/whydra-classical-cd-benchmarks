@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recompute the two demo-paper figures from the archived per-attempt records."""
+"""Recompute the combined demo-paper figure from the archived per-attempt records."""
 import argparse
 import csv
 import hashlib
@@ -37,6 +37,11 @@ FIG2 = {
     (200, "RFCI", "pcalg"): (3, 1.43),
     (500, "RFCI", "pcalg"): (3, 0.79),
 }
+
+# Independently checked coordinates and two-decimal labels for all 28 worker cells.
+# Digest input is sorted [nodes, algorithm, peer, workers, wall_label, PSS_label] rows.
+WORKER_CELL_SHA256 = "1f0b31ec0a6043b74d169395be68ffd5c54cfa7fc2487fba3a858449371ed15b"
+WORKERS = (1, 2, 4, 8, 12, 16, 32, 64, 128)
 
 
 def check(label, actual, expected):
@@ -99,6 +104,37 @@ def serial_figure(attempts):
     return dict(counts, rows=rows)
 
 
+def worker_cells(groups, planned_keys):
+    cells = []
+    payload = []
+    coordinates = set()
+    memory_wins = 0
+    crossovers = 0
+    for (nodes, algo, lib), pairs in sorted(groups.items()):
+        for peer, ref in sorted(pairs, key=lambda pair: int(pair[0]["workers"])):
+            worker = int(ref["workers"])
+            coordinate = (nodes, algo, lib, worker)
+            if coordinate in coordinates:
+                raise ValueError(f"Duplicate worker cell: {coordinate}")
+            coordinates.add(coordinate)
+            wall = time_or_memory(peer, "wall_seconds") / time_or_memory(ref, "wall_seconds")
+            pss = time_or_memory(peer, "peak_tree_pss_bytes") / time_or_memory(ref, "peak_tree_pss_bytes")
+            payload.append([nodes, algo, lib, worker, f"{wall:.2f}", f"{pss:.2f}"])
+            cells.append(dict(nodes=nodes, algorithm=algo, peer=lib, workers=worker,
+                              time_ratio=round(wall, 2), memory_ratio=round(pss, 2)))
+            memory_wins += pss > 1
+            crossovers += (wall > 1) != (pss > 1)
+    digest = hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
+    check("Worker cell coordinates and 56 displayed ratios", digest, WORKER_CELL_SHA256)
+    expected_coordinates = {key for key in planned_keys if key[:3] in groups}
+    check("Planned cells for displayed rows", coordinates, expected_coordinates)
+    check("Worker memory wins", memory_wins, 19)
+    check("Worker time/memory crossovers", crossovers, 6)
+    return dict(cells=cells, worker_columns=list(WORKERS),
+                whydra_lower_memory=memory_wins, time_memory_crossovers=crossovers,
+                unscheduled_cells=len(groups)*len(WORKERS)-len(cells))
+
+
 def worker_figure(attempts, plan):
     by_id = index(attempts, ("setting_id",))
     pairs = index(plan, ("peer_id", "whydra_id"))
@@ -106,6 +142,7 @@ def worker_figure(attempts, plan):
     groups = defaultdict(list)
     screened = 0
     gaps = []
+    planned_keys = set()
     for (peer_id, whydra_id), planned in pairs.items():
         peer, ref = by_id[(peer_id,)], by_id[(whydra_id,)]
         check("Whydra reference", ref["library"], "whydra")
@@ -113,6 +150,12 @@ def worker_figure(attempts, plan):
             raise ValueError(f"Self-comparison in the plan for {peer_id}")
         check(f"Same setting for {peer_id}",
               tuple(peer[k] for k in match_fields), tuple(ref[k] for k in match_fields))
+        check("Unrestricted worker profile", (peer["conditioning_depth"], ref["conditioning_depth"]),
+              ("unrestricted", "unrestricted"))
+        coordinate = (int(ref["nodes"]), ref["algorithm"], peer["library"], int(ref["workers"]))
+        if coordinate in planned_keys:
+            raise ValueError(f"Duplicate planned worker coordinate: {coordinate}")
+        planned_keys.add(coordinate)
         eligible = all(r["structural_outcome"] == "passed" and r["matches_reference_graph"] == "True"
                        for r in (ref, peer))
         check(f"Audit eligibility for {peer_id}", str(eligible), planned["eligible_pair"])
@@ -135,7 +178,7 @@ def worker_figure(attempts, plan):
                   within_half_second=sum(abs(gap) <= 0.5 for gap in gaps),
                   no_identical_pair_at_nodes=missing)
     check("Figure 2 coverage", tuple(counts.values()), (666, 333, 90, 28, 25, 3, [50, 100]))
-    return dict(counts, rows=rows)
+    return dict(counts, rows=rows, **worker_cells(groups, planned_keys))
 
 
 def verify(data):
@@ -167,16 +210,20 @@ def main():
         print(json.dumps(result, indent=2))
     else:
         a, b = result["figure_1"], result["figure_2"]
-        print("Verified 21 plotted values against the archived records (3 table checksums matched).")
-        print(f"Figure 1: {a['attempts']} attempts on {a['datasets']} inputs; {a['identical_valid_pairs']} "
+        print("Verified 68 plotted ratios in the combined figure and the 9 earlier worker medians. "
+              "All 3 archive table checksums matched.")
+        print(f"Single-worker panels: {a['attempts']} attempts on {a['datasets']} inputs; {a['identical_valid_pairs']} "
               f"identical valid pairs on {a['inputs_with_pairs']} inputs. Whydra finished sooner in "
               f"{a['whydra_faster']}/47 and used less sampled peak PSS in {a['whydra_lower_memory']}/47.")
-        print(f"Figure 2: {b['planned_pairs']} planned pairs, {b['valid_reference_pairs']} screened, "
+        print(f"Worker-sweep panels: {b['planned_pairs']} planned pairs, {b['valid_reference_pairs']} screened, "
               f"{b['identical_valid_pairs']} identical valid pairs. Whydra finished sooner in "
-              f"{b['whydra_faster']}/28; {b['within_half_second']} gaps were within 0.5 s. "
+              f"{b['whydra_faster']}/28 and used less sampled peak PSS in {b['whydra_lower_memory']}/28. "
+              f"{b['within_half_second']} elapsed gaps were within 0.5 s. "
               "No qualifying pairs at 50 or 100 nodes.")
+        print(f"All {b['unscheduled_cells']} empty cells within the nine displayed worker rows were "
+              "unscheduled. Six cells favor Whydra in time and its peer in memory.")
         print("Time ratios use fresh-worker elapsed time. Each worker count reused the graph for its size. "
-              "Run with --json for the per-row ratios.")
+              "Run with --json for per-worker cells and the original per-row summaries.")
     return 0
 
 

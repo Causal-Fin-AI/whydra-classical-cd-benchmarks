@@ -1,5 +1,5 @@
-# Shared print style for the two demo-paper figures.
-font.family: serif
+# Shared print style for the classical CPU figure.
+font.family: Arial
 font.size: 9
 text.color: 22272B
 axes.labelcolor: 22272B
