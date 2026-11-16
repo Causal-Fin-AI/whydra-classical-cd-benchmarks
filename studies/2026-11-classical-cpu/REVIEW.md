@@ -1,20 +1,19 @@
-# Check the two classical CPU figures
+# Check the combined classical CPU figure
 
-From a checkout of the repository, select the paper edition and run the check. It takes less than a second here and needs only Python 3.
+From the paper checkout, run the numerical check. It takes less than a second here and needs only Python 3.
 
 ```sh
-git switch --detach demo-cpu-review-v1
 python3 review.py
 ```
 
-For a reviewing agent, ask “Run `python3 review.py --json` at the paper tag. For each figure, report how many pairs qualified and which library finished sooner. Mention exclusions and close timings.” The script checks the three archived CSV checksums, recomputes each printed ratio and sample count, and exits with an error if any value differs.
+For a reviewing agent, ask “Run `python3 review.py --json` from this checkout. For each study, report how many pairs qualified and which library finished sooner. Mention exclusions and close timings.” The script checks the three archived CSV checksums, recomputes each printed ratio and sample count, and exits with an error if any value differs.
 
-| Figure | What the records show |
+| Study | What the records show |
 | --- | --- |
-| 1 · Five seeds per graph family, 100 nodes, one worker | 47 peer–Whydra pairs on 15 of 25 inputs returned identical, structurally valid graphs. Whydra finished sooner and used less sampled peak process-tree memory in all 47. |
-| 2 · First worker sweep, one seed per graph size | Of 333 planned pairs, 90 passed the validity and worker-reference checks. In 28 of those pairs the peer and Whydra returned the same graph. Whydra finished sooner in 25, including three margins of 0.5 s or less. pcalg RFCI finished sooner at all three worker counts on the 500-node input. At 50 and 100 nodes, no pair passed both checks and returned identical graphs. |
+| Single worker · Five seeds per graph family, 100 nodes, one worker | 47 peer–Whydra pairs on 15 of 25 inputs returned identical, structurally valid graphs. Whydra finished sooner and used less sampled peak process-tree memory in all 47. |
+| Worker sweep, one seed per graph size | Of 333 planned pairs, 90 passed the validity and worker-reference checks. In 28 of those pairs the peer and Whydra returned the same graph. Whydra finished sooner in 25, including three margins of 0.5 s or less. pcalg RFCI finished sooner at all three worker counts on the 500-node input. At 50 and 100 nodes, no pair passed both checks and returned identical graphs. |
 
-The time ratio divides the peer’s end-to-end time by Whydra’s on the same input and worker count. A ratio of 2 means the peer took twice as long. A plotted row summarizes those paired ratios by their median. Figure 2 reuses the same graph at every worker count for a given size.
+The time ratio divides the peer’s end-to-end time by Whydra’s on the same input and worker count. A ratio of 2 means the peer took twice as long. The left-hand bars give median ratios across matched graphs. The heatmaps on the right show the two ratios for each of the 28 individual worker settings. The nine columns are requested worker counts, with one graph per size. Whydra used less sampled peak memory in 19 of the 28 settings.
 
 ## Run actual fits locally
 
@@ -40,4 +39,4 @@ image_id=$(docker image inspect --format '{{.Id}}' whydra-classical:local)
 python3 studies/2026-11-classical-cpu/reproduce/replay.py --image "$image_id" --output work/reviewer-run
 ```
 
-The [paper release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) includes the two figures, TeX files, the quick input archive and the six original mixed inputs. The [original study release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) contains all five 100-node input packs. To redraw the two figure PDFs from the CSVs, see the [study instructions](README.md#reproduce-the-demo-paper).
+The [earlier two-figure release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) includes the two figures, TeX files, the quick input archive and the six original mixed inputs. The [original study release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) contains all five 100-node input packs. To redraw the combined figure PDF from the CSVs, see the [study instructions](README.md#reproduce-the-demo-paper).

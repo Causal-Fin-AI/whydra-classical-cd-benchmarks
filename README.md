@@ -4,18 +4,17 @@ CPU benchmarks of Whydra and other libraries for classical causal discovery. Thi
 
 ## Verify the demo-paper figures
 
-From the repository root, select the edition used in the paper and run its numerical check.
+From this checkout, run the numerical check for the combined time and memory figure.
 
 ```sh
-git switch --detach demo-cpu-review-v1
 python3 review.py
 ```
 
-The check uses the Python standard library and reads only the three small archived tables. It verifies file checksums, joins runs on matching inputs and worker counts, and compares all 21 printed time and memory ratios with the paper. `python3 review.py --json` gives per-row ratios, coverage counts and the graph sizes without a match. An agent can use this output to summarize the figures and identify close timings.
+The check uses the Python standard library and reads only the three small archived tables. It verifies file checksums, joins runs on matching inputs and worker counts, and compares all 68 printed time and memory ratios with the paper. `python3 review.py --json` gives per-worker ratios, coverage counts and the graph sizes without a match. An agent can use this output to summarize the figures and identify close timings.
 
 For a fresh run, [replay the small selection of measured fits](studies/2026-11-classical-cpu/REVIEW.md). On an Apple M5 Max the [two local replays](studies/2026-11-classical-cpu/data/local-replay/) reproduced all 22 graph hashes each time. Whydra finished sooner in 11 of 11 pairs on the first replay and 10 of 11 on the second. The 20-node Andrey PC result changed between replays. For the three selected 100-node RFCI inputs, the search-only ranking also differed from the cloud result.
 
-The [reviewer release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) includes the plots, LaTeX source, a quick input pack and the six original mixed inputs. Repository read access suffices for the numerical check. Building the pinned runtime from source also requires read access to Whydra and SCMGen.
+The [earlier two-figure reviewer release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) includes the plots, LaTeX source, a quick input pack and the six original mixed inputs. Repository read access suffices for the numerical check. Building the pinned runtime from source also requires read access to Whydra and SCMGen.
 
 ## November 2026 study
 
@@ -24,7 +23,7 @@ The [first study](studies/2026-11-classical-cpu/) benchmarks PC, RAI, FCI, CFCI,
 - [Download the original paper edition and the 30 frozen datasets](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11).
 - [Inspect the measurements](studies/2026-11-classical-cpu/data/) or [read the LaTeX source](studies/2026-11-classical-cpu/classical-results.tex).
 
-To rebuild the two demo-paper figures from the recorded measurements, start at the repository root with Python 3, Matplotlib and the Linux Libertine font installed.
+To rebuild the combined figure, start at the repository root with Python 3, Matplotlib and the Arial font installed.
 
 ```sh
 cd studies/2026-11-classical-cpu
