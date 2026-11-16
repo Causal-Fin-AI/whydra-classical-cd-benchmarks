@@ -7,7 +7,7 @@ The study compared seven causal discovery algorithms on CPU using frozen linear 
 | Single worker | 5 graph families × 5 seeds, 100 nodes | 550 | 600 s | 180 | 156 | 17 | 197 |
 | Parallel | 5 new layered graphs, 500 nodes | 475 | 300 s | 145 | 55 | 15 | 260 |
 
-The [demo paper section](classical-results.tex) covers the 100-node single-worker study and the [six-graph, seed-zero worker experiment](data/seed0-exploratory/). The left panels summarize time and memory across matched 100-node inputs. The right panels show time and peak memory for each matched worker setting in the seed-zero experiment. Every colored cell comes from a pair with identical valid outputs and two successful worker-reference checks.
+The [demo paper section](classical-results.tex) covers the 100-node single-worker study and the [six-graph, seed-zero worker experiment](data/seed0-exploratory/). The left panels summarize time and memory across matched 100-node inputs. The right panels show time and peak memory at each Whydra worker count in the seed-zero experiment. Starred rows reuse a peer measured at one worker. Every colored cell comes from a pair with identical valid outputs and two successful worker-reference checks.
 
 [Reviewer quick start and local replay instructions](REVIEW.md)
 
@@ -20,7 +20,7 @@ python3 reproduce/figures.py
 latexmk -pdf main.tex
 ```
 
-For an existing Overleaf ACM paper, put `classical-results.tex` in the project root and `classical-cpu-time-memory.pdf` in `figures/classic_causal_discovery_scmgen/`. Add `\input{classical-results}` where the section belongs. The figure spans both columns. Its 12 single-worker medians and 56 worker-cell ratios can be checked with `python3 review.py --json` from the repository root.
+For an existing Overleaf ACM paper, put `classical-results.tex` in the project root and `classical-cpu-time-memory.pdf` in `figures/classic_causal_discovery_scmgen/`. Add `\input{classical-results}` where the section belongs. The figure spans both columns. Its 12 single-worker medians and 96 worker-cell ratios can be checked with `python3 review.py --json` from the repository root.
 
 ## Other archived analyses
 

@@ -10,7 +10,7 @@ From this checkout, run the numerical check for the combined time and memory fig
 python3 review.py
 ```
 
-The check uses the Python standard library and reads only the three small archived tables. It verifies file checksums, joins runs on matching inputs and worker counts, and compares all 68 printed time and memory ratios with the paper. `python3 review.py --json` gives per-worker ratios, coverage counts and the graph sizes without a match. An agent can use this output to summarize the figures and identify close timings.
+The check uses the Python standard library and reads only the three small archived tables. It verifies file checksums, joins runs on matching inputs with the displayed worker rules, and compares all 108 printed time and memory ratios with the paper. `python3 review.py --json` gives per-worker ratios, coverage counts and the graph sizes without a match. An agent can use this output to summarize the figures and identify close timings.
 
 For a fresh run, [replay the small selection of measured fits](studies/2026-11-classical-cpu/REVIEW.md). On an Apple M5 Max the [two local replays](studies/2026-11-classical-cpu/data/local-replay/) reproduced all 22 graph hashes each time. Whydra finished sooner in 11 of 11 pairs on the first replay and 10 of 11 on the second. The 20-node Andrey PC result changed between replays. For the three selected 100-node RFCI inputs, the search-only ranking also differed from the cloud result.
 

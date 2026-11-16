@@ -16,7 +16,7 @@
 
 We benchmarked Whydra and seven peer libraries on fully observed linear Gaussian data from SCMGen, with 10,000 observations per input. We tested PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+ where available. Whydra used its native Fisher-$Z$ implementation. End-to-end time covers worker startup, library and data loading, the search, output handling and cleanup. We checked the structure of each returned graph after timing.
 
-Every ratio divides the peer's measurement by Whydra's on the same graph at the same requested worker count. At $2\times$, the peer took twice as long or used twice as much memory. Ratios below $1\times$ favor the peer.
+Every ratio divides the peer's measurement by Whydra's on the same graph and machine. At $2\times$, the peer took twice as long or used twice as much memory. Ratios below $1\times$ favor the peer.
 
 \begin{figure*}[t]
   \centering
@@ -24,7 +24,7 @@ Every ratio divides the peer's measurement by Whydra's on the same graph at the 
   \caption{Peer/Whydra ratios for end-to-end time and peak memory.}
   \label{fig:whydra-classical-resources}
   \label{fig:whydra-classical-pilot}
-  \Description{The left panel shows paired medians and ranges on 100-node graphs at one worker. The right panel shows time and memory ratios on one graph per size, with requested worker counts across the columns. Whydra finishes sooner in 25 of 28 worker settings and uses less peak memory in 19.}
+  \Description{The left panel shows paired medians and ranges on 100-node graphs at one worker. The right panel shows time and memory ratios on one graph per size, with Whydra's worker counts across the columns. Asterisks mark peers fixed at one worker. Whydra finishes sooner in 45 of the 48 comparisons and uses less peak memory in 36.}
 \end{figure*}
 
 \paragraph{Time and memory with one worker.}
@@ -35,7 +35,7 @@ In Figure~\ref{fig:whydra-classical-resources}(a), each bar shows the median rat
 \paragraph{Worker counts on one graph per size.}
 For Figure~\ref{fig:whydra-classical-resources}(b), we used seed zero to generate one mixed graph at each of six sizes. On 8-vCPU machines we tested 1, 2, 4, 8, 12 and 16 workers at 10, 20 and 50 nodes. On 80-vCPU machines we tested 32, 64 and 128 workers at 100, 200 and 500 nodes. Each pair ran on the same machine, once per setting, with a five-minute limit per run.
 
-Of 333 planned comparisons, 90 passed two checks. Both outputs had to be structurally valid, and each had to match its library's reference graph (one worker for 10--50 nodes, 32 for 100--500). Requiring the peer and Whydra to return identical graphs left 28 pairs and none at 50 or 100 nodes. The heatmaps show only rows with at least one matched pair. Each cell gives the ratio at the requested worker count printed above its column, rounded to two decimals. A dash marks a worker count that was never scheduled for that comparison.
+Of 333 planned comparisons, 90 passed two checks. Both outputs had to be structurally valid, and each had to match its library's reference graph (one worker for 10--50 nodes, 32 for 100--500). Requiring the peer and Whydra to return identical graphs left 28 pairs and none at 50 or 100 nodes. The heatmap columns give Whydra's worker count. Parallel peers use the same count. For causal-learn PC and FCI and pcalg FCI+, we reuse the measured one-worker run across Whydra's worker counts. These rows carry an asterisk. This adds 20 comparisons with identical valid outputs, giving 48 cells per heatmap. The reused peer run contributes the same time and memory measurement in each column. Blank cells have no available comparison.
 
-Whydra finished sooner in 25 of the 28 pairs. Three leads were within the half-second polling interval. Whydra also used less peak memory in 19 of the 28 pairs. On the single 500-node graph, pcalg RFCI was faster and used less memory at all three worker counts, with a median time ratio of $0.79\times$. At 128 workers it took $0.78\times$ Whydra's end-to-end time and used $0.16\times$ its peak memory.
+Across the 48 displayed comparisons, Whydra finished sooner in 45 and used less peak memory in 36. Four time differences were within the half-second polling interval. On the single 500-node graph, pcalg RFCI was faster and used less memory at all three worker counts, with a median time ratio of $0.79\times$. At 128 workers it took $0.78\times$ Whydra's end-to-end time and used $0.16\times$ its peak memory.
 \classicalEndPreview
