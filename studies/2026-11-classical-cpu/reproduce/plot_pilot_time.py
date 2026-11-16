@@ -52,9 +52,9 @@ def matched_ratios(directory):
 
 
 def draw(groups, output):
-    fig = plt.figure(figsize=(7.0, 3.04))
+    fig = plt.figure(figsize=(7.0, 2.40))
     plot_left, plot_right = .393, .980
-    ax = fig.add_axes((plot_left, .173, plot_right - plot_left, .708))
+    ax = fig.add_axes((plot_left, .170, plot_right - plot_left, .722))
     ax.set_xscale("log", base=2)
     ax.set_xlim(.45, 17.5)
     ticks = (.5, 1, 2, 4, 8, 16)
@@ -71,11 +71,11 @@ def draw(groups, output):
     columns = {"Nodes": .012, "Algorithm": .085, "Peer": .197, "Settings": .356}
     labels = blended_transform_factory(fig.transFigure, ax.transData)
     for name, pos in columns.items():
-        fig.text(pos, .932, name, ha="right" if name == "Settings" else "left",
+        fig.text(pos, .946, name, ha="right" if name == "Settings" else "left",
                  va="center", color=INK, fontsize=8.5, weight="bold")
     for title, offset, align, color in (("Peer faster", -6, "right", RUST),
                                         ("Whydra faster", 6, "left", BLUE)):
-        ax.annotate(title, (1, .932), xycoords=blended_transform_factory(ax.transData, fig.transFigure),
+        ax.annotate(title, (1, .946), xycoords=blended_transform_factory(ax.transData, fig.transFigure),
                     xytext=(offset, 0), textcoords="offset points", ha=align, va="center",
                     color=color, fontsize=10.1, weight="bold")
 
