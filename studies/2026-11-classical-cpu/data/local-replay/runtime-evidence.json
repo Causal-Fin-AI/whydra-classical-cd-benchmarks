@@ -1,0 +1,183 @@
+{
+  "host": "Apple M5 Max (arm64), 18 logical CPUs",
+  "docker": "Linux amd64 image on Docker Desktop aarch64 Linux VM; timed fits sequential (one at a time), 8-vCPU outer affinity",
+  "worker_phases": {
+    "first-andrey-8": {
+      "image": "sha256:ae65a456131523301dce1c794604960c534a3d93a56495acf1a56124bf993cbd",
+      "whydra_revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+      "runner_git": "d1ded20af39b013108df8a75b5c39632da4f96b9",
+      "cpu_affinity": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "effective_memory_bytes": 8317202432,
+      "worker_memory_limit_bytes": 6653761945,
+      "elapsed_worker_seconds_sum": 6.623590543999995,
+      "recipe_sha256": "31f482955ef144b961630cf3664ee358d0374c5fa52e4408cfb95fbf0c8b330e",
+      "environment_fingerprints": {
+        "andrey": {
+          "returncode": 0,
+          "output_hash": "5eb83a49c992a88392172520444cbdcaf6c22ebb4d5e7a775d267846843f672e"
+        },
+        "whydra": {
+          "returncode": 0,
+          "output_hash": "6fd56b4235665bc0b19ac1e32d8dc486ae0c16892a919623a1087da83c31ca53",
+          "native_fisher": {
+            "sha256": "7758c14591200bc626c27e598c01380da907bcf69cc6a99f0ea427e2550c0441",
+            "math_compatible": true
+          }
+        }
+      },
+      "n": 4,
+      "all_cleanup_confirmed": true,
+      "monitor_errors": 0
+    },
+    "first-pc": {
+      "image": "sha256:ae65a456131523301dce1c794604960c534a3d93a56495acf1a56124bf993cbd",
+      "whydra_revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+      "runner_git": "d1ded20af39b013108df8a75b5c39632da4f96b9",
+      "cpu_affinity": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "effective_memory_bytes": 8317202432,
+      "worker_memory_limit_bytes": 6653761945,
+      "elapsed_worker_seconds_sum": 9.650853712999997,
+      "recipe_sha256": "c3b5f24cebd3ac101ab9929625bffa12e4ad939d15fed348a750de28c2679c8d",
+      "environment_fingerprints": {
+        "causal-learn": {
+          "returncode": 0,
+          "output_hash": "69179bab5114f813ddabe315c69b251294bc9b4665f7cf721bbaebe907ffb04d"
+        },
+        "whydra": {
+          "returncode": 0,
+          "output_hash": "6fd56b4235665bc0b19ac1e32d8dc486ae0c16892a919623a1087da83c31ca53",
+          "native_fisher": {
+            "sha256": "7758c14591200bc626c27e598c01380da907bcf69cc6a99f0ea427e2550c0441",
+            "math_compatible": true
+          }
+        }
+      },
+      "n": 4,
+      "all_cleanup_confirmed": true,
+      "monitor_errors": 0
+    },
+    "first-pcalg-8": {
+      "image": "sha256:ae65a456131523301dce1c794604960c534a3d93a56495acf1a56124bf993cbd",
+      "whydra_revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+      "runner_git": "d1ded20af39b013108df8a75b5c39632da4f96b9",
+      "cpu_affinity": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "effective_memory_bytes": 8317202432,
+      "worker_memory_limit_bytes": 6653761945,
+      "elapsed_worker_seconds_sum": 2.5558062919999998,
+      "recipe_sha256": "1139937ab02a2eadf8d6fecb303003d29a4486afac09f852883e19b367882ade",
+      "environment_fingerprints": {
+        "pcalg": {
+          "returncode": 0,
+          "output_hash": "3275fcf5dd9837d9f96f3a29365d9c194e343cd86eb413a1eded0dda9593c898"
+        },
+        "whydra": {
+          "returncode": 0,
+          "output_hash": "6fd56b4235665bc0b19ac1e32d8dc486ae0c16892a919623a1087da83c31ca53",
+          "native_fisher": {
+            "sha256": "7758c14591200bc626c27e598c01380da907bcf69cc6a99f0ea427e2550c0441",
+            "math_compatible": true
+          }
+        }
+      },
+      "n": 2,
+      "all_cleanup_confirmed": true,
+      "monitor_errors": 0
+    },
+    "serial-pc": {
+      "image": "sha256:ae65a456131523301dce1c794604960c534a3d93a56495acf1a56124bf993cbd",
+      "whydra_revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+      "runner_git": "d1ded20af39b013108df8a75b5c39632da4f96b9",
+      "cpu_affinity": [
+        [
+          0
+        ]
+      ],
+      "effective_memory_bytes": 8317202432,
+      "worker_memory_limit_bytes": 6653761945,
+      "elapsed_worker_seconds_sum": 27.226994427999994,
+      "recipe_sha256": "691af74e150e23c66bf7ab300f38fa3459588a72bf1329c4131d79395c990afb",
+      "environment_fingerprints": {
+        "causal-learn": {
+          "returncode": 0,
+          "output_hash": "69179bab5114f813ddabe315c69b251294bc9b4665f7cf721bbaebe907ffb04d"
+        },
+        "whydra": {
+          "returncode": 0,
+          "output_hash": "6fd56b4235665bc0b19ac1e32d8dc486ae0c16892a919623a1087da83c31ca53",
+          "native_fisher": {
+            "sha256": "7758c14591200bc626c27e598c01380da907bcf69cc6a99f0ea427e2550c0441",
+            "math_compatible": true
+          }
+        }
+      },
+      "n": 6,
+      "all_cleanup_confirmed": true,
+      "monitor_errors": 0
+    },
+    "serial-rfci": {
+      "image": "sha256:ae65a456131523301dce1c794604960c534a3d93a56495acf1a56124bf993cbd",
+      "whydra_revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
+      "runner_git": "d1ded20af39b013108df8a75b5c39632da4f96b9",
+      "cpu_affinity": [
+        [
+          0
+        ]
+      ],
+      "effective_memory_bytes": 8317202432,
+      "worker_memory_limit_bytes": 6653761945,
+      "elapsed_worker_seconds_sum": 27.246248930000014,
+      "recipe_sha256": "496a7e2c1c39f19836720fbe582010d48384528ba14db24cfdb583d2781a7424",
+      "environment_fingerprints": {
+        "pcalg": {
+          "returncode": 0,
+          "output_hash": "3275fcf5dd9837d9f96f3a29365d9c194e343cd86eb413a1eded0dda9593c898"
+        },
+        "whydra": {
+          "returncode": 0,
+          "output_hash": "6fd56b4235665bc0b19ac1e32d8dc486ae0c16892a919623a1087da83c31ca53",
+          "native_fisher": {
+            "sha256": "7758c14591200bc626c27e598c01380da907bcf69cc6a99f0ea427e2550c0441",
+            "math_compatible": true
+          }
+        }
+      },
+      "n": 6,
+      "all_cleanup_confirmed": true,
+      "monitor_errors": 0
+    }
+  },
+  "total_timed_seconds": 73.30349390699999
+}

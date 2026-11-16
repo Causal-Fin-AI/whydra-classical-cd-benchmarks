@@ -9,6 +9,8 @@ The study compared seven causal discovery algorithms on CPU using frozen linear 
 
 The [demo paper section](classical-results.tex) covers the 100-node single-worker study and the [six-graph, seed-zero worker experiment](data/seed0-exploratory/). Figure 1 pairs runtime and memory on identical valid outputs. Figure 2 compares end-to-end time within the seed-zero experiment, using all pairs that returned the same valid graph and passed both worker-reference checks.
 
+[Reviewer quick start and local replay instructions](REVIEW.md)
+
 ## Reproduce the demo paper
 
 From this directory, rebuild the two vector PDFs with Python 3 and Matplotlib, then compile the preview.

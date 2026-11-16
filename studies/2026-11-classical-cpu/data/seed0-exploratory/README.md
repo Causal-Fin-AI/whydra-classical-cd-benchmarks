@@ -6,6 +6,10 @@ The first six jobs ran one 10,000-row SCMGen input at each of 10, 20, 50, 100, 2
 
 `seed0-primary-pairs.csv` links the 333 prespecified unrestricted and comparable algorithm/peer settings to the attempt table. The 215 pairs marked `both_fit_times` are the exact original resource comparison set. Both sides returned a timed search, including some rejected outputs. The 90 pairs marked `eligible_pair` passed the historical structural and within-library worker-reference screens. Peer and Whydra outputs may differ. Every row reuses one of six datasets, so these are setting counts and cannot be treated as independent graphs.
 
+## Frozen observations
+
+The [reviewer release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) includes all six original mixed inputs in `whydra-seed0-mixed-inputs.tar.gz`. It contains the observations, input graphs, recipes, ground truth and a portable dataset manifest.
+
 ## Source and integrity
 
 Input archive: `whydra-seed0-data-graphs-and-report.zip` (sha256 `6ffccdc57bfb39f3087598d9c11cd48c790f7cfb65e388fe117674ce6ed1cd84`). The following are exact archive member names and SHA-256 hashes.

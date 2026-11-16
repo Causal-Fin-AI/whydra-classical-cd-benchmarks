@@ -2,6 +2,20 @@
 
 CPU benchmarks of Whydra and other libraries for classical causal discovery. This repository keeps the runner, study designs and measurements together so a later Whydra release can be compared with a recorded baseline.
 
+## Verify the demo-paper figures
+
+From the repository root, run the numerical check.
+
+```sh
+python3 review.py
+```
+
+The check uses the Python standard library and reads only the three small archived tables. It verifies file checksums, joins runs on matching inputs and worker counts, and compares all 21 printed time and memory ratios with the paper. `python3 review.py --json` gives per-row ratios, coverage counts and the graph sizes without a match for an agent.
+
+For a fresh run, [replay the small selection of measured fits](studies/2026-11-classical-cpu/REVIEW.md). On an Apple M5 Max the [two local replays](studies/2026-11-classical-cpu/data/local-replay/) reproduced all 22 graph hashes each time. Whydra finished sooner in 11 of 11 pairs on the first replay and 10 of 11 on the second. The 20-node Andrey PC result changed between replays. For the three selected 100-node RFCI inputs, the search-only ranking also differed from the cloud result.
+
+The [reviewer release](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) includes the plots, LaTeX source, a quick input pack and the six original mixed inputs. Repository read access suffices for the numerical check. Building the pinned runtime from source also requires read access to Whydra and SCMGen.
+
 ## November 2026 study
 
 The [first study](studies/2026-11-classical-cpu/) benchmarks PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+. At 100 nodes, it compares one-worker runs across five SCMGen graph families. At 500 nodes, it measures how five layered graphs scale from 8 to 32 requested workers. The study records failed fits and timeouts alongside successful returns.
