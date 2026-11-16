@@ -1,38 +1,39 @@
 % In an existing ACM paper, upload this file with the two PDFs and use
 % \input{classical-results} where the benchmark section should appear.
-\providecommand{\classicalpreviewbreak}{}
 \providecommand{\Description}[1]{}
 \section{Classical causal discovery on CPUs}
 \label{sec:whydra-classical-cpu}
 
-\begin{figure*}[!t]
+We benchmarked Whydra and seven peer libraries on fully observed linear Gaussian data from SCMGen, with 10,000 observations per input. We tested PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+ where available. Whydra used its native Fisher-$Z$ implementation (commit \texttt{fc387a37}). End-to-end time covers worker startup, library and data loading, the search, output handling and cleanup. We checked the structure of each returned graph after timing.
+
+Both figures compare a peer with Whydra on the same input and worker count. A ratio of $2\times$ means the peer took twice as long or used twice as much memory. The gray line marks equality. Bars show medians of the paired ratios, and thin lines span the smallest and largest observed ratios.
+
+\begin{figure}[!tb]
   \centering
   \graphicspath{{figures/}}
   \includegraphics[width=\linewidth]{01-single-worker-ab.pdf}
-  \caption{\textbf{Single-worker performance on 100-node graphs.}
-  Each bar shows the median peer/Whydra ratio for (a) elapsed time or (b) peak memory. The thin line spans the smallest and largest observed ratios across matched inputs. At $2\times$, the peer took twice as long or used twice the memory. The gray line marks equality. The input count gives the number of graphs, out of 25, for which both libraries returned the same structurally valid graph.}
+  \caption{Time and memory at one worker.}
   \Description{Two panels compare time and memory for six algorithm and peer combinations. All 47 pairs favor Whydra on both measures. The largest median time ratio is 11.07 for causal-learn PC. The largest median memory ratio is 3.65 for Tetrad RFCI.}
   \label{fig:whydra-classical-resources}
-\end{figure*}
-
-We benchmarked Whydra and seven peer libraries on fully observed linear Gaussian data from SCMGen. Each input had 10,000 observations. We tested PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+ where available. Whydra used its native Fisher-$Z$ implementation (commit \texttt{fc387a37}). End-to-end time includes worker startup, loading the libraries and data, the search, output handling and cleanup. We checked the returned graph's structure after timing.
+\end{figure}
 
 \paragraph{Time and memory with one worker.}
-We generated 25 graphs with 100 nodes, using seeds 0--4 for each of five graph families. We timed each of 22 library--algorithm combinations once per graph on a 4-vCPU machine, with a ten-minute limit per run. The graph family affected how many comparisons were possible. On the layered inputs, 75 of 110 runs returned structurally valid graphs. All 110 runs on the copying inputs timed out.
+We generated 25 graphs with 100 nodes, using seeds 0--4 for each of five graph families. We timed each of 22 library--algorithm combinations once per graph on a 4-vCPU machine, with a ten-minute limit. On the layered inputs, 75 of 110 runs returned structurally valid graphs. All 110 runs on the copying inputs timed out.
 
-Across the 47 comparisons where both libraries returned identical valid graphs, Whydra finished sooner and used less sampled peak memory in every pair (Figure~\ref{fig:whydra-classical-resources}). The pairs covered 15 distinct inputs and six of the 15 algorithm--peer combinations. For PC on 12 matched inputs, causal-learn took $11.07\times$ Whydra's end-to-end time and used $2.47\times$ its memory, by median paired ratio. For RFCI on 11 inputs, pcalg's search alone took $0.60\times$ Whydra's time, while its entire run took $2.25\times$ as long. For each run, peak memory was the largest proportional set size sampled across the worker and its children at half-second intervals. Among timed-out CFCI runs, the median observed peaks were 6.87\,GiB for Whydra and 0.89\,GiB for pcalg.
+Figure~\ref{fig:whydra-classical-resources} summarizes variation across graphs. Here $n$ counts the inputs, out of 25, for which both libraries returned the same structurally valid graph. Whydra finished sooner and used less peak memory in all 47 such comparisons, covering 15 distinct inputs and six of 15 algorithm--peer combinations. Across 12 PC inputs, causal-learn took $11.07\times$ Whydra's end-to-end time and used $2.47\times$ its memory. Across 11 RFCI inputs, pcalg's search took $0.60\times$ Whydra's time, while its whole run took $2.25\times$ as long. Peak memory was the largest proportional set size sampled across the worker and its children at half-second intervals. Among timed-out CFCI runs, the median observed peaks were 6.87\,GiB for Whydra and 0.89\,GiB for pcalg.
 
-\classicalpreviewbreak
-\paragraph{Comparisons at matched worker counts.}
-In the first experiment we used seed zero to generate one mixed graph at each of six sizes. We tested 1, 2, 4, 8, 12 and 16 requested workers on the 10-, 20- and 50-node graphs (8 vCPUs), and 32, 64 and 128 on the 100-, 200- and 500-node graphs (80 vCPUs). We timed each setting once with a five-minute limit.
-
-In 90 of 333 planned peer comparisons, both outputs were structurally valid and each library reproduced its own reference output on that graph. Requiring the two libraries to return the same graph left 28 comparisons (Figure~\ref{fig:whydra-classical-pilot}). Whydra finished sooner in 25 of 28. Three of those leads were within the half-second polling interval. The three peer wins were all pcalg RFCI on the one 500-node graph, at 32, 64 and 128 workers. Across those settings pcalg took $0.79\times$ Whydra's time by median paired ratio. Repeating worker counts on one graph per size limits these conclusions to the measured inputs.
-
-\begin{figure*}[!t]
+\begin{figure}[!tb]
   \centering
   \graphicspath{{figures/}}
   \includegraphics[width=\linewidth]{02-matched-worker-times.pdf}
-  \caption{\textbf{End-to-end time in the one-seed experiment.} Each row compares a peer with Whydra on one graph. The bar shows the median time ratio across matched worker settings. The thin line spans the smallest and largest ratios across those settings. Four rows have a single setting and show only its ratio. Runs in a pair used the same machine and worker count. Each output had to match its library's reference at one worker for 10--50 nodes or 32 workers for 100--500 nodes. No pair qualified at 50 or 100 nodes.}
+  \caption{End-to-end time at matched worker counts.}
   \Description{Whydra has the shorter median time in eight of nine rows. On the 500-node graph pcalg RFCI takes 0.79 times Whydra's time across three worker settings.}
   \label{fig:whydra-classical-pilot}
-\end{figure*}
+\end{figure}
+
+\paragraph{Comparisons at matched worker counts.}
+In the first experiment we generated one mixed graph per size with seed zero. On 8-vCPU machines we tested 1, 2, 4, 8, 12 and 16 workers at 10, 20 and 50 nodes. On 80-vCPU machines we tested 32, 64 and 128 workers at 100, 200 and 500 nodes. Each pair ran on the same machine, once per setting, with a five-minute limit per run.
+
+Of 333 planned comparisons, 90 passed two checks. Both outputs had to be structurally valid, and each had to match its library's reference graph (one worker for 10--50 nodes, 32 for 100--500). Requiring the peer and Whydra to return identical graphs left 28 pairs and none at 50 or 100 nodes. In Figure~\ref{fig:whydra-classical-pilot}, $n$ counts matched worker settings on one graph, and the range spans those settings. Four rows have only one setting.
+
+Whydra finished sooner in 25 of the 28 pairs. Three leads were within the half-second polling interval. All three peer wins came from pcalg RFCI on the one 500-node graph, at 32, 64 and 128 workers. Across these settings its median time ratio was $0.79\times$.

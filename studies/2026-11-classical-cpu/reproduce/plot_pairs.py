@@ -46,77 +46,70 @@ def matched_runs(path):
     inputs = len({r["dataset_id"] for r in rows})
     if set(groups) != set(ORDER) or inputs != 25:
         raise ValueError("Unexpected comparison groups or input count for the 100-node study")
-    return groups, inputs
+    return groups
 
 
-def panel(fig, left, title, groups, field, color, ticks, limits, *, log_scale=False):
-    ax = fig.add_axes((left, .275, .300, .514))
+def panel(fig, left, right, values_x, title, groups, field, color, ticks, limits, *, log_scale=False):
+    ax = fig.add_axes((left, .215, right - left, .666))
     if log_scale:
         ax.set_xscale("log", base=2)
     ax.set_xlim(*limits)
     ax.set_ylim(5.5, -.5)
-    ax.set_xticks(ticks, [f"{n}×" for n in ticks])
+    ax.set_xticks(ticks, [f"{tick}×" for tick in ticks])
     ax.minorticks_off()
     ax.set_yticks([])
     ax.spines[:].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=4, colors=MUTED, labelsize=8.7)
+    ax.tick_params(axis="x", length=0, pad=3, colors=MUTED, labelsize=7)
     ax.set_axisbelow(True)
-    ax.grid(axis="x", lw=.48, color=GRID)
-    ax.axvline(1, linewidth=1.1, color="#727980", zorder=2)
-    ax.text(1, 1.025, "Whydra", transform=ax.get_xaxis_transform(), fontsize=8,
-            color=MUTED, ha="left", va="bottom")
-    fig.text(left, .936, title, fontsize=12.5, weight="bold", va="center")
+    ax.grid(axis="x", lw=.38, color=GRID)
+    ax.axvline(1, linewidth=.85, color="#727980", zorder=2)
+    fig.text(left, .943, title, fontsize=8.3, weight="bold", va="center")
     for row, group in enumerate(ORDER):
         ratios = [float(peer[field]) / float(ref[field]) for peer, ref in groups[group]]
         value = median(ratios)
-        bar_y, range_y = row - .10, row + .22
-        ax.barh(bar_y, value - 1, left=1, height=.27, color=color, zorder=3)
-        ax.annotate(f"{value:.2f}×", (value, bar_y), xytext=(3, 0), textcoords="offset points",
-                    va="center", fontsize=9.2, weight="bold")
-        low, high = min(ratios), max(ratios)
-        ax.hlines(range_y, low, high, color=MUTED, linewidth=.8, zorder=4)
-        ax.vlines([low, high], range_y - .09, range_y + .09,
-                  color=MUTED, linewidth=.8, zorder=4)
+        # Put the range beneath its median bar to preserve both endpoints.
+        ax.barh(row - .105, value - 1, left=1, height=.27, color=color, zorder=3)
+        bounds = min(ratios), max(ratios)
+        ax.plot(bounds, [row + .19]*2, lw=.62, marker="|", ms=2.75, mew=.62,
+                color=MUTED, solid_capstyle="butt", zorder=4)
+        y = fig.transFigure.inverted().transform(ax.transData.transform((1, row)))[1]
+        fig.text(values_x, y, f"{value:.2f}×", fontsize=7.4, ha="right", va="center")
     return ax
 
 
-def draw(groups, input_count, output):
+def draw(groups, output):
     use_paper_style()
-    fig = plt.figure(figsize=(7.0, 2.55))
-    time = panel(fig, .333, "(a)  End-to-end time", groups, "wall_seconds", TIME,
-                 (1, 2, 4, 8, 16), (.85, 17.5), log_scale=True)
-    panel(fig, .690, "(b)  Peak memory", groups, "peak_tree_pss_bytes", MEMORY,
-          (1, 2, 3, 4, 5, 6), (.76, 6.12))
+    fig = plt.figure(figsize=(3.33, 1.96))
+    time = panel(fig, .321, .541, .646, "(a) End-to-end time", groups, "wall_seconds",
+                 TIME, (1, 4, 16), (.91, 16.4), log_scale=True)
+    panel(fig, .677, .901, .999, "(b) Peak memory", groups, "peak_tree_pss_bytes",
+          MEMORY, (1, 3, 5), (.87, 5.8))
 
     def y_position(row):
         return fig.transFigure.inverted().transform(time.transData.transform((1, row)))[1]
 
-    for x, label, align in [(.010, "Algorithm", "left"), (.110, "Peer", "left"),
-                            (.296, "Inputs", "right")]:
-        fig.text(x, .832, label, ha=align, va="center", color=INK, fontsize=9, weight="bold")
+    for x, label, align in ((.002, "Alg.", "left"), (.095, "Peer", "left"), (.292, "n", "right")):
+        fig.text(x, .943, label, ha=align, va="center", fontsize=7.5, weight="bold")
     for row, (algorithm, library) in enumerate(ORDER):
         y = y_position(row)
         if row == 0 or algorithm != ORDER[row-1][0]:
-            fig.text(.010, y, algorithm, va="center", weight="bold", fontsize=9.6)
-        fig.text(.110, y, DISPLAY.get(library, library), va="center", fontsize=9.4)
-        fig.text(.296, y, f"{len(groups[algorithm, library])}/{input_count}",
-                 ha="right", va="center", fontsize=9.2)
+            fig.text(.002, y, algorithm, va="center", weight="bold", fontsize=7.5)
+        fig.text(.095, y, DISPLAY.get(library, library), va="center", fontsize=7.6)
+        fig.text(.292, y, str(len(groups[algorithm, library])), ha="right", va="center", fontsize=7.3)
     for row in (-.5, 1.5, 3.5, 4.5, 5.5):
         edge = row in (-.5, 5.5)
-        fig.add_artist(Line2D([.010, .991], [y_position(row)]*2,
-                              transform=fig.transFigure, color=RULE if edge else GRID,
-                              linewidth=.65 if edge else .42, zorder=1.5))
+        fig.add_artist(Line2D([.002, .999], [y_position(row)]*2, transform=fig.transFigure,
+                              color=RULE if edge else GRID, linewidth=.52 if edge else .34, zorder=1.5))
 
-    for left, xlabel in ((.333, "Peer time / Whydra time"), (.690, "Peer memory / Whydra memory")):
-        fig.text(left + .150, .136, xlabel, va="center", ha="center", fontsize=9.2)
-    # The key has its own short row below the axes.
-    sample_y = .046
-    fig.add_artist(Line2D([.012, .045], [sample_y]*2, transform=fig.transFigure,
-                          solid_capstyle="butt", lw=3.7, color=MUTED))
-    fig.text(.055, sample_y, "Median", va="center", fontsize=8.8)
-    fig.add_artist(Line2D([.146, .182], [sample_y]*2, transform=fig.transFigure,
-                          marker="|", markersize=4.7, markeredgewidth=.8, lw=.8, color=MUTED))
-    fig.text(.192, sample_y, "Observed range", va="center", fontsize=8.8)
+    # One key serves both panels. Each ratio uses Whydra on the same input.
+    y = .041
+    fig.add_artist(Line2D([.006, .051], [y]*2, transform=fig.transFigure,
+                          solid_capstyle="butt", lw=2.8, color=MUTED))
+    fig.text(.061, y, "Median", va="center", fontsize=7.2)
+    fig.add_artist(Line2D([.194, .245], [y]*2, transform=fig.transFigure,
+                          marker="|", markersize=3.2, markeredgewidth=.62, lw=.62, color=MUTED))
+    fig.text(.257, y, "Observed range", va="center", fontsize=7.2)
+    fig.text(.999, y, "Peer / Whydra (1× = equal)", ha="right", va="center", fontsize=7.2)
     fig.savefig(output, metadata={"Title": "Single-worker time and memory on matched 100-node inputs"})
     plt.close(fig)
 
@@ -126,9 +119,9 @@ def main():
     parser.add_argument("input_csv", type=Path)
     parser.add_argument("output_dir", type=Path)
     args = parser.parse_args()
-    groups, input_count = matched_runs(args.input_csv)
+    groups = matched_runs(args.input_csv)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    draw(groups, input_count, args.output_dir / "01-single-worker-ab.pdf")
+    draw(groups, args.output_dir / "01-single-worker-ab.pdf")
 
 
 if __name__ == "__main__":
