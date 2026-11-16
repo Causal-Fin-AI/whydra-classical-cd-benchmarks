@@ -67,11 +67,12 @@ def panel(fig, left, right, values_x, title, groups, field, color, ticks, limits
     for row, group in enumerate(ORDER):
         ratios = [float(peer[field]) / float(ref[field]) for peer, ref in groups[group]]
         value = median(ratios)
-        # Put the range beneath its median bar to preserve both endpoints.
-        ax.barh(row - .105, value - 1, left=1, height=.27, color=color, zorder=3)
+        ax.barh(row, value - 1, left=1, height=.42, color=color, zorder=3)
         bounds = min(ratios), max(ratios)
-        ax.plot(bounds, [row + .19]*2, lw=.62, marker="|", ms=2.75, mew=.62,
-                color=MUTED, solid_capstyle="butt", zorder=4)
+        # A white outline keeps the part of the whisker crossing the bar legible.
+        for ink, linewidth, cap_size in (("white", 1.48, 4.65), (INK, .74, 3.9)):
+            ax.plot(bounds, [row, row], lw=linewidth, marker="|", ms=cap_size,
+                    mew=linewidth, color=ink, solid_capstyle="butt", zorder=4)
         y = fig.transFigure.inverted().transform(ax.transData.transform((1, row)))[1]
         fig.text(values_x, y, f"{value:.2f}×", fontsize=7.4, ha="right", va="center")
     return ax

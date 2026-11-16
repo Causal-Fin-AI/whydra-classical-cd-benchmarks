@@ -8,7 +8,7 @@ import sys
 def main():
     study = Path(__file__).resolve().parents[1]
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=study / "figures")
+    parser.add_argument("--output", type=Path, default=study / "figures" / "classic_causal_discovery_scmgen")
     output = parser.parse_args().output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     data = study / "data"

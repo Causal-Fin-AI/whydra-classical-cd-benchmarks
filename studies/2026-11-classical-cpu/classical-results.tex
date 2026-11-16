@@ -1,17 +1,26 @@
-% In an existing ACM paper, upload this file with the two PDFs and use
-% \input{classical-results} where the benchmark section should appear.
+% Put the two PDFs in figures/classic_causal_discovery_scmgen/ and use
+% \input{classical-results} where the benchmark section belongs.
+% When opened by itself, this file also provides a two-column preview.
+\ifdefined\section
+  \let\classicalEndPreview\relax
+\else
+  \documentclass[10pt,twocolumn]{article}
+  \usepackage[margin=.85in]{geometry}
+  \usepackage{graphicx}
+  \newcommand{\classicalEndPreview}{\end{document}}
+  \begin{document}
+\fi
 \providecommand{\Description}[1]{}
 \section{Classical causal discovery on CPUs}
 \label{sec:whydra-classical-cpu}
 
 We benchmarked Whydra and seven peer libraries on fully observed linear Gaussian data from SCMGen, with 10,000 observations per input. We tested PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+ where available. Whydra used its native Fisher-$Z$ implementation. End-to-end time covers worker startup, library and data loading, the search, output handling and cleanup. We checked the structure of each returned graph after timing.
 
-Both figures compare a peer with Whydra on the same input and worker count. A ratio of $2\times$ means the peer took twice as long or used twice as much memory. The gray line marks equality. Bars show medians of the paired ratios, and thin lines span the smallest and largest observed ratios.
+Both figures compare a peer with Whydra on the same input and worker count. A ratio of $2\times$ means the peer took twice as long or used twice as much memory. The gray line marks equality. Each bar ends at the median ratio. The capped line through the bar spans the smallest and largest observed ratios.
 
 \begin{figure}[!tb]
   \centering
-  \graphicspath{{figures/}}
-  \includegraphics[width=\linewidth]{01-single-worker-ab.pdf}
+  \includegraphics[width=\linewidth]{figures/classic_causal_discovery_scmgen/01-single-worker-ab.pdf}
   \caption{Time and memory at one worker.}
   \Description{Two panels compare time and memory for six algorithm and peer combinations. All 47 pairs favor Whydra on both measures. The largest median time ratio is 11.07 for causal-learn PC. The largest median memory ratio is 3.65 for Tetrad RFCI.}
   \label{fig:whydra-classical-resources}
@@ -24,8 +33,7 @@ Figure~\ref{fig:whydra-classical-resources} summarizes variation across graphs. 
 
 \begin{figure}[!tb]
   \centering
-  \graphicspath{{figures/}}
-  \includegraphics[width=\linewidth]{02-matched-worker-times.pdf}
+  \includegraphics[width=\linewidth]{figures/classic_causal_discovery_scmgen/02-matched-worker-times.pdf}
   \caption{End-to-end time at matched worker counts.}
   \Description{Whydra has the shorter median time in eight of nine rows. On the single 500-node input from the seed-zero experiment, pcalg RFCI takes 0.79 times Whydra's time by median paired ratio.}
   \label{fig:whydra-classical-pilot}
@@ -37,3 +45,4 @@ For Figure~\ref{fig:whydra-classical-pilot}, we used seed zero to generate one m
 Of 333 planned comparisons, 90 passed two checks. Both outputs had to be structurally valid, and each had to match its library's reference graph (one worker for 10--50 nodes, 32 for 100--500). Requiring the peer and Whydra to return identical graphs left 28 pairs and none at 50 or 100 nodes. Here $n$ counts matched worker settings on one graph, and the range spans those settings. Four rows have only one setting.
 
 Whydra finished sooner in 25 of the 28 pairs. Three leads were within the half-second polling interval. On the single 500-node input in this sweep, pcalg finished RFCI sooner at all three worker counts (32, 64 and 128). Its median time ratio was $0.79\times$.
+\classicalEndPreview

@@ -20,7 +20,7 @@ python3 reproduce/figures.py
 latexmk -pdf main.tex
 ```
 
-For an existing Overleaf ACM paper, upload `classical-results.tex`, `01-single-worker-ab.pdf` and `02-matched-worker-times.pdf` to the project root. Add `\input{classical-results}` where the section belongs. The section also finds PDFs in `figures/`. Each figure fits one column. The two figures can sit side by side while the benchmark discussion flows below them.
+For an existing Overleaf ACM paper, put `classical-results.tex` in the project root and the two generated PDFs in `figures/classic_causal_discovery_scmgen/`. Add `\input{classical-results}` where the section belongs. Each figure fits one column. The two figures can sit side by side while the benchmark discussion flows below them.
 
 ## Other archived analyses
 

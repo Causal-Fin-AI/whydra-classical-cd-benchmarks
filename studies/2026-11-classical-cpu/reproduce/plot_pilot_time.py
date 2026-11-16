@@ -99,14 +99,21 @@ def draw(groups, output):
 
         ratio = median(values)
         color = BLUE if ratio >= 1 else RUST
-        ax.barh(row - .10, ratio - 1, left=1, height=.27, color=color, zorder=3)
+        ax.barh(row, ratio - 1, left=1, height=.36, color=color, zorder=3)
         ax.text(columns["Median"], row, f"{ratio:.2f}×", transform=labels, ha="right",
                 va="center", color=color, weight="bold", fontsize=7.4)
         if len(values) > 1:
-            bounds = min(values), max(values)
-            y = row + .24
-            ax.plot(bounds, [y, y], color=color, lw=.65, marker="|", ms=2.4, mew=.65,
-                    solid_capstyle="butt", zorder=4)
+            low, high = min(values), max(values)
+            # The white edge separates the range from both bar colors.
+            for stroke, width, cap, layer in (("white", 1.6, 5.0, 4), (INK, .75, 4.4, 5)):
+                ax.plot([low, high], [row, row], color=stroke, lw=width, marker="|",
+                        ms=cap, mew=width, solid_capstyle="butt", zorder=layer)
+            # Label intervals whose two end caps coincide at the printed scale.
+            xlow, xhigh = ax.transData.transform([(low, row), (high, row)])[:, 0]
+            if (xhigh - xlow) * 72 / fig.dpi < .75:
+                ax.annotate(f"{low:.3f}–{high:.3f}×", (high, row), xytext=(3, 0),
+                            textcoords="offset points", ha="left", va="center", color=INK,
+                            fontsize=7.1, zorder=6)
         row += 1
         previous_size = size
     ax.set_ylim(row - .46, -.5)
