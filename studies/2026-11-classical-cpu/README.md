@@ -7,20 +7,32 @@ The study compared seven causal discovery algorithms on CPU using frozen linear 
 | Single worker | 5 graph families × 5 seeds, 100 nodes | 550 | 600 s | 180 | 156 | 17 | 197 |
 | Parallel | 5 new layered graphs, 500 nodes | 475 | 300 s | 145 | 55 | 15 | 260 |
 
-The [revised section](classical-results.tex) includes the [earlier seed-zero worker pilot](data/seed0-exploratory/) alongside the two-stage study above. The [cross-study check](clock-and-workload-check.md) compares their clocks, inputs and results at 32 workers. The section reports runtime, sampled peak memory, completion and fixed-work speedup. In the single-worker stage Whydra had lower sampled peak memory in every one of the 235 same-input comparisons where both implementations returned a graph. These include 47 pairs with identical valid graphs. At 500 nodes, increasing from 8 to 32 workers gave 1.14× median fit speedup for Whydra PC and 1.48× for Tetrad PC on five inputs.
+The [demo paper section](classical-results.tex) covers the 100-node single-worker study and the [six-graph, seed-zero worker experiment](data/seed0-exploratory/). Figure 1 pairs runtime and memory on identical valid outputs. Figure 2 compares end-to-end time within the seed-zero experiment, using all pairs that returned the same valid graph and passed both worker-reference checks.
 
-## Reproduce the paper
+## Reproduce the demo paper
 
-From this study directory, use Python 3 and Matplotlib. Plotting reads only the checked-in measurements and does not start any fits or cloud jobs.
+From this directory, rebuild the two vector PDFs with Python 3 and Matplotlib, then compile the preview.
 
 ```sh
 python3 reproduce/figures.py
 latexmk -pdf main.tex
+```
+
+For Overleaf, use `main.tex`, `classical-results.tex` and the two figure PDFs, `figures/01-single-worker-ab.pdf` and `figures/02-matched-worker-times.pdf`. An existing paper can load `graphicx` and use `\input{classical-results}`. Both figure floats span the page in a two-column template.
+
+## Other archived analyses
+
+The five-seed 500-node study, its [scaling analysis](scaling-supplement.tex), the [cross-study timing check](clock-and-workload-check.md), and the earlier [figure catalog](figure-catalog.tex) are available here as research records. To regenerate the archive views, use:
+
+```sh
+python3 reproduce/plot_scaling.py data/scaling-results/attempts.csv figures/S1-500-node-scaling.pdf
+python3 reproduce/plot_pilot_catalog.py data/seed0-exploratory figures
+python3 reproduce/plot_rank.py data/seed0-exploratory figures/option-d-first-place.pdf
 latexmk -pdf scaling-supplement.tex
 latexmk -pdf figure-catalog.tex
 ```
 
-The first figure combines 100-node end-to-end time and sampled peak memory in panels A and B. The second compares the six-graph worker study's pairs with identical valid outputs. The [figure catalog](figure-catalog.tex) contains four possible views of that study. Each view has its own vector PDF in `figures/`. The five-seed 500-node scaling curve is in the supplement. In Overleaf choose `main.tex`, `figure-catalog.tex` or `scaling-supplement.tex` as the main document. The [original four-figure edition](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) is archived. Tectonic can also compile `main.tex`.
+The [original four-figure edition and frozen inputs](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) remain available.
 
 ## Measurements
 

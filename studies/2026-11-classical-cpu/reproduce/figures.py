@@ -1,4 +1,4 @@
-"""Redraw the paper figures, the alternatives catalog and the scaling supplement."""
+"""Redraw the two figures for the classical CPU demo paper."""
 from argparse import ArgumentParser
 from pathlib import Path
 import subprocess
@@ -12,16 +12,11 @@ def main():
     output = parser.parse_args().output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     data = study / "data"
-    pilot = data / "seed0-exploratory"
     scripts = study / "reproduce"
-    for args in (
-        [scripts / "plot_pairs.py", data / "stage1/all-settings.csv", output],
-        [scripts / "plot_pilot_catalog.py", pilot, output],
-        [scripts / "plot_rank.py", pilot, output / "option-d-first-place.pdf"],
-        [scripts / "plot_scaling.py", data / "scaling-results/attempts.csv",
-         output / "S1-500-node-scaling.pdf"],
-    ):
-        subprocess.run([sys.executable, *args], check=True)
+    subprocess.run([sys.executable, scripts / "plot_pairs.py",
+                    data / "stage1/all-settings.csv", output], check=True)
+    subprocess.run([sys.executable, scripts / "plot_pilot_time.py",
+                    data / "seed0-exploratory", output / "02-matched-worker-times.pdf"], check=True)
 
 
 if __name__ == "__main__":
