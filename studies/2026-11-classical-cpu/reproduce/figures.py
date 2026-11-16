@@ -1,4 +1,4 @@
-"""Redraw the four paper figures from the stored per-fit measurements."""
+"""Redraw the three main figures and the five-seed scaling supplement."""
 from argparse import ArgumentParser
 from pathlib import Path
 import subprocess
@@ -11,15 +11,19 @@ def main():
     parser.add_argument("--output", type=Path, default=study / "figures")
     output = parser.parse_args().output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    serial = study / "data/stage1/all-settings.csv"
-    parallel = study / "data/scaling-results/attempts.csv"
+    data = study / "data"
+    pilot = data / "seed0-exploratory"
     scripts = study / "reproduce"
-    for script, data, dest in [
-        ("plot_serial.py", serial, output),
-        ("plot_memory.py", serial, output / "03-single-worker-memory.pdf"),
-        ("plot_scaling.py", parallel, output / "04-worker-scaling.pdf"),
-    ]:
-        subprocess.run([sys.executable, scripts / script, data, dest], check=True)
+    for args in (
+        [scripts / "plot_pairs.py", data / "stage1/all-settings.csv", output],
+        [scripts / "plot_pilot.py", pilot / "seed0-attempts.csv",
+         pilot / "seed0-primary-pairs.csv", output / "03-pilot-worker-comparisons.pdf"],
+        [scripts / "plot_pilot_scaling.py", pilot / "seed0-attempts.csv",
+         output / "03-pilot-pc-speedup.pdf"],
+        [scripts / "plot_scaling.py", data / "scaling-results/attempts.csv",
+         output / "S1-500-node-scaling.pdf"],
+    ):
+        subprocess.run([sys.executable, *args], check=True)
 
 
 if __name__ == "__main__":

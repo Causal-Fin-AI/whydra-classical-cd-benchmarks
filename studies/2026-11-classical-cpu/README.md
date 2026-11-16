@@ -7,7 +7,7 @@ The study compared seven causal discovery algorithms on CPU using frozen linear 
 | Single worker | 5 graph families × 5 seeds, 100 nodes | 550 | 600 s | 180 | 156 | 17 | 197 |
 | Parallel | 5 new layered graphs, 500 nodes | 475 | 300 s | 145 | 55 | 15 | 260 |
 
-The [section](classical-results.tex) reports runtime, sampled peak memory, completion and fixed-work speedup. In the single-worker stage Whydra had lower sampled peak memory in every one of the 235 same-input comparisons where both implementations returned a graph. These include 47 pairs with identical valid graphs. At 500 nodes, increasing from 8 to 32 workers gave 1.14× median fit speedup for Whydra PC and 1.48× for Tetrad PC on five inputs.
+The [revised section](classical-results.tex) includes the [earlier seed-zero worker pilot](data/seed0-exploratory/) alongside the two-stage study above. The [cross-study check](clock-and-workload-check.md) compares their clocks, inputs and results at 32 workers. The section reports runtime, sampled peak memory, completion and fixed-work speedup. In the single-worker stage Whydra had lower sampled peak memory in every one of the 235 same-input comparisons where both implementations returned a graph. These include 47 pairs with identical valid graphs. At 500 nodes, increasing from 8 to 32 workers gave 1.14× median fit speedup for Whydra PC and 1.48× for Tetrad PC on five inputs.
 
 ## Reproduce the paper
 
@@ -16,14 +16,17 @@ From this study directory, use Python 3 and Matplotlib. Plotting reads only the 
 ```sh
 python3 reproduce/figures.py
 latexmk -pdf main.tex
+latexmk -pdf scaling-supplement.tex
 ```
 
-The four vector PDFs are written to `figures/`. The section and captions are in `classical-results.tex`, and the bibliography is in `classical-references.bib`. For Overleaf, upload those two files, `main.tex` and the generated `figures/` folder. Tectonic can also compile `main.tex`.
+The three main figures (the two panels of Figure 3 are separate PDFs) and the supplemental scaling curve are written to `figures/`. For Overleaf, upload that folder, `main.tex`, `classical-results.tex`, `scaling-supplement.tex` and `classical-references.bib`. Select `main.tex` for the paper or `scaling-supplement.tex` for the supplement. The [original four-figure edition](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) is archived. Tectonic can also compile `main.tex`.
 
 ## Measurements
 
+- [Early worker sweep](data/seed0-exploratory/) contains all 666 attempts and all 333 planned peer comparisons. To check the counts and the like-for-like timing comparisons, run `python3 reproduce/compare_studies.py .` from this directory.
+
 - [Single-worker attempts](data/stage1/all-settings.csv) contains all 550 fits. The 22 library–algorithm combinations span Whydra, causal-learn, pgmpy, gCastle, pcalg, Tetrad via py-tetrad, bnlearn (R) and Andrey.
-- [Parallel attempts](data/scaling-results/attempts.csv) contains 494 physical measurements of 475 distinct settings. Select rows with `primary=True` to count settings. To reconstruct speedups, first find the eight-worker baseline on the same graph, library and allocation, including the 19 extra references for seed 5. The `job` column assigns anonymous allocation IDs. The plotted ratio is eight-worker fit time divided by fit time at the requested worker count.
+- [Parallel attempts](data/scaling-results/attempts.csv) contains 494 physical measurements of 475 distinct settings. Select rows with `primary=True` to count settings. To reconstruct speedups, first find the eight-worker baseline on the same graph, library and allocation, including the 19 extra references for seed 5. The `job` column assigns anonymous allocation IDs. The supplemental scaling ratio is eight-worker fit time divided by fit time at the requested worker count.
 - [Single-worker peer comparisons](data/comparison-counts.csv) contains counts and medians for each of 15 peer comparisons under each of two filters. `identical_valid` requires identical graph hashes and two structural passes. `all_paired_returns` includes all returned graphs, including structurally rejected ones. An empty median means no pair qualified.
 - Fit time covers the algorithm call. Wall time includes fresh-worker startup, library and data loading, output and cleanup. Sampled process-tree peak PSS is in bytes and apportions shared pages across the worker and children. Resource sampling was nominally every 0.5 seconds. Structural validity checks graph class; adjacency and endpoint SHD compare an output with the generating reference.
 

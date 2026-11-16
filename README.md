@@ -6,10 +6,10 @@ CPU benchmarks of Whydra and other libraries for classical causal discovery. Thi
 
 The [first study](studies/2026-11-classical-cpu/) benchmarks PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+. At 100 nodes, it compares one-worker runs across five SCMGen graph families. At 500 nodes, it measures how five layered graphs scale from 8 to 32 requested workers. The study records failed fits and timeouts alongside successful returns.
 
-- [Download the paper, figures and the 30 frozen datasets](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11).
+- [Download the original paper edition and the 30 frozen datasets](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11).
 - [Inspect the measurements](studies/2026-11-classical-cpu/data/) or [read the LaTeX source](studies/2026-11-classical-cpu/classical-results.tex).
 
-To rebuild the four paper figures from the recorded measurements, start at the repository root with Python 3 and Matplotlib installed:
+To rebuild the three main figures and the scaling supplement from the recorded measurements, start at the repository root with Python 3 and Matplotlib installed:
 
 ```sh
 cd studies/2026-11-classical-cpu

@@ -1,0 +1,21 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[margin=.85in]{geometry}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\begin{document}
+\section*{Supplement. Adding workers on five 500-node graphs}
+Each library ran PC on the same five layered graphs at 8, 12, 16, 24 and 32 requested workers on 32-vCPU machines (16 physical cores). For each library and input we divided its eight-worker fit time by its fit time at the new count, using the same machine for both runs. A value of $1.5\times$ means the fit took two-thirds as long. At 32 workers, the median speedups were $1.48\times$ for Tetrad, $1.29\times$ for pcalg, $1.14\times$ for Whydra and $1.08\times$ for Andrey.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/S1-500-node-scaling.pdf}
+\caption{\textbf{PC fit speedup relative to eight workers.} The dashed line shows ideal linear speedup. The dotted Amdahl curve~\cite{whydraAmdahl1967} is $1/[a+(1-a)8/p]$ for $p$ workers. Fitting Whydra's 8- and 16-worker points gives $a=0.758$ and predicts $1.22\times$ at 32 workers. All four libraries returned a timed PC fit on all five graphs at every worker count. Structural validity is evaluated separately.}
+\end{figure}
+
+At 32 workers the median end-to-end times for PC were 12.86\,s for Andrey, 23.35\,s for Whydra, 45.91\,s for pcalg and 53.27\,s for Tetrad. Three of Andrey's five outputs were identical to Whydra's and structurally valid. Andrey was faster on all three. None of the pcalg or Tetrad PC outputs qualified under that same paired criterion at 32 workers.
+
+Across all seven algorithms, 260 of 475 planned parallel settings timed out at five minutes. At 32 workers Whydra and pcalg returned identical valid RFCI graphs on all five inputs. Whydra's median end-to-end time was 38.22\,s, compared with 49.71\,s for pcalg. For the search alone, the medians were 36.90\,s for Whydra and 23.86\,s for pcalg.
+\bibliographystyle{plain}
+\bibliography{classical-references}
+\end{document}
