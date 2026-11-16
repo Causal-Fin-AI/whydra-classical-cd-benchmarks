@@ -10,6 +10,7 @@ from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
 
 WORKERS = (1, 2, 4, 8, 12, 16, 32, 64, 128)
+SIZES = (10, 20, 50, 100, 200, 500)
 ROWS = (
     (10, "PC", "andrey"),
     (10, "PC", "causal-learn"),
@@ -18,6 +19,8 @@ ROWS = (
     (10, "FCI+", "pcalg"),
     (20, "PC", "andrey"),
     (20, "PC", "causal-learn"),
+    (50, None, None),
+    (100, None, None),
     (200, "RFCI", "pcalg"),
     (500, "RFCI", "pcalg"),
 )
@@ -32,7 +35,7 @@ MUTED = "#62686E"
 PEER_NAMES = {"andrey": "Andrey", "causal-learn": "causal-learn", "pcalg": "pcalg"}
 
 
-def read_worker_ratios(directory):
+def read_worker_comparisons(directory):
     """Join equal-worker pairs and fixed one-worker peers to the Whydra sweep."""
     directory = Path(directory)
     with (directory / "seed0-attempts.csv").open(newline="") as stream:
@@ -52,17 +55,22 @@ def read_worker_ratios(directory):
                 and bool(row["graph_hash"]))
 
     matched_pairs = []
+    coverage = {nodes: {"total": 0, "shown": 0, "different_valid_outputs": 0} for nodes in SIZES}
     for pair in scheduled_pairs:
         whydra = attempts[pair["whydra_id"]]
         peer = attempts[pair["peer_id"]]
         if whydra["library"] != "whydra" or any(peer[key] != whydra[key] for key in KEY_FIELDS):
             raise ValueError("Different settings in a peer–Whydra pair")
+        count = coverage[int(whydra["nodes"])]
+        count["total"] += 1
         if pair["eligible_pair"] != "True":
             continue
         if not (valid_unrestricted(peer) and valid_unrestricted(whydra)):
             raise ValueError("Matched pair disagrees with the recorded structural audit")
         if peer["graph_hash"] == whydra["graph_hash"]:
             matched_pairs.append((peer, whydra))
+        else:
+            count["different_valid_outputs"] += 1
     if len(matched_pairs) != 28:
         raise ValueError("Expected 28 qualifying equal-worker pairs")
 
@@ -70,14 +78,19 @@ def read_worker_ratios(directory):
     # The column records Whydra's worker count; the peer still has one worker.
     for peer in rows:
         if ((peer["algorithm"], peer["library"]) not in SERIAL_PEERS
-                or peer["workers"] != "1" or not valid_unrestricted(peer)):
+                or peer["workers"] != "1"):
             continue
         for whydra in rows:
             if (whydra["library"] == "whydra" and int(whydra["workers"]) > 1
-                    and valid_unrestricted(whydra)
-                    and all(peer[key] == whydra[key] for key in SHARED_INPUT_FIELDS)
-                    and peer["graph_hash"] == whydra["graph_hash"]):
-                matched_pairs.append((peer, whydra))
+                    and all(peer[key] == whydra[key] for key in SHARED_INPUT_FIELDS)):
+                count = coverage[int(whydra["nodes"])]
+                count["total"] += 1
+                if not (valid_unrestricted(peer) and valid_unrestricted(whydra)):
+                    continue
+                if peer["graph_hash"] == whydra["graph_hash"]:
+                    matched_pairs.append((peer, whydra))
+                else:
+                    count["different_valid_outputs"] += 1
     if len(matched_pairs) != 48:
         raise ValueError("Expected 20 additional fixed-serial comparisons")
 
@@ -96,12 +109,23 @@ def read_worker_ratios(directory):
                 raise ValueError(f"Invalid {metric} for {cell}")
             values.append(numerator / denominator)
         ratios[cell] = tuple(values)
-    return ratios
+        coverage[group[0]]["shown"] += 1
+    counts = [(coverage[nodes]["total"], coverage[nodes]["shown"]) for nodes in SIZES]
+    if counts != [(90, 30), (90, 12), (90, 0), (36, 0), (36, 3), (36, 3)]:
+        raise ValueError("Unexpected comparison coverage across the six graph sizes")
+    return ratios, coverage
 
 
 def draw_worker_heatmaps(fig, directory):
-    """Place two aligned heatmaps on the right of a 7 by 3.2-inch figure."""
-    ratios = read_worker_ratios(directory)
+    """Show ratios and all six sizes on the right of the combined figure."""
+    ratios, coverage = read_worker_comparisons(directory)
+    for y, label in ((.941, "Nodes"), (.915, "Shown / all")):
+        fig.text(.445, y, label, va="center", fontsize=6.4, color=MUTED)
+    for nodes, x in zip(SIZES, np.linspace(.568, .969, len(SIZES))):
+        count = coverage[nodes]
+        fig.text(x, .941, str(nodes), ha="center", va="center", fontsize=6.6, weight="bold")
+        fig.text(x, .915, f"{count['shown']}/{count['total']}",
+                 ha="center", va="center", fontsize=6.6)
     colors = LinearSegmentedColormap.from_list(
         "worker_ratio",
         ((0, "#8B3D20"), (.28, "#D89574"), (.5, "#F8F7F4"),
@@ -112,7 +136,7 @@ def draw_worker_heatmaps(fig, directory):
     left, right = .635, .992
     label_x, nodes_x = .495, .445
     bottom_edges = (.518, .093)
-    grid_height = .296
+    grid_height = .304
 
     for metric, (title, heading_y, bottom) in enumerate(
         (("End-to-end time", .870, bottom_edges[0]), ("Peak memory", .445, bottom_edges[1]))
@@ -149,6 +173,12 @@ def draw_worker_heatmaps(fig, directory):
             if new_group:
                 fig.text(nodes_x, y, str(nodes), va="center", fontsize=7.1,
                          weight="bold", color=INK)
+            if algorithm is None:
+                message = "Valid outputs differ" if nodes == 50 else "No valid pair"
+                first, last = (0, 5) if nodes == 50 else (6, 8)
+                ax.text((first + last) / 2, row, message, ha="center", va="center",
+                        fontsize=6.5, color=MUTED, style="italic")
+                continue
             suffix = "*" if (algorithm, library) in SERIAL_PEERS else ""
             fig.text(label_x, y, f"{algorithm} · {PEER_NAMES[library]}{suffix}", va="center",
                      fontsize=6.65, color=INK)

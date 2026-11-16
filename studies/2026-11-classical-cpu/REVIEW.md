@@ -13,7 +13,20 @@ For a reviewing agent, ask “Run `python3 review.py --json` from this checkout.
 | Single worker · Five seeds per graph family, 100 nodes, one worker | 47 peer–Whydra pairs on 15 of 25 inputs returned identical, structurally valid graphs. Whydra finished sooner and used less sampled peak process-tree memory in all 47. |
 | Worker sweep, one seed per graph size | Of 333 planned pairs, 90 passed the validity and worker-reference checks. In 28 of those pairs the peer and Whydra returned the same graph. Whydra finished sooner in 25, including three margins of 0.5 s or less. pcalg RFCI finished sooner at all three worker counts on the 500-node input. At 50 and 100 nodes, no pair passed both checks and returned identical graphs. |
 
-The time ratio divides the peer’s end-to-end time by Whydra’s on the same input and machine. A ratio of 2 means the peer took twice as long. The left-hand bars give median ratios across matched graphs. The heatmaps on the right show 48 comparisons. The nine columns are Whydra worker counts. Parallel peers use the same count. Starred causal-learn PC/FCI and pcalg FCI+ rows reuse their one-worker baseline, adding 20 comparisons. Whydra finishes sooner in 45 cells and uses less peak memory in 36. Empty coordinates have no available comparison. The JSON `heatmap` field lists each peer's worker count and the reused baselines.
+The time ratio divides the peer’s end-to-end time by Whydra’s on the same input and machine. A ratio of 2 means the peer took twice as long. The left-hand bars give median ratios across matched graphs. The heatmaps on the right show 48 comparisons. The nine columns are Whydra worker counts. Parallel peers use the same count. Starred causal-learn PC/FCI and pcalg FCI+ rows reuse their one-worker baseline, adding 45 candidate comparisons, of which 20 qualify. Whydra finishes sooner in 45 displayed cells and uses less peak memory in 36. White gaps mark worker counts outside the band tested at that size. The JSON `heatmap` field lists each peer's worker count, the reused baselines and independently verified `coverage_by_size`.
+
+All six sizes have archived attempts. The figure now includes a six-size coverage header and explicit zero-match entries at 50 and 100 nodes. Ratios require identical valid outputs. At 50 nodes, 24 pairs returned valid but different graphs, and 66 contained a rejected output or timeout. At 100 nodes, all 36 pairs contained a rejected output or timeout. This is the early seed-zero 100-node input. The left-hand bars use the separate five-seed study.
+
+| Nodes | Attempts | Valid outputs | Rejected outputs | Timeouts | Ratios shown / available comparisons |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 150 | 101 | 49 | 0 | 30 / 90 |
+| 20 | 150 | 51 | 81 | 18 | 12 / 90 |
+| 50 | 150 | 57 | 69 | 24 | 0 / 90 |
+| 100 | 72 | 9 | 48 | 15 | 0 / 36 |
+| 200 | 72 | 15 | 24 | 33 | 3 / 36 |
+| 500 | 72 | 12 | 30 | 30 | 3 / 36 |
+
+Rejected outputs combine rejections during the run and the later structural audit. An available comparison pairs two archived attempts. Reused one-worker baselines increase the number of comparisons without adding attempts.
 
 ## Run actual fits locally
 

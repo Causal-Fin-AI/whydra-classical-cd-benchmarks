@@ -21,10 +21,10 @@ Every ratio divides the peer's measurement by Whydra's on the same graph and mac
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/classic_causal_discovery_scmgen/classical-cpu-time-memory.pdf}
-  \caption{Peer/Whydra ratios for end-to-end time and peak memory.}
+  \caption{Peer/Whydra time and memory ratios for identical valid outputs, with comparison coverage at each graph size.}
   \label{fig:whydra-classical-resources}
   \label{fig:whydra-classical-pilot}
-  \Description{The left panel shows paired medians and ranges on 100-node graphs at one worker. The right panel shows time and memory ratios on one graph per size, with Whydra's worker counts across the columns. Asterisks mark peers fixed at one worker. Whydra finishes sooner in 45 of the 48 comparisons and uses less peak memory in 36.}
+  \Description{The left panel shows paired medians and ranges on 100-node graphs at one worker. The right panel shows time and memory ratios on one graph per size, with Whydra's worker counts across the columns. The coverage header gives 30 of 90 comparisons at 10 nodes, 12 of 90 at 20, zero of 90 at 50, zero of 36 at 100, and three of 36 at both 200 and 500 nodes. At 50 nodes valid output pairs differed. At 100 nodes no pair returned two valid graphs. Asterisks mark peers fixed at one worker.}
 \end{figure*}
 
 \paragraph{Time and memory with one worker.}
@@ -35,7 +35,9 @@ In Figure~\ref{fig:whydra-classical-resources}(a), each bar shows the median rat
 \paragraph{Worker counts on one graph per size.}
 For Figure~\ref{fig:whydra-classical-resources}(b), we used seed zero to generate one mixed graph at each of six sizes. On 8-vCPU machines we tested 1, 2, 4, 8, 12 and 16 workers at 10, 20 and 50 nodes. On 80-vCPU machines we tested 32, 64 and 128 workers at 100, 200 and 500 nodes. Each pair ran on the same machine, once per setting, with a five-minute limit per run.
 
-Of 333 planned comparisons, 90 passed two checks. Both outputs had to be structurally valid, and each had to match its library's reference graph (one worker for 10--50 nodes, 32 for 100--500). Requiring the peer and Whydra to return identical graphs left 28 pairs and none at 50 or 100 nodes. The heatmap columns give Whydra's worker count. Parallel peers use the same count. For causal-learn PC and FCI and pcalg FCI+, we reuse the measured one-worker run across Whydra's worker counts. These rows carry an asterisk. This adds 20 comparisons with identical valid outputs, giving 48 cells per heatmap. The reused peer run contributes the same time and memory measurement in each column. Blank cells have no available comparison.
+All six sizes were run, with 150 attempts each at 10, 20 and 50 nodes and 72 each at 100, 200 and 500 nodes. Of 333 planned comparisons, 90 passed two checks. Both outputs had to be structurally valid, and each had to match its library's reference graph (one worker for 10--50 nodes, 32 for 100--500). Requiring the peer and Whydra to return identical graphs left 28 pairs. The heatmap columns give Whydra's worker count. Parallel peers use the same count. For causal-learn PC and FCI and pcalg FCI+, we reuse the measured one-worker run across Whydra's worker counts. These rows carry an asterisk. This adds 45 comparisons, of which 20 meet the output checks, giving 48 displayed comparisons out of 378. The reused peer run contributes the same time and memory measurement in each column.
+
+The header gives the displayed count out of all available comparisons at each size. Algorithm--peer rows appear when at least one comparison qualifies. At 50 nodes, 24 pairs returned valid but different graphs, and the other 66 contained a rejected output or a timeout. At 100 nodes, all 36 pairs contained a rejected output or a timeout. Both sizes therefore have explicit zero-match entries. White gaps in the worker grid mark settings outside the worker band tested at that size. The 100-node entry in panel (b) uses the early seed-zero mixed graph, while panel (a) uses the separate five-seed study.
 
 Across the 48 displayed comparisons, Whydra finished sooner in 45 and used less peak memory in 36. Four time differences were within the half-second polling interval. On the single 500-node graph, pcalg RFCI was faster and used less memory at all three worker counts, with a median time ratio of $0.79\times$. At 128 workers it took $0.78\times$ Whydra's end-to-end time and used $0.16\times$ its peak memory.
 \classicalEndPreview

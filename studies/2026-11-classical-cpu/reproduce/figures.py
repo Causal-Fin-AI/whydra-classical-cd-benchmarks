@@ -19,10 +19,10 @@ def main():
     output = parser.parse_args().output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     use_paper_style()
-    fig = plt.figure(figsize=(7, 3.2))
+    fig = plt.figure(figsize=(7, 3.8))
     for x, title in ((.006, "(a)  One worker on 100-node graphs"),
                      (.445, "(b)  Worker sweep on one graph per size")):
-        fig.text(x, .970, title, fontsize=10, weight="bold", va="center")
+        fig.text(x, .978, title, fontsize=10, weight="bold", va="center")
     fig.add_artist(Line2D([.427, .427], [.023, .987], color="#CCD0D5", lw=.55,
                           transform=fig.transFigure))
     data = study / "data"

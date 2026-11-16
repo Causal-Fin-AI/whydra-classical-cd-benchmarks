@@ -184,6 +184,68 @@ def worker_figure(attempts, plan):
     return dict(counts, rows=rows, **worker_cells(groups, planned_keys))
 
 
+def heatmap_coverage(attempts, candidates):
+    """Account for every attempt and candidate, including sizes without a ratio."""
+    coverage = []
+    for nodes in sorted({int(row["nodes"]) for row in attempts}):
+        runs = [row for row in attempts if int(row["nodes"]) == nodes]
+        pairs = [pair for key, pair in candidates.items() if key[0] == nodes]
+        statuses = Counter(row["raw_status"] for row in runs)
+        audited = Counter(row["structural_outcome"] for row in runs)
+        counts = Counter()
+        for peer, ref, added in pairs:
+            counts["additional_candidate_pairs" if added else "original_candidate_pairs"] += 1
+            passed = all(row["structural_outcome"] == "passed"
+                         and row["matches_reference_graph"] == "True" for row in (peer, ref))
+            same = passed and bool(ref["graph_hash"]) and peer["graph_hash"] == ref["graph_hash"]
+            if same:
+                counts["passed_same_output"] += 1
+            elif passed:
+                counts["passed_different_output"] += 1
+            else:
+                counts["failed_graph_checks"] += 1
+            measured = all(row["fit_seconds"] and math.isfinite(float(row["fit_seconds"]))
+                           and float(row["fit_seconds"]) > 0 for row in (peer, ref))
+            counts["completed_fit_pairs"] += measured
+            counts["completed_fit_pairs_excluded"] += measured and not same
+        coverage.append(dict(
+            nodes=nodes, attempts=len(runs),
+            raw_status_counts={name: statuses[name] for name in ("ok", "failed", "invalid_graph", "timeout")},
+            audited_status_counts={name: audited[name] for name in
+                                   ("passed", "rejected_during_run", "rejected_posthoc", "timeout")},
+            original_candidate_pairs=counts["original_candidate_pairs"],
+            additional_candidate_pairs=counts["additional_candidate_pairs"],
+            candidate_pairs=len(pairs), passed_same_output=counts["passed_same_output"],
+            passed_different_output=counts["passed_different_output"],
+            failed_graph_checks=counts["failed_graph_checks"],
+            completed_fit_pairs=counts["completed_fit_pairs"],
+            completed_fit_pairs_excluded=counts["completed_fit_pairs_excluded"],
+        ))
+    expected = {
+        "nodes": [10, 20, 50, 100, 200, 500],
+        "attempts": [150, 150, 150, 72, 72, 72],
+        "original_candidate_pairs": [75, 75, 75, 36, 36, 36],
+        "additional_candidate_pairs": [15, 15, 15, 0, 0, 0],
+        "candidate_pairs": [90, 90, 90, 36, 36, 36],
+        "passed_same_output": [30, 12, 0, 0, 3, 3],
+        "passed_different_output": [24, 18, 24, 0, 3, 3],
+        "failed_graph_checks": [36, 60, 66, 36, 30, 30],
+        "completed_fit_pairs": [90, 60, 66, 15, 12, 12],
+        "completed_fit_pairs_excluded": [60, 48, 66, 15, 9, 9],
+    }
+    for field, values in expected.items():
+        check(f"Six-size coverage {field}", [row[field] for row in coverage], values)
+    expected_statuses = {
+        "raw_status_counts": [(150, 0, 0, 0), (107, 19, 6, 18), (108, 12, 6, 24),
+                              (36, 18, 3, 15), (30, 6, 3, 33), (30, 9, 3, 30)],
+        "audited_status_counts": [(101, 0, 49, 0), (51, 25, 56, 18), (57, 18, 51, 24),
+                                  (9, 21, 27, 15), (15, 9, 15, 33), (12, 12, 18, 30)],
+    }
+    for field, values in expected_statuses.items():
+        check(f"Six-size coverage {field}", [tuple(row[field].values()) for row in coverage], values)
+    return coverage
+
+
 def heatmap_data(attempts, plan):
     """Add fixed-one-worker peer comparisons without changing the original plan."""
     by_id = index(attempts, ("setting_id",))
@@ -254,12 +316,18 @@ def heatmap_data(attempts, plan):
     eligible_keys = {(r["nodes"], r["algorithm"], r["peer"], r["workers"]) for r in cells}
     displayed_candidates = {key for key in candidates if key[:3] in displayed_rows}
     check("Eligible and candidate cells within displayed rows", eligible_keys, displayed_candidates)
+    coverage = heatmap_coverage(attempts, candidates)
+    additional_rows = [dict(nodes=row["nodes"], reason="No identical valid output pairs")
+                       for row in coverage if row["passed_same_output"] == 0]
     return dict(cells=cells, worker_columns=list(WORKERS), displayed_rows=len(displayed_rows),
                 candidate_pairs=len(candidates), eligible_pairs=len(cells), ineligible_pairs=sum(excluded.values()),
                 additional_candidates=added, additional_eligible_pairs=sum(r["reused_peer_baseline"] for r in cells),
                 ineligible_reasons=dict(excluded), **wins,
                 blank_cells=len(displayed_rows)*len(WORKERS)-len(cells),
                 blank_reason="No available Whydra/peer run combination for the displayed row and worker column",
+                blank_cells_scope="Numeric comparison rows only; additional size-summary rows are excluded",
+                numeric_display_rows=len(displayed_rows), additional_display_rows=additional_rows,
+                total_display_rows=len(displayed_rows)+len(additional_rows), coverage_by_size=coverage,
                 displayed_candidate_exclusions=len(displayed_candidates-eligible_keys),
                 cell_sha256=digest,
                 interpretation="Original matched-worker comparisons plus archived peer=1 baselines reused "
@@ -309,8 +377,16 @@ def main():
               f"{h['additional_eligible_pairs']} extra comparisons reusing single-worker peers. "
               f"Whydra finished sooner in {h['whydra_faster']}/48 and used less peak PSS "
               f"in {h['whydra_lower_memory']}/48. These compare existing runs.")
-        print(f"All {h['blank_cells']} blank cells in the displayed rows lack an available comparison. "
+        print(f"All {h['blank_cells']} blank cells in the {h['numeric_display_rows']} numeric rows "
+              "lack an available comparison. "
               f"{h['ineligible_pairs']}/{h['candidate_pairs']} candidates were excluded across the full roster.")
+        print("Coverage includes all six graph sizes. Each entry gives identical valid output pairs / "
+              "available candidate pairs (original planned pairs + added single-worker-peer comparisons).")
+        for row in h["coverage_by_size"]:
+            print(f"  {row['nodes']} nodes: {row['passed_same_output']}/{row['candidate_pairs']} "
+                  f"({row['original_candidate_pairs']} + {row['additional_candidate_pairs']}); "
+                  f"{row['passed_different_output']} different valid outputs, "
+                  f"{row['failed_graph_checks']} failed graph checks; {row['attempts']} attempts.")
         print("Time ratios use fresh-worker elapsed time. Each worker count reused the graph for its size. "
               "Run with --json for heatmap cells, peer worker counts and original summaries.")
     return 0
