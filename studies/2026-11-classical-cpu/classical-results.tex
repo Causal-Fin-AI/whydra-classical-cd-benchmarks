@@ -1,21 +1,26 @@
+% In an existing ACM paper, upload this file with the two PDFs and use
+% \input{classical-results} where the benchmark section should appear.
 \providecommand{\classicalpreviewbreak}{}
+\providecommand{\Description}[1]{}
 \section{Classical causal discovery on CPUs}
 \label{sec:whydra-classical-cpu}
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=\linewidth]{figures/01-single-worker-ab.pdf}
+  \graphicspath{{figures/}}
+  \includegraphics[width=\linewidth]{01-single-worker-ab.pdf}
   \caption{\textbf{Single-worker performance on 100-node graphs.}
-  Panels A and B compare end-to-end time and peak memory on the same inputs. Each row gives the median peer/Whydra ratio for one algorithm and peer. At $2\times$, the peer took twice the time or used twice the memory. The gray line marks equal performance. The matched count gives the number of inputs, out of 25, on which both libraries returned the same structurally valid graph.}
+  Each bar shows the median peer/Whydra ratio for (a) elapsed time or (b) peak memory. The thin line spans the smallest and largest observed ratios across matched inputs. At $2\times$, the peer took twice as long or used twice the memory. The gray line marks equality. The input count gives the number of graphs, out of 25, for which both libraries returned the same structurally valid graph.}
+  \Description{Two panels compare time and memory for six algorithm and peer combinations. All 47 pairs favor Whydra on both measures. The largest median time ratio is 11.07 for causal-learn PC. The largest median memory ratio is 3.65 for Tetrad RFCI.}
   \label{fig:whydra-classical-resources}
 \end{figure*}
 
 We benchmarked Whydra and seven peer libraries on fully observed linear Gaussian data from SCMGen. Each input had 10,000 observations. We tested PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+ where implementations were available. Whydra used its native Fisher-$Z$ implementation (commit \texttt{fc387a37}). End-to-end time includes worker startup, loading the libraries and data, the search, output handling and cleanup. We checked the returned graph's structure after timing.
 
 \paragraph{Time and memory with one worker.}
-We generated 25 graphs with 100 nodes, using seeds 0--4 for each of five graph families. We ran 22 library--algorithm combinations on each graph, with a ten-minute limit per run on a 4-vCPU machine. The graph family affected how many comparisons were possible. On the layered inputs, 75 of 110 runs returned structurally valid graphs. All 110 runs on the copying inputs timed out.
+We generated 25 graphs with 100 nodes, using seeds 0--4 for each of five graph families. We timed each of 22 library--algorithm combinations once per graph on a 4-vCPU machine, with a ten-minute limit per run. The graph family affected how many comparisons were possible. On the layered inputs, 75 of 110 runs returned structurally valid graphs. All 110 runs on the copying inputs timed out.
 
-Across the 47 comparisons where both libraries returned identical valid graphs, Whydra finished sooner and used less sampled peak memory in every pair (Figure~\ref{fig:whydra-classical-resources}). The pairs covered 15 distinct inputs and six of the 15 algorithm--peer combinations. For PC on 12 matched inputs, causal-learn took $11.07\times$ Whydra's end-to-end time and used $2.47\times$ its memory, by median paired ratio. For RFCI on 11 inputs, pcalg's search alone took $0.60\times$ Whydra's time, while its entire run took $2.25\times$ as long. We sampled proportional set size across each worker and its children at half-second intervals. Among timed-out CFCI runs, the median observed peaks were 6.87\,GiB for Whydra and 0.89\,GiB for pcalg.
+Across the 47 comparisons where both libraries returned identical valid graphs, Whydra finished sooner and used less sampled peak memory in every pair (Figure~\ref{fig:whydra-classical-resources}). The pairs covered 15 distinct inputs and six of the 15 algorithm--peer combinations. For PC on 12 matched inputs, causal-learn took $11.07\times$ Whydra's end-to-end time and used $2.47\times$ its memory, by median paired ratio. For RFCI on 11 inputs, pcalg's search alone took $0.60\times$ Whydra's time, while its entire run took $2.25\times$ as long. For each run, peak memory was the largest proportional set size sampled across the worker and its children at half-second intervals. Among timed-out CFCI runs, the median observed peaks were 6.87\,GiB for Whydra and 0.89\,GiB for pcalg.
 
 \classicalpreviewbreak
 \paragraph{Comparisons at matched worker counts.}
@@ -25,7 +30,9 @@ In 90 of 333 planned peer comparisons, both outputs were structurally valid and 
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=\linewidth]{figures/02-matched-worker-times.pdf}
-  \caption{\textbf{End-to-end time in the one-seed experiment.} A row compares one algorithm and peer on one input. Its bar gives the median peer/Whydra time ratio across the indicated number of matched worker settings. Four of the nine rows are based on a single pair. Runs were paired on the same machine at the same requested worker count. Each output also had to match the library's own reference at one worker for 10--50 nodes or 32 workers for 100--500 nodes. No pair qualified on the 50- or 100-node input.}
+  \graphicspath{{figures/}}
+  \includegraphics[width=\linewidth]{02-matched-worker-times.pdf}
+  \caption{\textbf{End-to-end time in the one-seed experiment.} Each row compares a peer with Whydra on one graph. The bar shows the median time ratio across matched worker settings. The thin line spans the smallest and largest ratios across those settings. Four rows have a single setting and show only its ratio. Runs in a pair used the same machine and worker count. Each output had to match its library's reference at one worker for 10--50 nodes or 32 workers for 100--500 nodes. No pair qualified at 50 or 100 nodes.}
+  \Description{Whydra has the shorter median time in eight of nine rows. On the 500-node graph pcalg RFCI takes 0.79 times Whydra's time across three worker settings.}
   \label{fig:whydra-classical-pilot}
 \end{figure*}

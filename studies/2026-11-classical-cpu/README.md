@@ -13,14 +13,14 @@ The [demo paper section](classical-results.tex) covers the 100-node single-worke
 
 ## Reproduce the demo paper
 
-From this directory, rebuild the two vector PDFs with Python 3 and Matplotlib, then compile the preview.
+The conference figures use Linux Libertine. Install the regular and bold faces, or set `WHYDRA_FIGURE_FONT_DIR` to the directory containing them. From this directory, rebuild the two vector PDFs with Python 3 and Matplotlib, then compile the preview.
 
 ```sh
 python3 reproduce/figures.py
 latexmk -pdf main.tex
 ```
 
-For Overleaf, use `main.tex`, `classical-results.tex` and the two figure PDFs, `figures/01-single-worker-ab.pdf` and `figures/02-matched-worker-times.pdf`. An existing paper can load `graphicx` and use `\input{classical-results}`. Both figure floats span the page in a two-column template.
+For an existing Overleaf ACM paper, upload `classical-results.tex`, `01-single-worker-ab.pdf` and `02-matched-worker-times.pdf` to the project root. Add `\input{classical-results}` where the section belongs. The section also finds PDFs in `figures/`. Each figure spans two columns.
 
 ## Other archived analyses
 

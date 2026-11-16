@@ -1,9 +1,8 @@
 # Shared print style for the two demo-paper figures.
-font.family: DejaVu Sans
-font.serif: STIXGeneral
-font.size: 8.5
-text.color: 203538
-axes.labelcolor: 203538
+font.family: serif
+font.size: 9
+text.color: 22272B
+axes.labelcolor: 22272B
 axes.labelsize: 9
 axes.unicode_minus: False
 figure.facecolor: white

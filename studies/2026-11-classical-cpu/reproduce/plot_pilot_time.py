@@ -8,15 +8,18 @@ from statistics import median
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from matplotlib.transforms import blended_transform_factory
 
+from demo_plot_style import use_paper_style
 
-INK = "#203538"
-TEAL = "#126E65"
-RUST = "#A64730"
-MUTED = "#52666A"
-GRID = "#DDE5E4"
-REF = "#657376"
+
+INK = "#22272B"
+BLUE = "#345681"
+RUST = "#9A502B"
+MUTED = "#535960"
+GRID = "#DBDEE1"
+REF = "#6E747A"
 PEER_NAMES = {"andrey": "Andrey", "causal-learn": "causal-learn", "pcalg": "pcalg"}
 KEY_FIELDS = ("dataset_id", "graph_seed", "fit_seed", "algorithm", "workers", "machine_vcpus")
 
@@ -49,71 +52,77 @@ def matched_ratios(directory):
 
 
 def draw(groups, output):
-    fig = plt.figure(figsize=(7.15, 3.42))
-    plot_left, plot_right = .416, .979
-    ax = fig.add_axes([plot_left, .185, plot_right - plot_left, .675])
+    fig = plt.figure(figsize=(7.0, 3.04))
+    plot_left, plot_right = .393, .980
+    ax = fig.add_axes((plot_left, .173, plot_right - plot_left, .708))
     ax.set_xscale("log", base=2)
-    ax.set_xlim(.48, 18.3)
-    ax.axvspan(.48, 1, facecolor="#FBF4EF", edgecolor="none", zorder=-2)
-    ax.axvspan(1, 18.3, facecolor="#F1F7F5", edgecolor="none", zorder=-2)
-    ax.set_xticks([.5, 1, 2, 4, 8, 16], ["0.5×", "1×", "2×", "4×", "8×", "16×"])
+    ax.set_xlim(.45, 17.5)
+    ticks = (.5, 1, 2, 4, 8, 16)
+    ax.set_xticks(ticks, [f"{tick:g}×" for tick in ticks])
     ax.minorticks_off()
     ax.set_yticks([])
-    ax.tick_params(length=0, colors=MUTED, pad=4, labelsize=8.2)
+    ax.tick_params(length=0, colors=MUTED, pad=3, labelsize=8)
     ax.spines[:].set_visible(False)
     ax.set_axisbelow(True)
-    ax.grid(axis="x", color=GRID, linewidth=.55)
-    ax.axvline(1, color=REF, lw=1.25, zorder=2)
-    ax.set_xlabel("End-to-end time ratio  (peer / Whydra)", labelpad=5, color=INK,
-                  fontsize=9)
+    ax.grid(axis="x", color=GRID, lw=.5)
+    ax.axvline(1, color=REF, lw=1.2, zorder=2)
+    ax.set_xlabel("End-to-end time ratio (peer / Whydra)", color=INK, labelpad=4, fontsize=9)
 
-    columns = {"Nodes": .018, "Algorithm": .095, "Peer": .220, "Pairs": .390}
+    columns = {"Nodes": .012, "Algorithm": .085, "Peer": .197, "Settings": .356}
     labels = blended_transform_factory(fig.transFigure, ax.transData)
-    ax.annotate("Peer faster", (1, 1.065), xycoords=ax.get_xaxis_transform(),
-                xytext=(-8, 0), textcoords="offset points", ha="right", va="center",
-                color=RUST, fontfamily="serif", fontsize=10.3, weight="bold")
-    ax.annotate("Whydra faster", (1, 1.065), xycoords=ax.get_xaxis_transform(),
-                xytext=(8, 0), textcoords="offset points", ha="left", va="center",
-                color=TEAL, fontfamily="serif", fontsize=10.3, weight="bold")
     for name, pos in columns.items():
-        fig.text(pos, .905, name, ha="right" if name == "Pairs" else "left",
-                 va="center", color=INK, fontsize=8.3, fontweight="bold")
+        fig.text(pos, .932, name, ha="right" if name == "Settings" else "left",
+                 va="center", color=INK, fontsize=8.5, weight="bold")
+    for title, offset, align, color in (("Peer faster", -6, "right", RUST),
+                                        ("Whydra faster", 6, "left", BLUE)):
+        ax.annotate(title, (1, .932), xycoords=blended_transform_factory(ax.transData, fig.transFigure),
+                    xytext=(offset, 0), textcoords="offset points", ha=align, va="center",
+                    color=color, fontsize=10.1, weight="bold")
 
     keys = sorted(groups, key=lambda k: (k[0], ("PC", "RFCI", "FCI", "FCI+").index(k[1]), k[2]))
-    last_size = None
     row = 0.
+    previous_size = None
     for size, algorithm, library in keys:
-        new_size = size != last_size
-        if new_size and last_size is not None:
-            row += .42
-            line_y = row - .71
-            ax.plot([.018, plot_right], [line_y, line_y], transform=labels, clip_on=False,
-                    color=GRID, lw=.6, zorder=0)
-        if new_size:
+        if size != previous_size:
+            if previous_size is not None:
+                row += .23
+                y = row - .61
+                ax.plot([.012, plot_right], [y, y], transform=labels, clip_on=False, color=GRID, lw=.55)
             ax.text(columns["Nodes"], row, str(size), transform=labels, va="center",
-                    fontfamily="serif", fontweight="bold", fontsize=10.2,
-                    color=INK)
+                    weight="bold", fontsize=9.1, color=INK)
         values = groups[size, algorithm, library]
-        for name, label in [("Algorithm", algorithm), ("Peer", PEER_NAMES.get(library, library)),
-                            ("Pairs", str(len(values)))]:
+        for name, label in (("Algorithm", algorithm), ("Peer", PEER_NAMES.get(library, library)),
+                            ("Settings", str(len(values)))):
             ax.text(columns[name], row, label, transform=labels, va="center", color=INK,
-                    ha="right" if name == "Pairs" else "left", fontsize=8.8)
+                    ha="right" if name == "Settings" else "left", fontsize=8.8)
+
         ratio = median(values)
         right = ratio >= 1
-        color = TEAL if right else RUST
-        ax.barh(row, ratio - 1, left=1, height=.52, color=color, zorder=3)
-        ax.annotate(f"{ratio:.2f}×", (ratio, row), xytext=(4 if right else -4, 0),
-                    textcoords="offset points", va="center", ha="left" if right else "right",
-                    color=color, weight="bold", fontsize=8.5, clip_on=False)
+        color = BLUE if right else RUST
+        ax.barh(row - .08, ratio - 1, left=1, height=.29, color=color, zorder=3)
+        ax.annotate(f"{ratio:.2f}×", (ratio, row - .08), xytext=(3.5 if right else -3.5, 0),
+                    textcoords="offset points", ha="left" if right else "right", va="center",
+                    color=color, weight="bold", fontsize=8.5)
+        if len(values) > 1:
+            bounds = min(values), max(values)
+            y = row + .25
+            ax.plot(bounds, [y, y], color=color, lw=.85, marker="|", ms=3, mew=.85,
+                    solid_capstyle="butt", zorder=4)
         row += 1
-        last_size = size
-    ax.set_ylim(row-.42, -.53)
-    ax.plot([.018, plot_right], [-.56, -.56], transform=labels, clip_on=False,
-            color=REF, lw=.7)
-    for tick, text in zip(ax.get_xticks(), ax.get_xticklabels()):
-        if tick == 1:
-            text.set_color(INK)
-            text.set_weight("bold")
+        previous_size = size
+    ax.set_ylim(row - .46, -.5)
+    ax.plot([.012, plot_right], [-.5, -.5], transform=labels, clip_on=False, color=REF, lw=.65)
+    ax.plot([.012, plot_right], [row - .46, row - .46], transform=labels, clip_on=False,
+            color=GRID, lw=.55)
+    ax.get_xticklabels()[1].set_weight("bold")
+    ax.get_xticklabels()[1].set_color(INK)
+
+    bar = Line2D([], [], color=INK, lw=3.5, solid_capstyle="butt")
+    interval = Line2D([], [], color=INK, lw=.85, marker="|", ms=3.4, mew=.85)
+    fig.legend((bar, interval), ("Median", "Observed range"), loc="lower left",
+               bbox_to_anchor=(.010, .035), borderaxespad=0, borderpad=0, frameon=False,
+               ncol=2, numpoints=2, handlelength=1.75, handletextpad=.45, columnspacing=1.1,
+               fontsize=8.1, labelcolor=INK)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, metadata={"Title": "Matched end-to-end time at one graph per size"})
     plt.close(fig)
@@ -124,7 +133,7 @@ def main():
     parser.add_argument("data_dir", type=Path)
     parser.add_argument("output_pdf", type=Path)
     args = parser.parse_args()
-    plt.style.use(Path(__file__).with_name("demo-paper.mplstyle"))
+    use_paper_style()
     draw(matched_ratios(args.data_dir), args.output_pdf)
 
 
