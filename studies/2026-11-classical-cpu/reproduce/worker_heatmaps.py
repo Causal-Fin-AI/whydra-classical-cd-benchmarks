@@ -22,14 +22,18 @@ ROWS = (
     (500, "RFCI", "pcalg"),
 )
 KEY_FIELDS = ("dataset_id", "graph_seed", "fit_seed", "algorithm", "workers", "machine_vcpus")
+# The unrestricted serial entry points in benchmarking/synthetic/adapters/__init__.py.
+# bnlearn-python is also serial but its recorded depth-five profile is ineligible.
+SERIAL_PEERS = frozenset({("PC", "causal-learn"), ("FCI", "causal-learn"), ("FCI+", "pcalg")})
+SHARED_INPUT_FIELDS = ("dataset_id", "graph_seed", "fit_seed", "algorithm", "machine_vcpus",
+                       "profile_id", "conditioning_depth")
 INK = "#22272B"
 MUTED = "#62686E"
-MISSING = "#F0F1F2"
 PEER_NAMES = {"andrey": "Andrey", "causal-learn": "causal-learn", "pcalg": "pcalg"}
 
 
 def read_worker_ratios(directory):
-    """Validate matched records and return one cell per recorded worker count."""
+    """Join equal-worker pairs and fixed one-worker peers to the Whydra sweep."""
     directory = Path(directory)
     with (directory / "seed0-attempts.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -39,28 +43,52 @@ def read_worker_ratios(directory):
     with (directory / "seed0-primary-pairs.csv").open(newline="") as stream:
         scheduled_pairs = list(csv.DictReader(stream))
 
-    scheduled = set()
-    ratios = {}
+    def valid_unrestricted(row):
+        return (row["raw_status"] == "ok"
+                and row["structural_outcome"] == "passed"
+                and row["matches_reference_graph"] == "True"
+                and row["protocol_scientific_valid"] == "True"
+                and row["conditioning_depth"] == "unrestricted"
+                and bool(row["graph_hash"]))
+
+    matched_pairs = []
     for pair in scheduled_pairs:
         whydra = attempts[pair["whydra_id"]]
         peer = attempts[pair["peer_id"]]
         if whydra["library"] != "whydra" or any(peer[key] != whydra[key] for key in KEY_FIELDS):
             raise ValueError("Different settings in a peer–Whydra pair")
-        group = int(peer["nodes"]), peer["algorithm"], peer["library"]
-        cell = group, int(peer["workers"])
-        if group in ROWS:
-            if cell in scheduled:
-                raise ValueError("Duplicate scheduled cell in the worker experiment")
-            scheduled.add(cell)
         if pair["eligible_pair"] != "True":
             continue
-        if any(row["structural_outcome"] != "passed" or row["matches_reference_graph"] != "True"
-               for row in (peer, whydra)):
+        if not (valid_unrestricted(peer) and valid_unrestricted(whydra)):
             raise ValueError("Matched pair disagrees with the recorded structural audit")
-        if not peer["graph_hash"] or peer["graph_hash"] != whydra["graph_hash"]:
+        if peer["graph_hash"] == whydra["graph_hash"]:
+            matched_pairs.append((peer, whydra))
+    if len(matched_pairs) != 28:
+        raise ValueError("Expected 28 qualifying equal-worker pairs")
+
+    # Reuse each measured serial baseline only against the same input and machine.
+    # The column records Whydra's worker count; the peer still has one worker.
+    for peer in rows:
+        if ((peer["algorithm"], peer["library"]) not in SERIAL_PEERS
+                or peer["workers"] != "1" or not valid_unrestricted(peer)):
             continue
+        for whydra in rows:
+            if (whydra["library"] == "whydra" and int(whydra["workers"]) > 1
+                    and valid_unrestricted(whydra)
+                    and all(peer[key] == whydra[key] for key in SHARED_INPUT_FIELDS)
+                    and peer["graph_hash"] == whydra["graph_hash"]):
+                matched_pairs.append((peer, whydra))
+    if len(matched_pairs) != 48:
+        raise ValueError("Expected 20 additional fixed-serial comparisons")
+
+    ratios = {}
+    for peer, whydra in matched_pairs:
+        group = int(peer["nodes"]), peer["algorithm"], peer["library"]
+        cell = group, int(whydra["workers"])
         if group not in ROWS or cell[1] not in WORKERS:
             raise ValueError("Unexpected matched row or worker count")
+        if cell in ratios:
+            raise ValueError("Duplicate matched cell in the worker experiment")
         values = []
         for metric in ("wall_seconds", "peak_tree_pss_bytes"):
             numerator, denominator = float(peer[metric]), float(whydra[metric])
@@ -68,8 +96,6 @@ def read_worker_ratios(directory):
                 raise ValueError(f"Invalid {metric} for {cell}")
             values.append(numerator / denominator)
         ratios[cell] = tuple(values)
-    if len(ratios) != 28 or set(ratios) != scheduled:
-        raise ValueError("Expected 28 qualifying cells; missing cells must be unscheduled")
     return ratios
 
 
@@ -81,7 +107,7 @@ def draw_worker_heatmaps(fig, directory):
         ((0, "#8B3D20"), (.28, "#D89574"), (.5, "#F8F7F4"),
          (.72, "#8CA8CB"), (1, "#2C527D")),
     )
-    colors.set_bad(MISSING)
+    colors.set_bad((1, 1, 1, 0))
     scale = LogNorm(vmin=1 / 16, vmax=16, clip=True)
     left, right = .635, .992
     label_x, nodes_x = .495, .445
@@ -98,7 +124,8 @@ def draw_worker_heatmaps(fig, directory):
                     values[row, col] = ratios[group, workers][metric]
         ax = fig.add_axes((left, bottom, right - left, grid_height))
         ax.pcolormesh(np.arange(len(WORKERS) + 1) - .5, np.arange(len(ROWS) + 1) - .5,
-                      values, cmap=colors, norm=scale, shading="flat")
+                      np.ma.masked_invalid(values), cmap=colors, norm=scale, shading="flat",
+                      edgecolors="white", linewidth=.5)
         ax.set_ylim(len(ROWS) - .5, -.5)
         ax.set_yticks([])
         ax.set_xticks(range(len(WORKERS)), [str(count) for count in WORKERS])
@@ -107,10 +134,10 @@ def draw_worker_heatmaps(fig, directory):
         ax.spines[:].set_visible(False)
         ax.set_xticks(np.arange(-.5, len(WORKERS)), minor=True)
         ax.set_yticks(np.arange(-.5, len(ROWS)), minor=True)
-        ax.grid(which="minor", color="white", linewidth=.6)
+        ax.grid(False)
         ax.tick_params(which="minor", length=0)
         fig.text(.445, heading_y, title, va="center", fontsize=8.2, color=INK, weight="bold")
-        fig.text((left + right) / 2, heading_y, "Requested workers", ha="center",
+        fig.text((left + right) / 2, heading_y, "Whydra workers", ha="center",
                  va="center", fontsize=7.1, color=INK, weight="bold")
         for x, label in ((nodes_x, "Nodes"), (label_x, "Algorithm / peer")):
             fig.text(x, bottom + grid_height + .022, label, va="center",
@@ -122,22 +149,20 @@ def draw_worker_heatmaps(fig, directory):
             if new_group:
                 fig.text(nodes_x, y, str(nodes), va="center", fontsize=7.1,
                          weight="bold", color=INK)
-            fig.text(label_x, y, f"{algorithm} · {PEER_NAMES[library]}", va="center",
+            suffix = "*" if (algorithm, library) in SERIAL_PEERS else ""
+            fig.text(label_x, y, f"{algorithm} · {PEER_NAMES[library]}{suffix}", va="center",
                      fontsize=6.65, color=INK)
             for col in range(len(WORKERS)):
                 value = values[row, col]
                 if np.isnan(value):
-                    label, ink = "—", "#9EA5AC"
-                else:
-                    label = f"{value:.2f}"
-                    rgba = colors(scale(value))
-                    rgb = np.asarray(rgba[:3])
-                    linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
-                    luminance = np.dot(linear, [.2126, .7152, .0722])
-                    ink = "white" if luminance < .20 else "#13171B"
+                    continue
+                label = f"{value:.2f}"
+                rgba = colors(scale(value))
+                rgb = np.asarray(rgba[:3])
+                linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
+                luminance = np.dot(linear, [.2126, .7152, .0722])
+                ink = "white" if luminance < .20 else "#13171B"
                 ax.text(col, row, label, ha="center", va="center", color=ink, fontsize=6.95)
-            if new_group and row:
-                ax.axhline(row - .5, color="#ACB3BA", linewidth=.65)
 
     key = fig.add_axes((.702, .039, .277, .019))
     colorbar = fig.colorbar(ScalarMappable(norm=scale, cmap=colors), cax=key, orientation="horizontal")
@@ -150,5 +175,5 @@ def draw_worker_heatmaps(fig, directory):
     fig.text(.702, .066, "Peer lower", fontsize=6.4, color="#8B3D20", va="center")
     fig.text(.979, .066, "Whydra lower", fontsize=6.4, color="#2C527D",
              ha="right", va="center")
-    fig.text(.445, .052, "— Not scheduled", va="center", fontsize=6.8, color=MUTED)
+    fig.text(.445, .052, "* Peer fixed at 1 worker", va="center", fontsize=6.8, color=MUTED)
     return ratios
