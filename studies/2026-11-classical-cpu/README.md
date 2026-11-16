@@ -17,9 +17,10 @@ From this study directory, use Python 3 and Matplotlib. Plotting reads only the 
 python3 reproduce/figures.py
 latexmk -pdf main.tex
 latexmk -pdf scaling-supplement.tex
+latexmk -pdf figure-catalog.tex
 ```
 
-The three main figures (the two panels of Figure 3 are separate PDFs) and the supplemental scaling curve are written to `figures/`. For Overleaf, upload that folder, `main.tex`, `classical-results.tex`, `scaling-supplement.tex` and `classical-references.bib`. Select `main.tex` for the paper or `scaling-supplement.tex` for the supplement. The [original four-figure edition](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) is archived. Tectonic can also compile `main.tex`.
+The first figure combines 100-node end-to-end time and sampled peak memory in panels A and B. The second compares the six-graph worker study's pairs with identical valid outputs. The [figure catalog](figure-catalog.tex) contains four possible views of that study. Each view has its own vector PDF in `figures/`. The five-seed 500-node scaling curve is in the supplement. In Overleaf choose `main.tex`, `figure-catalog.tex` or `scaling-supplement.tex` as the main document. The [original four-figure edition](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11) is archived. Tectonic can also compile `main.tex`.
 
 ## Measurements
 

@@ -9,7 +9,7 @@ The [first study](studies/2026-11-classical-cpu/) benchmarks PC, RAI, FCI, CFCI,
 - [Download the original paper edition and the 30 frozen datasets](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/classical-cpu-2026-11).
 - [Inspect the measurements](studies/2026-11-classical-cpu/data/) or [read the LaTeX source](studies/2026-11-classical-cpu/classical-results.tex).
 
-To rebuild the three main figures and the scaling supplement from the recorded measurements, start at the repository root with Python 3 and Matplotlib installed:
+To rebuild the main figures, the figure catalog and the scaling supplement from the recorded measurements, start at the repository root with Python 3 and Matplotlib installed:
 
 ```sh
 cd studies/2026-11-classical-cpu

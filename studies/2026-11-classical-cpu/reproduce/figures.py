@@ -1,4 +1,4 @@
-"""Redraw the three main figures and the five-seed scaling supplement."""
+"""Redraw the paper figures, the alternatives catalog and the scaling supplement."""
 from argparse import ArgumentParser
 from pathlib import Path
 import subprocess
@@ -16,10 +16,8 @@ def main():
     scripts = study / "reproduce"
     for args in (
         [scripts / "plot_pairs.py", data / "stage1/all-settings.csv", output],
-        [scripts / "plot_pilot.py", pilot / "seed0-attempts.csv",
-         pilot / "seed0-primary-pairs.csv", output / "03-pilot-worker-comparisons.pdf"],
-        [scripts / "plot_pilot_scaling.py", pilot / "seed0-attempts.csv",
-         output / "03-pilot-pc-speedup.pdf"],
+        [scripts / "plot_pilot_catalog.py", pilot, output],
+        [scripts / "plot_rank.py", pilot, output / "option-d-first-place.pdf"],
         [scripts / "plot_scaling.py", data / "scaling-results/attempts.csv",
          output / "S1-500-node-scaling.pdf"],
     ):

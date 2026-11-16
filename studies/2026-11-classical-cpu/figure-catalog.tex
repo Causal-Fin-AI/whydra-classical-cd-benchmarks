@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[paperwidth=8.6in,paperheight=7.5in,margin=.60in]{geometry}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\optionheading}[2]{%
+  {\normalsize Six-graph worker study\hfill Option #1\par}
+  \vspace{.12in}
+  {\Large\bfseries #2\par}
+  \vspace{.10in}}
+\newcommand{\showchart}[1]{%
+  \vfill\begin{center}
+    \includegraphics[width=\linewidth,height=3.85in,keepaspectratio]{figures/#1}
+  \end{center}\vfill}
+\begin{document}
+\optionheading{A}{Which library finished sooner on the same output?}
+Each comparison pairs the same algorithm, input, worker count and machine. Both libraries returned the same structurally valid graph. This is the view used in the revised paper.
+\showchart{option-a-paired-times.pdf}
+\textbf{Claim for the paper.} Whydra finished sooner in 25 of 28 matching comparisons. The three favoring pcalg all came from RFCI on the same 500-node graph, at 32, 64 and 128 workers. Three of the 25 Whydra leads were within half a second.\\[.07in]
+\textbf{How to read it.} The pairs column counts the qualifying worker settings for each row. A median peer/Whydra ratio of $2\times$ means the peer took twice as long end to end. Repeated worker counts reuse one graph per size. There were no identical valid pairs on the 50- or 100-node graphs.
+
+\newpage
+\optionheading{B}{How often was the difference larger than half a second?}
+This view includes 90 of the 333 planned peer comparisons. Both outputs passed their structural checks and each matched its own library's reference output. The libraries could return different graphs.
+\showchart{option-b-pilot-wins.pdf}
+\textbf{Claim for the paper.} Whydra finished more than half a second sooner in 79 pairs. Eight differences fell within half a second, and three favored a peer by more than half a second. On the 500-node input those counts were two, one and three.\\[.07in]
+\textbf{How to read it.} Numbers inside the bars count peer comparisons. Bar lengths show percentages. Parentheses give qualifying pairs over planned pairs. Half a second is the runner's polling interval. It is a descriptive threshold for small differences. The 100-node graph was tested and had no qualifying pair.
+
+\newpage
+\optionheading{C}{How often did Whydra return a structurally valid graph?}
+This view includes all 192 Whydra attempts in the six-graph experiment. Each attempt counts once, including the three additional runs that used a maximum conditioning depth of five.
+\showchart{option-c-graph-checks.pdf}
+\textbf{Claim for the paper.} Of 192 Whydra attempts, 75 passed the structural checks, 78 were rejected during the run or by the later audit, and 39 timed out. Across just the 189 unrestricted attempts, 72 passed.\\[.07in]
+\textbf{How to read it.} A pass means that the output obeyed the rules for its graph class. Accuracy against the generating graph is a separate measurement. Worker counts and algorithms reused one input graph per size.
+
+\newpage
+\optionheading{D}{When did Whydra finish first among all its tested peers?}
+Here a setting is one algorithm, input and worker count. A ranking requires a qualifying result from every planned peer for that setting. Nineteen of 138 settings with a planned peer met this condition.
+\showchart{option-d-first-place.pdf}
+\textbf{Claim for the paper.} Whydra had the shortest recorded time in 16 of 19 fully observed settings. Its lead over the fastest peer exceeded half a second in 15. One setting was close and peers led by more than half a second in three.\\[.07in]
+\textbf{How to read it.} Seven of the 19 settings had one planned peer and twelve had two. The qualifying settings covered FCI+, RFCI and GFCI. At 10 nodes all seven winning margins were about 0.50 seconds, just above the polling interval. Each setting was timed once.
+\end{document}
