@@ -15,7 +15,7 @@
   \label{fig:whydra-classical-resources}
 \end{figure*}
 
-We benchmarked Whydra and seven peer libraries on fully observed linear Gaussian data from SCMGen. Each input had 10,000 observations. We tested PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+ where implementations were available. Whydra used its native Fisher-$Z$ implementation (commit \texttt{fc387a37}). End-to-end time includes worker startup, loading the libraries and data, the search, output handling and cleanup. We checked the returned graph's structure after timing.
+We benchmarked Whydra and seven peer libraries on fully observed linear Gaussian data from SCMGen. Each input had 10,000 observations. We tested PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+ where available. Whydra used its native Fisher-$Z$ implementation (commit \texttt{fc387a37}). End-to-end time includes worker startup, loading the libraries and data, the search, output handling and cleanup. We checked the returned graph's structure after timing.
 
 \paragraph{Time and memory with one worker.}
 We generated 25 graphs with 100 nodes, using seeds 0--4 for each of five graph families. We timed each of 22 library--algorithm combinations once per graph on a 4-vCPU machine, with a ten-minute limit per run. The graph family affected how many comparisons were possible. On the layered inputs, 75 of 110 runs returned structurally valid graphs. All 110 runs on the copying inputs timed out.
