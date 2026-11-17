@@ -138,3 +138,59 @@ def test_docker_dry_run_needs_no_daemon_and_labels_capacity_estimate(monkeypatch
     assert receipt["experiments"] == 36
     assert receipt["memory_bytes"] == [807]
     assert "estimate" in receipt["memory_policy"]["scope"]
+
+
+def test_docker_resume_on_replacement_vm_preserves_fit_sessions(tmp_path, monkeypatch):
+    data = tmp_path / "data"
+    data.mkdir()
+    files = {}
+    for name in ("data.npy", "data.csv", "recipe.json", "adjacency.npy"):
+        (data / name).write_bytes(b"fixture")
+        files[name] = run.file_hash(data / name)
+    case = {**manifest()["cases"][0], "path": ".", "files": files, "truth_status": {}}
+    (data / "manifest.json").write_text(json.dumps({"cases": [case]}))
+    config = {**recipe(), "jobs": [1], "libraries": {"causal-learn": {"algorithms": ["PC"]}}}
+    config["limits"]["memory_bytes"] = 12 * 2**30
+    recipe_path = tmp_path / "config.json"
+    recipe_path.write_text(json.dumps(config))
+    output = tmp_path / "output"
+    args = ["run.py", "--runtime", "docker", "--record-hardware-sessions", "--data", str(data),
+            "--config", str(recipe_path), "--output", str(output)]
+    monkeypatch.setattr(run.sys, "argv", args)
+    monkeypatch.setattr(run.sys, "platform", "linux")
+    monkeypatch.setattr(run.platform, "machine", lambda: "x86_64")
+    engine = dict(ID="first", NCPU=4, MemTotal=16 * 2**30, Architecture="x86_64", OSType="linux")
+    monkeypatch.setattr(run.os, "sched_getaffinity", lambda _: set(range(engine["NCPU"])), raising=False)
+    monkeypatch.setattr(run, "system_info", lambda _: dict(platform="Linux", machine="x86_64", logical_cpus=4,
+                        physical_cores=2, affinity=list(range(4)), cpu=engine["ID"], ram_bytes=engine["MemTotal"]))
+    monkeypatch.setattr(run, "datasphere_memory", lambda: dict(physical_bytes=engine["MemTotal"],
+                        effective_bytes=engine["MemTotal"], cgroup_limit_bytes=None, cgroup_counters=[]))
+    monkeypatch.setattr(run.subprocess, "check_output", lambda command, **kw:
+                        json.dumps(engine) if command[:2] == ["docker", "info"] else "frozen-image")
+    monkeypatch.setattr(run, "recover", lambda *_: None)
+    monkeypatch.setattr(run, "require_idle", lambda *_: None)
+    monkeypatch.setattr(run.signal, "signal", lambda *_: None)
+    monkeypatch.setattr("report.write_report", lambda *_: None)
+    outcomes = iter(["timeout", "interrupted", "timeout"])
+    monkeypatch.setattr(run, "docker_fit", lambda *_: {"status": next(outcomes)})
+    run.main()
+    first = json.loads((output / "manifest.json").read_text())
+    args.append("--resume")
+    engine.update(ID="second", MemTotal=17 * 2**30)
+    run.main()
+    saved = json.loads((output / "manifest.json").read_text())
+    assert saved["identity"] == first["identity"]
+    assert [s["hardware"]["docker_engine"]["ID"] for s in saved["sessions"]] == ["first", "second"]
+    assert saved["tasks"] == first["tasks"]
+    fit_sessions = []
+    for task in saved["tasks"]:
+        record = json.loads((output / "settings" / task["id"] / "record.json").read_text())
+        assert record["task"] == task and task["limits"]["memory_bytes"] == 12 * 2**30
+        fit_sessions.append(record["result"]["hardware_session"])
+    assert fit_sessions == [0, 1]
+    engine.update(NCPU=2)
+    with pytest.raises(SystemExit):
+        run.main()
+    engine.update(NCPU=4, MemTotal=8 * 2**30)
+    with pytest.raises(ValueError, match="resume refused"):
+        run.main()

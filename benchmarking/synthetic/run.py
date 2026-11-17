@@ -92,13 +92,33 @@ def comparison_order(task):
             task['library'] != 'whydra', task['library'])
 
 
+def workers_descending(tasks, execution_priority):
+    """Run larger worker pools first, using a recorded library/algorithm ranking."""
+    if not isinstance(execution_priority, list) or not execution_priority:
+        raise ValueError("workers_descending requires an execution_priority list")
+    if any(not isinstance(pair, list) or len(pair) != 2
+           or any(not isinstance(value, str) or not value for value in pair)
+           for pair in execution_priority):
+        raise ValueError("execution_priority entries must be [library, algorithm] string pairs")
+    pairs = [tuple(pair) for pair in execution_priority]
+    if len(set(pairs)) != len(pairs):
+        raise ValueError("execution_priority contains duplicate library/algorithm pairs")
+    missing = {(task["library"], task["algorithm"]) for task in tasks} - set(pairs)
+    if missing:
+        raise ValueError(f"execution_priority is missing scheduled pairs: {sorted(missing)}")
+    ranks = {pair: rank for rank, pair in enumerate(pairs)}
+    return sorted(tasks, key=lambda task: (
+        -task["n_jobs"], ranks[(task["library"], task["algorithm"])],
+        task["graph_seed"], task["dataset_id"], task["seed"], profile_hash(task)))
+
+
 def plan(config, manifest):
     from adapters import CAPABILITIES, MAX_WORKERS, validate_request
 
     config = resolve_memory(config)
     order = config.get("order", "random")
-    if order not in {"random", "paired_small_first", "comparison_pairs"}:
-        raise ValueError("order must be random, paired_small_first or comparison_pairs")
+    if order not in {"random", "paired_small_first", "comparison_pairs", "workers_descending"}:
+        raise ValueError("order must be random, paired_small_first, comparison_pairs or workers_descending")
     workers = config["jobs"]
     seeds = config.get("repeat_seeds", [0])
     reference_workers = config.get("reference_workers", 1)
@@ -158,7 +178,9 @@ def plan(config, manifest):
                         tasks.append(task)
     if not tasks or len({task["id"] for task in tasks}) != len(tasks):
         raise ValueError("Empty or duplicate experiments.")
-    if order == "comparison_pairs":
+    if order == "workers_descending":
+        tasks = workers_descending(tasks, config.get("execution_priority"))
+    elif order == "comparison_pairs":
         tasks.sort(key=comparison_order)
     elif order == "paired_small_first":
         tasks = paired_small_first(tasks)
@@ -355,7 +377,7 @@ class CheckpointBudget:
         return self.reason is not None
 
 
-def run_queue(tasks, cases, output, execute, progress, *, resume=False, deadline=None, checkpoint=None):
+def run_queue(tasks, cases, output, execute, progress, *, resume=False, deadline=None, checkpoint=None, hardware_session=None):
     memory_limited = set()
     records = []
     for task in tasks:
@@ -395,6 +417,8 @@ def run_queue(tasks, cases, output, execute, progress, *, resume=False, deadline
                 result = dict(status="failed", error=f"{type(error).__name__}: {error}")
         if result["status"] == "memory_limit":
             memory_limited.add(setting)
+        if hardware_session is not None:
+            result["hardware_session"] = hardware_session
         record = dict(task=task, result=result)
         if result.get("graph_hash") and result.get("graph") is not None:
             atomic_json(folder / "graph.json", result["graph"])
@@ -411,7 +435,17 @@ def run_queue(tasks, cases, output, execute, progress, *, resume=False, deadline
     return records
 
 
-def main():
+def verify_resume_identity(previous, current):
+    if current.get("record_hardware_sessions") and current["runtime"] == "docker":
+        # Only the measured VM hardware may change. The pinned image, source,
+        # inputs, original recipe bytes and resolved per-fit limits still bind.
+        previous = {key: value for key, value in previous.items() if key != "hardware"}
+        current = {key: value for key, value in current.items() if key != "hardware"}
+    if previous != current:
+        raise ValueError("Code, config, hardware, environment or inputs changed; resume refused.")
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True, action="append",
                         help="Repeat to combine recipes; identical experiments run only once.")
@@ -426,17 +460,21 @@ def main():
     parser.add_argument("--native-python", help="Use one existing environment for a small local smoke test.")
     parser.add_argument("--rscript", default="Rscript")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--record-hardware-sessions", action="store_true",
+                        help="Allow resume on a replacement Linux x86-64 Docker VM and record each fit's hardware session")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--hours", type=float, default=24, help="Wall-clock budget for this session; resume starts a new budget.")
     parser.add_argument("--checkpoint-growth-bytes", type=int, default=512 * 2**20,
                         help="DataSphere session output growth budget, checked after each fit")
     parser.add_argument("--checkpoint-max-bytes", type=int, default=3 * 2**30,
                         help="DataSphere total working result size budget, checked after each fit")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not math.isfinite(args.hours) or args.hours <= 0:
         parser.error("--hours must be finite and positive")
     if args.memory_policy is not None and args.runtime != "datasphere":
         parser.error("--memory-policy is only valid for DataSphere")
+    if args.record_hardware_sessions and args.runtime != "docker":
+        parser.error("--record-hardware-sessions requires Docker")
     root = args.data.resolve()
     configs = [json.loads(path.read_text()) for path in args.config]
     engine = memory = None
@@ -468,7 +506,13 @@ def main():
         unique.update({task["id"]: task for task in selected_tasks})
         cases.update(selected_cases)
     tasks = list(unique.values())
-    if all(config.get("order") == "comparison_pairs" for config in configs):
+    if any(config.get("order") == "workers_descending" for config in configs):
+        priority = configs[0].get("execution_priority")
+        if any(config.get("order") != "workers_descending"
+               or config.get("execution_priority") != priority for config in configs):
+            raise ValueError("Combined workers_descending recipes must share their order and execution_priority")
+        tasks = workers_descending(tasks, priority)
+    elif all(config.get("order") == "comparison_pairs" for config in configs):
         tasks.sort(key=comparison_order)
     elif all(config.get("order", "random") == "paired_small_first" for config in configs):
         tasks = paired_small_first(tasks)
@@ -516,6 +560,9 @@ def main():
     if args.runtime == "docker":
         if engine is None:
             engine = json.loads(subprocess.check_output(["docker", "info", "--format", "{{json .}}"], text=True, timeout=15))
+        if args.record_hardware_sessions and (sys.platform != "linux" or platform.machine() != "x86_64"
+                or engine.get("OSType") != "linux" or engine.get("Architecture") not in {"x86_64", "amd64"}):
+            parser.error("--record-hardware-sessions requires a Linux x86-64 coordinator and Docker engine")
         available_cpus = engine["NCPU"]
         if sys.platform == "linux":
             available_cpus = min(available_cpus, len(os.sched_getaffinity(0)))
@@ -527,6 +574,8 @@ def main():
            if shutil.which("git") else None)
     identity = dict(config=configs, data_manifest=digest(manifest), source=source_identity(HERE), hardware=hardware,
                     runtime=args.runtime, image=image)
+    if args.record_hardware_sessions:
+        identity["record_hardware_sessions"] = True
     identity["experiments_commit"] = git.stdout.strip() if git and git.returncode == 0 else None
     identity["dataset_manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
     identity["recipes"] = [{"name": path.name, "sha256": file_hash(path)} for path in args.config]
@@ -550,8 +599,7 @@ def main():
     manifest_path = output / "manifest.json"
     if args.resume:
         previous = json.loads(manifest_path.read_text())
-        if previous["identity"] != identity:
-            raise ValueError("Code, config, hardware, environment or inputs changed; resume refused.")
+        verify_resume_identity(previous["identity"], identity)
         if file_hash(output / "dataset-manifest.json") != identity["dataset_manifest_sha256"]:
             raise ValueError("Saved dataset manifest changed; resume refused.")
         run_id = previous["run_id"]
@@ -569,6 +617,10 @@ def main():
     deadline = time.monotonic() + args.hours * 3600
     saved_manifest = json.loads(manifest_path.read_text())
     saved_manifest.setdefault("sessions", []).append(dict(started_at_unix=time.time(), hours=args.hours))
+    hardware_session = None
+    if args.record_hardware_sessions:
+        hardware_session = len(saved_manifest["sessions"]) - 1
+        saved_manifest["sessions"][-1].update(hardware_session=hardware_session, system=system, hardware=hardware)
     if memory is not None:
         saved_manifest["sessions"][-1]["memory_policy"] = memory
         if args.memory_policy is not None:
@@ -614,7 +666,8 @@ def main():
             result.update(status="budget_limit", error="Session budget ended; resume will retry this fit.")
         return score_result(result, task, case, root)
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
-    records = run_queue(tasks, cases, output, execute, progress, resume=args.resume, deadline=deadline, checkpoint=checkpoint)
+    records = run_queue(tasks, cases, output, execute, progress, resume=args.resume, deadline=deadline,
+                        checkpoint=checkpoint, hardware_session=hardware_session)
     from report import write_report
     write_report(output, records)
 
