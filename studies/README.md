@@ -3,6 +3,7 @@
 | Study | Whydra revision | Design | Status |
 | --- | --- | --- | --- |
 | [Classical causal discovery on CPUs](2026-11-classical-cpu/) | `fc387a37` | 550 single-worker settings at 100 nodes and 475 parallel settings at 500 nodes | Complete |
+| [Layered 100-node cluster benchmark](2026-11-layered-n100/) | `fc387a37` | Five seeds, one-worker baseline and seven multiprocessing settings | Baseline complete, sweep interrupted |
 
 ## Track another study
 

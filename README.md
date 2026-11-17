@@ -2,6 +2,10 @@
 
 CPU benchmarks of Whydra and other libraries for classical causal discovery. This repository keeps the runner, study designs and measurements together so a later Whydra release can be compared with a recorded baseline.
 
+## Run the five-seed cluster benchmark
+
+[Cluster setup and launch commands](studies/2026-11-layered-n100/) for the 100-node layered graphs, including the 110-fit single-worker baseline and the 665-fit multiprocessing sweep.
+
 ## Review the two demo-paper figures
 
 The [reviewer edition](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) contains the figure PDFs, paper source and frozen inputs. From a clone of this repository, two commands verify every printed ratio using only Python 3.

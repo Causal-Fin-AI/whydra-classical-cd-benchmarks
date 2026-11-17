@@ -8,7 +8,7 @@ import pytest
 
 from common import inside, worker_environment
 from isolated import run_isolated
-from run import plan, run_queue
+from run import plan, run_queue, verify_resume_identity
 from report import rows_from_records, summarize
 
 
@@ -34,6 +34,34 @@ def test_failure_then_success_and_resume(tmp_path):
     assert [r["result"]["status"] for r in records] == ["failed", "ok"]
     run_queue(tasks, {"case": {}}, tmp_path, execute, lambda *args: None, resume=True)
     assert calls == ["a", "b"]
+
+
+def test_resume_hardware_can_change_only_for_declared_docker_sessions():
+    identity = dict(runtime="docker", config=[{"limits": {"memory_bytes": 12 * 2**30}}],
+                    source="runner", data_manifest="inputs", image="runtime", hardware={"host_id": "first"})
+    replaced = {**identity, "hardware": {"host_id": "second"}}
+    with pytest.raises(ValueError, match="resume refused"):
+        verify_resume_identity(identity, replaced)
+    first = {**identity, "record_hardware_sessions": True}
+    second = {**replaced, "record_hardware_sessions": True}
+    verify_resume_identity(first, second)
+    for change in ({"data_manifest": "changed"}, {"source": "changed"}, {"config": []}, {"image": "changed"}):
+        with pytest.raises(ValueError, match="resume refused"):
+            verify_resume_identity(first, {**second, **change})
+    with pytest.raises(ValueError, match="resume refused"):
+        verify_resume_identity(identity, second)
+    with pytest.raises(ValueError, match="resume refused"):
+        verify_resume_identity(first, replaced)
+
+
+def test_resume_preserves_the_hardware_session_for_each_completed_fit(tmp_path):
+    tasks = [task("a"), task("b")]
+    def complete(*_):
+        return {"status": "ok"}
+    run_queue(tasks[:1], {"case": {}}, tmp_path, complete, lambda *_: None, hardware_session=0)
+    records = run_queue(tasks, {"case": {}}, tmp_path, complete, lambda *_: None,
+                        resume=True, hardware_session=1)
+    assert [record["result"]["hardware_session"] for record in records] == [0, 1]
 
 
 def test_memory_skips_only_repeat_of_same_setting(tmp_path):
