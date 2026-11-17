@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import os
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -20,13 +22,35 @@ def load_recipe(study, seed):
     return recipe
 
 
+def load_prepared_image(work):
+    receipt = work / "worker.id"
+    if not receipt.exists():
+        return "whydra-layered:cluster"
+    image = receipt.read_text().strip()
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+        raise SystemExit(f"Invalid Docker image ID in {receipt}")
+    check = subprocess.run(["docker", "image", "inspect", image], capture_output=True)
+    if check.returncode:
+        archive = work / "worker.tar.gz"
+        if not archive.is_file():
+            raise SystemExit(f"Image {image} is missing on this node. Load it or provide {archive}.")
+        subprocess.run(["docker", "image", "load", "--input", str(archive)], check=True)
+    # The runner inspects this exact ID before starting any fits, including after a load.
+    return image
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    work = Path(os.environ.get("WHYDRA_WORK") or Path.home() / "whydra-layered-work")
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("study", choices=("single", "multi"))
     parser.add_argument("--seed", type=int, choices=range(5), help="Graph seed for a multi-worker job.")
-    parser.add_argument("--data", type=Path, required=True, help="Extracted datasets directory with manifest.json.")
-    parser.add_argument("--output", type=Path, help="Shared result root. Rerun with the same root to resume.")
-    parser.add_argument("--image", default="whydra-layered:cluster", help="Prepared local Docker image tag or ID.")
+    parser.add_argument("--data", type=Path, default=os.environ.get("WHYDRA_DATA") or work / "datasets",
+                        help="Frozen datasets directory (WHYDRA_DATA or datasets/ under WHYDRA_WORK).")
+    parser.add_argument("--output", type=Path, default=os.environ.get("WHYDRA_OUTPUT") or work / "results",
+                        help="Persistent result root (WHYDRA_OUTPUT or results/ under WHYDRA_WORK).")
+    parser.add_argument("--image", default=os.environ.get("WHYDRA_IMAGE") or None,
+                        help="Installed Docker worker tag or ID (WHYDRA_IMAGE). Otherwise use worker.id from "
+                             "WHYDRA_WORK, or the local tag whydra-layered:cluster.")
     parser.add_argument("--dry-run", action="store_true", help="Verify the data and print the plan without Docker.")
     parser.add_argument("--hours", type=float, help="Session budget in hours (defaults: single 45, multi 48).")
     args = parser.parse_args(argv)
@@ -35,8 +59,6 @@ def main(argv=None):
         parser.error("single includes all five seeds; use --seed with multi")
     if not single and args.seed is None:
         parser.error("multi requires --seed 0..4")
-    if not args.dry_run and args.output is None:
-        parser.error("execution requires --output")
 
     # Keep --help available on an unprepared login node.
     if str(BENCHMARK) not in sys.path:
@@ -50,19 +72,25 @@ def main(argv=None):
         parser.error(f"{manifest} must be the frozen five-graph layered manifest (SHA-256 {MANIFEST_SHA256})")
 
     recipe = load_recipe(args.study, args.seed)
+    image = args.image
     if not args.dry_run:
         if sys.platform != "linux" or platform.machine() != "x86_64":
             parser.error("execution requires a Linux x86-64 compute node with a local Docker daemon")
         engine = json.loads(subprocess.check_output(["docker", "info", "--format", "{{json .}}"], text=True, timeout=15))
         if runner.docker_memory(engine)["memory_limit_bytes"] < recipe["limits"]["memory_bytes"]:
             parser.error("the allocation's 80% Docker memory budget is below the fixed per-fit recipe limit")
+        if image is None:
+            image = load_prepared_image(work)
 
     with tempfile.TemporaryDirectory(prefix="whydra-layered-") as tmp:
         config = Path(tmp) / "recipe.json"
         config.write_text(json.dumps(recipe, indent=2) + "\n")
         hours = args.hours if args.hours is not None else (45 if single else 48)
-        command = ["--config", str(config), "--data", str(data), "--runtime", "docker",
-                   "--image", args.image, "--record-hardware-sessions", "--hours", str(hours)]
+        command = ["--config", str(config), "--data", str(data), "--dataset-manifest-sha256", MANIFEST_SHA256,
+                   "--runtime", "docker",
+                   "--record-hardware-sessions", "--hours", str(hours)]
+        if image is not None:
+            command.extend(["--image", image])
         if args.dry_run:
             runner.main([*command, "--dry-run"])
             return

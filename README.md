@@ -2,9 +2,9 @@
 
 CPU benchmarks of Whydra and other libraries for classical causal discovery. This repository keeps the runner, study designs and measurements together so a later Whydra release can be compared with a recorded baseline.
 
-## Run the five-seed cluster benchmark
+## Run the five-seed layered benchmark
 
-[Cluster setup and launch commands](studies/2026-11-layered-n100/) for the 100-node layered graphs, including the 110-fit single-worker baseline and the 665-fit multiprocessing sweep.
+Run the 100-node multiprocessing sweep directly on prepared Docker instances or submit five Slurm jobs, one per graph. The study guide also covers the one-worker baseline, input data and resuming interrupted jobs. [Setup and launch commands](studies/2026-11-layered-n100/)
 
 ## Review the two demo-paper figures
 

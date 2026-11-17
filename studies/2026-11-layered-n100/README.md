@@ -1,53 +1,77 @@
 # Five-seed, 100-node layered benchmark
 
-Run classical causal discovery on five frozen SCMGen layered graphs, seeds 0–4, with 10,000 observations per graph. Each fit uses Fisher Z at α = 0.05, unrestricted conditioning depth and a 20-minute timeout.
+Each of the five frozen SCMGen layered graphs has 100 nodes and 10,000 observations. Each fit uses Fisher Z at α = 0.05, unrestricted conditioning depth and a 20-minute timeout.
 
 | Job | What runs | Attempts |
 | --- | --- | ---: |
-| Single-worker baseline | All 22 library–algorithm settings on all five graphs, one worker and one CPU per fit | 110 |
-| Multiprocessing sweep | The 19 parallel-capable settings at 32, 24, 16, 12, 8, 4 and 2 workers, one job per seed | 133 per seed, 665 total |
+| `multi` | 19 parallel-capable library–algorithm settings at 32, 24, 16, 12, 8, 4 and 2 workers, in that order | 133 per seed, 665 total |
+| `single` | All 22 settings at one worker on all five graphs | 110 total |
 
-Each job runs one fit at a time. Within each worker count it tries historically faster settings first. The single-worker job measures causal-learn PC, causal-learn FCI and pcalg FCI+ once per graph. Use the measurement for the same algorithm and graph as the serial baseline across worker counts. Whydra’s own speedup is its one-worker time divided by its time at the selected worker count. When reusing the completed baseline, record that it was measured on a different machine.
+## Run directly on a prepared instance
 
-## Prepare once
+Use a Linux x86-64 instance with access to its local Docker daemon. Each multiprocessing job needs 32 logical CPUs and at least 250 GiB of effective RAM. The runner reserves 20% of memory and caps each fit at 200 GiB. For the baseline, allocate one CPU and 16 GiB of RAM for a 12 GiB fit limit.
 
-Use Linux x86-64 with a local Docker daemon, Git, GitHub CLI, uv 0.12.1 and a C++ compiler. Your GitHub account needs read access to this private repository, Whydra and SCMGen for the source build. The preparation host needs internet access. Put both the checkout and the work directory on storage mounted at the same absolute paths on the compute nodes. Use compatible Linux environments on the preparation host and the compute nodes so they can run the shared Python environment.
-
-From the repository root, choose a writable shared directory outside the checkout. The example uses your home directory if it is shared.
+Start from the repository root. If the instance was set up with `prepare.sh`, use its defaults. For a site-provided image, set the paths to the Python environment that runs the launcher, the extracted inputs and persistent output storage outside the checkout. Use the same immutable Docker worker image ID on all seed nodes. The example looks up that ID from a locally installed tag.
 
 ```bash
-work="$HOME/whydra-layered-work"
 bench=benchmarking/synthetic/cluster_layered
-bash "$bench/prepare.sh" "$work"
+export WHYDRA_PYTHON=/opt/whydra/venvs/core/bin/python
+export WHYDRA_DATA=/mnt/whydra/datasets
+export WHYDRA_OUTPUT=/mnt/whydra/results
+WHYDRA_IMAGE=$(docker image inspect --format '{{.Id}}' whydra-layered:cluster)
+export WHYDRA_IMAGE
 ```
 
-If you already have the original `image.tar.gz` from the benchmark, pass its path as a second argument to `prepare.sh`. This verifies the frozen base image and adds the worker code from the checked-out commit. The default builds the pinned environments from source.
-
-Preparation verifies the released input archive and saves one worker image for all nodes. Each job loads this image on its own node if needed. To check the plan before requesting any nodes, run the following commands. Expect 110 attempts for the baseline and 133 for the selected seed.
+The coordinator Python needs the packages in `benchmarking/synthetic/env/locks/core.txt`. The worker image needs the benchmark code and its library environments. To verify the inputs and print the plan before running any fits, use `--dry-run`. Expect 133 attempts for one seed.
 
 ```bash
-"$work/venvs/core/bin/python" "$bench/launch.py" single --data "$work/datasets" --dry-run
-"$work/venvs/core/bin/python" "$bench/launch.py" multi --seed 0 --data "$work/datasets" --dry-run
+bash "$bench/run.sh" multi --seed 0 --dry-run
+bash "$bench/run.sh" multi --seed 0
 ```
 
-## Submit to Slurm
+For five instances in parallel, run the second command once on each instance, using a different seed from 0 through 4. Each instance runs one fit at a time and tries historically faster settings first within each worker count.
 
-From the repository root, submit the five-seed multiprocessing sweep. Each array task requests one node with 32 CPUs and 250 GiB of allocatable memory for a 200 GiB fit limit. The original machines had 256 GiB RAM. Slurm can start the first seed as soon as one qualifying node is free and run up to five seeds concurrently. Each seed gets its own output directory.
+The one-worker baseline is a separate job. Run it once if you need fresh baseline measurements on this cluster.
 
 ```bash
-sbatch --exclusive --array=0-4 "$bench/cluster.sbatch" multi "$work"
+bash "$bench/run.sh" single
 ```
 
-To reproduce the single-worker baseline as well, submit this separate job. It processes all five seeds with a 12 GiB fit limit.
+## Submit the same work through Slurm
+
+From the repository root, use the same environment settings as above. Make the checkout and configured paths available on every selected node. Use a shared output directory to collect all five seeds in one place.
 
 ```bash
-sbatch --cpus-per-task=1 --mem=16G "$bench/cluster.sbatch" single "$work"
+bench=benchmarking/synthetic/cluster_layered
+sbatch --exclusive --array=0-4 "$bench/cluster.sbatch" multi
 ```
 
-Add your site's partition or account flags to `sbatch` if required. Both jobs request 48 hours by default. A shorter scheduler limit can be set with `--time`. For another scheduler, allocate equivalent resources, load `$work/worker.tar.gz` into the node's Docker daemon, then run the matching `launch.py` command above with `--image "$(cat "$work/worker.id")" --output "$work/results"` in place of `--dry-run`. Give each multiprocessing job its own `--seed`.
+Slurm can run up to five seeds concurrently as nodes become available. Each array task requests a separate node with 32 CPUs and 250 GiB of RAM. To reproduce the one-worker baseline, submit one job covering all five graphs.
 
-## Check progress and resume
+```bash
+sbatch --cpus-per-task=1 --mem=16G "$bench/cluster.sbatch" single
+```
 
-`squeue -u "$USER"` shows queued and active Slurm jobs. Under `$work/results`, the baseline writes `single/` and the array writes `multi/seed0/` through `multi/seed4/`. Each directory contains `progress.json` with completion counts by status and a `settings/` tree with individual records, logs and resource samples. Returned graphs are saved with their fit records. A finished queue includes errors, graph rejections and timeouts in its attempt count. Keep the whole results directory when handing off the measurements.
+Add your site's `--partition` or `--account` options before the script path as needed. The default Slurm time limit is 48 hours. Both launch modes also accept `--data`, `--output` and `--image` after the study name to override the environment.
 
-After an interruption, resubmit the same command with the same checkout, data, image and results directory. To resume only seed 3, use `--array=3`. Completed attempts are reused. If a job was forcibly killed and moved to another node, first check that its old worker container has exited. The run manifest records the hardware for each session.
+## Prepare a new instance or shared work directory
+
+If you need the runtime and inputs, run this on an internet-connected Linux x86-64 host with Docker, Git, GitHub CLI, uv 0.12.1 and a C++ compiler. The source build requires GitHub read access to the benchmark, Whydra and SCMGen repositories.
+
+```bash
+bench=benchmarking/synthetic/cluster_layered
+export WHYDRA_WORK="$HOME/whydra-layered-work"
+bash "$bench/prepare.sh" "$WHYDRA_WORK"
+```
+
+Preparation verifies the released data, installs the coordinator under `$WHYDRA_WORK/venvs/core` and exports the Docker image to `$WHYDRA_WORK/worker.tar.gz`. If you have the original benchmark `image.tar.gz`, pass its path as a second argument to `prepare.sh` to reuse the frozen library environments. To supply only the inputs to an existing installation, extract `classical-100-layered-inputs.tar.gz` and set `WHYDRA_DATA` to its `datasets/` directory. [Input archive](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/download/classical-cpu-2026-11/classical-100-layered-inputs.tar.gz)
+
+With this layout, set only `WHYDRA_WORK` on the compute nodes. It defaults to `$HOME/whydra-layered-work`. The launcher reads its `datasets/` directory, writes to `results/` and loads the image identified by `worker.id` from the saved archive if needed. If you share the prepared Python environment, mount it at the same absolute path on compatible Linux nodes.
+
+## Read results and resume
+
+Under the output directory, `multi/seed0/` through `multi/seed4/` each contain a `progress.json` with counts by status. The `single/` directory holds the baseline. Each job's `settings/` tree contains the individual fit records, logs, resource samples and any returned graphs. A completed queue includes errors, rejected graphs and timeouts. Preserve these directories when sharing results.
+
+After an interruption, rerun the same command with the same checkout, data, worker image and output directory. The launcher skips completed attempts. To resume just seed 3 under Slurm, submit the array with `--array=3`. If a job was forcibly killed and moves to another node, check that its old worker container has exited. The run manifest records hardware for each session.
+
+The single-worker job measures causal-learn PC and FCI and pcalg FCI+ once per graph. Use each of those timings as the comparison for that algorithm and seed at every Whydra worker count. For Whydra's own speedup, divide its one-worker time by its time at the chosen worker count for the same algorithm and graph. The previously completed single-worker baseline used a different machine. Record that hardware difference if you reuse it.
