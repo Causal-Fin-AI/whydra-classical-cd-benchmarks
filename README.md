@@ -1,4 +1,4 @@
-# Whydra Classical Benchmarks
+# Whydra Classical Causal Discovery Benchmarks
 
 CPU benchmarks of Whydra and other libraries for classical causal discovery. This repository keeps the runner, study designs and measurements together so a later Whydra release can be compared with a recorded baseline.
 
