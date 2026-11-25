@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from collect_metrics import collect, scaling_pairs, summarize_scaling
+from collect_metrics import collect, scaling_pairs, selected_task_ids, summarize_scaling
 from common import file_hash
 from graphs import graph_hash
 from quality_metrics import METRIC_NAMES
@@ -141,6 +141,8 @@ def test_pag_ancestry_report(tmp_path, archive, empty_prediction, budget, expect
         row, = (row for row in csv.DictReader(stream) if row["metric"] == "ancestry_errors")
     assert row["status"] == expected_status
     assert row["value"] == ("" if expected_value is None else str(expected_value))
+    if expected_status == "budget_exceeded":
+        assert "--pag-image" in row["reason"]
 
 
 @pytest.mark.parametrize("difference", [{"cpu": "different-cpu"}, {"timeout": 1200}])
@@ -172,6 +174,50 @@ def test_retries_and_unstarted_settings_have_explicit_coverage(tmp_path, archive
     pending_summary = next(group for group in report["summaries"] if group["workers"] == 2)
     assert pending_summary["reliability"]["started"] == 0
     assert pending_summary["reliability"]["graph_return_rate"] is None
+
+
+@pytest.mark.parametrize("unrestricted", [False, True], ids=["cumulative-selections", "earlier-unrestricted-session"])
+def test_selection_coverage_keeps_requested_and_started_tasks(tmp_path, archive, unrestricted):
+    data, graph = archive()
+    run = make_run(tmp_path, data, graph, name="filtered", retry=True)
+    manifest_path = run / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    first, = manifest["tasks"]
+    for i in range(2, 7):
+        manifest["tasks"].append({**first, "id": f"setting-{i}", "n_jobs": i})
+    manifest["sessions"] = [{"selected_task_ids": ["setting-1", "setting-2"]},
+                            {"selected_task_ids": ["setting-2", "setting-3"]}]
+    if unrestricted:
+        manifest["sessions"].insert(0, {"started_at_unix": 0})
+    save_json(manifest_path, manifest)
+    # These partial fits predate the recorded selections. One only has an archived attempt.
+    save_json(run / "settings/setting-4/attempts/prior/request.json", manifest["tasks"][3])
+    save_json(run / "settings/setting-5/container.json", {})
+    (run / "settings/setting-6/attempts/empty").mkdir(parents=True)
+
+    report = collect([run], data, tmp_path / "metrics", options=full_options(structural_only=True))
+    expected = [("setting-1", "interrupted"), ("setting-1", "ok"), ("setting-2", "not_run"),
+                ("setting-3", "not_run"), ("setting-4", "interrupted"), ("setting-5", "interrupted")]
+    if unrestricted:
+        expected.append(("setting-6", "not_run"))
+    assert [(r["id"], r["raw_status"]) for r in report["attempts"]] == expected
+    assert report["attempts"][4]["current"] is False
+    receipt, = report["provenance"]["runs"]
+    assert receipt["planned_tasks"] == 6
+    assert receipt["selected_tasks"] == (6 if unrestricted else 3)
+    assert receipt["unrequested_tasks"] == 6 - receipt["selected_tasks"]
+    assert receipt["evidence_only_tasks"] == (0 if unrestricted else 2)
+    assert receipt["reported_tasks"] == (6 if unrestricted else 5)
+
+
+@pytest.mark.parametrize("sessions", [
+    {}, [None], [{"selected_task_ids": None}], [{"selected_task_ids": []}],
+    [{}, {"selected_task_ids": ["unknown"]}], [{"selected_task_ids": "s1"}],
+    [{"selected_task_ids": [["s1"]]}], [{"selected_task_ids": ["s1", "s1"]}],
+])
+def test_invalid_session_selection_cannot_silently_hide_planned_tasks(sessions):
+    with pytest.raises(ValueError, match="sessions|selected_task_ids"):
+        selected_task_ids({"sessions": sessions}, {"s1": {}})
 
 
 def test_orphan_attempt_counts_as_started_without_fabricated_timings(tmp_path, archive):

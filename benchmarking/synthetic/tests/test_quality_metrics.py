@@ -130,21 +130,48 @@ def test_wrong_graph_pag_certificate_is_rejected(tmp_path, monkeypatch):
     assert graph_digest(oracle) == graph_digest(reversed_order)
 
 
-def test_certified_pag_gac_survives_exact_ancestry_budget(tmp_path, monkeypatch):
+def test_certified_pag_ancestry_uses_local_orientation_budget(tmp_path, monkeypatch):
     import pag_certificate
 
-    oracle = graph(["A", "B"], [("A", "B", "circle", "circle")], kind="pag")
-    write_case(tmp_path, oracle)
+    nodes = [f"X{i}" for i in range(12)]
+    chain = list(zip(nodes, nodes[1:]))
+    oracle = graph(nodes, [(u, v, "circle", "circle") for u, v in chain], kind="pag")
+    write_case(tmp_path, oracle, dag_edges=chain)
+    empty = graph(nodes, kind="pag")
 
     def certified(payload, interpreter, timeout):
         return {"validation": {name: quality_metrics.entry("ok", True)
                                for name in ("reference", "prediction")}}
 
     monkeypatch.setattr(pag_certificate, "certify_pag", certified)
-    result = quality_metrics.score_case(tmp_path, oracle, max_orientations=1, pag_python="/example/python")
+    # Three local configurations per internal node suffice, while the reference
+    # enumerator would first require a budget of 3**11 for this component.
+    result = quality_metrics.score_case(tmp_path, empty, max_orientations=3, pag_python="/example/python")
     assert result["validation"]["prediction"]["status"] == "ok"
+    assert result["provenance"]["pag_ancestry_method"] == "exact_source_local_orientations"
+    assert result["metrics"]["ancestry_errors"]["value"] == 66
+
+    result = quality_metrics.score_case(tmp_path, empty, max_orientations=1, pag_python="/example/python")
     assert result["metrics"]["ancestry_errors"]["status"] == "budget_exceeded"
-    assert result["metrics"]["pag_gac_errors"]["value"] == 0
+    assert result["metrics"]["ancestry_errors"]["value"] is None
+    assert result["metrics"]["pag_gac_errors"]["status"] == "ok"
+
+
+def test_rejected_pag_keeps_structural_scores_and_skips_ancestry(tmp_path, monkeypatch):
+    import pag_certificate
+
+    oracle = graph(["A", "B"], [("A", "B", "circle", "circle")], kind="pag")
+    write_case(tmp_path, oracle)
+    incomplete = graph(["A", "B"], [("A", "B", "tail", "arrow")], kind="pag")
+    monkeypatch.setattr(pag_certificate, "certify_pag", lambda *args, **kwargs: {"validation": {
+        "reference": quality_metrics.entry("ok", True),
+        "prediction": quality_metrics.entry("invalid_graph", reason="Incomplete PAG"),
+    }})
+    monkeypatch.setattr(quality_metrics, "_bounded", lambda *args: pytest.fail("Scored a rejected PAG"))
+    result = quality_metrics.score_case(tmp_path, incomplete, pag_image="benchmark:test")
+    assert result["metrics"]["ancestry_errors"]["status"] == "invalid_graph"
+    assert result["metrics"]["ancestry_errors"]["value"] is None
+    assert result["metrics"]["skeleton_f1"]["value"] == 1
 
 
 def test_missing_reference_does_not_reject_a_valid_prediction(tmp_path):
