@@ -45,6 +45,7 @@ mkdir -p -- "$work/venvs"
 uv venv --allow-existing --managed-python --python 3.12.12 "$core"
 uv pip install --python "$core/bin/python" --require-hashes -r "$bench/env/locks/core.txt"
 "$core/bin/python" "$repo/studies/2026-11-classical-cpu/reproduce/verify_inputs.py" "$work/datasets"
+bash "$bench/env/prepare_metrics.sh" "$work"
 
 # Export only the committed source tree, including the worker and its adapters.
 tree=$(git -C "$repo" rev-parse HEAD:benchmarking/synthetic)

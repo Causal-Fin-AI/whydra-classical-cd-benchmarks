@@ -115,6 +115,7 @@ def workers_descending(tasks, execution_priority):
 def plan(config, manifest):
     from adapters import CAPABILITIES, MAX_WORKERS, validate_request
 
+    config = dict(config, limits={"timeout_seconds": 1800, **config["limits"]})
     config = resolve_memory(config)
     order = config.get("order", "random")
     if order not in {"random", "paired_small_first", "comparison_pairs", "workers_descending"}:
@@ -377,21 +378,37 @@ class CheckpointBudget:
         return self.reason is not None
 
 
-def run_queue(tasks, cases, output, execute, progress, *, resume=False, deadline=None, checkpoint=None, hardware_session=None):
+def run_queue(tasks, cases, output, execute, progress, *, resume=False, deadline=None, checkpoint=None,
+              hardware_session=None, selected_ids=None):
+    if selected_ids is not None:
+        by_id = {task["id"]: task for task in tasks}
+        selected = set(selected_ids)
+        if not selected or len(selected) != len(selected_ids) or selected - by_id.keys():
+            raise ValueError("Selected task IDs must be unique IDs from this experiment plan")
+        tasks = [by_id[key] for key in selected_ids] + [task for task in tasks if task["id"] not in selected]
     memory_limited = set()
     records = []
-    for task in tasks:
-        folder = output / "settings" / task["id"]
-        result_path = folder / "record.json"
-        if resume and result_path.exists():
+    completed_ids = set()
+    if resume:
+        for task in tasks:
+            result_path = output / "settings" / task["id"] / "record.json"
+            if not result_path.exists():
+                continue
             record = json.loads(result_path.read_text())
             if record["task"] != task:
                 raise ValueError("Saved task changed; use a new result directory.")
             if record["result"]["status"] in FINISHED:
                 records.append(record)
+                completed_ids.add(task["id"])
                 if record["result"]["status"] == "memory_limit":
                     memory_limited.add((task["library"], task["algorithm"], task["dataset_id"], task["n_jobs"], profile_hash(task)))
-                continue
+    for task in tasks:
+        folder = output / "settings" / task["id"]
+        result_path = folder / "record.json"
+        if task["id"] in completed_ids:
+            continue
+        if selected_ids is not None and task["id"] not in selected:
+            continue
         if (deadline is not None and time.monotonic() >= deadline) or (checkpoint and checkpoint.exhausted()):
             progress(records, None, "budget_exhausted")
             return records
@@ -431,7 +448,7 @@ def run_queue(tasks, cases, output, execute, progress, *, resume=False, deadline
         if result["status"] in {"interrupted", "disk_limit", "system_pressure", "cleanup_failed", "input_changed", "budget_limit"}:
             progress(records, None, "paused")
             return records
-    progress(records, None, "completed")
+    progress(records, None, "completed" if len(records) == len(tasks) else "selection_completed")
     return records
 
 
@@ -463,6 +480,12 @@ def main(argv=None):
     parser.add_argument("--record-hardware-sessions", action="store_true",
                         help="Allow resume on a replacement Linux x86-64 Docker VM and record each fit's hardware session")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--select-tasks", type=Path,
+                        help="JSON list of task IDs to execute in this session, in order; the full plan is preserved")
+    parser.add_argument("--groups-file", type=Path, help="JSON group definitions for this experiment matrix")
+    parser.add_argument("--group", action="append", help="Select a named group; repeat to combine groups (requires --groups-file)")
+    parser.add_argument("--timeout-minutes", type=float,
+                        help="Override the per-fit timeout in every recipe. Recipes without a limit default to 30 minutes.")
     parser.add_argument("--hours", type=float, default=24, help="Wall-clock budget for this session; resume starts a new budget.")
     parser.add_argument("--checkpoint-growth-bytes", type=int, default=512 * 2**20,
                         help="DataSphere session output growth budget, checked after each fit")
@@ -471,12 +494,23 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not math.isfinite(args.hours) or args.hours <= 0:
         parser.error("--hours must be finite and positive")
+    if args.timeout_minutes is not None and (not math.isfinite(args.timeout_minutes) or args.timeout_minutes <= 0):
+        parser.error("--timeout-minutes must be finite and positive")
+    if args.group and args.groups_file is None:
+        parser.error("--group requires --groups-file")
+    if args.select_tasks is not None and args.groups_file is not None:
+        parser.error("Choose --select-tasks or --groups-file")
     if args.memory_policy is not None and args.runtime != "datasphere":
         parser.error("--memory-policy is only valid for DataSphere")
     if args.record_hardware_sessions and args.runtime != "docker":
         parser.error("--record-hardware-sessions requires Docker")
     root = args.data.resolve()
     configs = [json.loads(path.read_text()) for path in args.config]
+    for config in configs:
+        config["limits"].setdefault("timeout_seconds", 1800)
+        if args.timeout_minutes is not None:
+            seconds = args.timeout_minutes * 60
+            config["limits"]["timeout_seconds"] = int(seconds) if seconds.is_integer() else seconds
     engine = memory = None
     if args.runtime == "datasphere":
         memory = load_memory_policy(args.memory_policy) if args.memory_policy is not None else datasphere_memory()
@@ -520,17 +554,39 @@ def main(argv=None):
           and all(config.get("pc_last", True) for config in configs)):
         tasks.sort(key=lambda task: task["algorithm"] == "PC")
     verify_inputs(root, cases)
+    selected_ids = None
+    selected_tasks = tasks
+    if args.select_tasks is not None:
+        selected_ids = json.loads(args.select_tasks.read_text())
+        if (not isinstance(selected_ids, list) or not selected_ids or
+                any(not isinstance(key, str) for key in selected_ids) or
+                len(set(selected_ids)) != len(selected_ids)):
+            parser.error("--select-tasks must contain a nonempty JSON list of unique task IDs")
+        by_id = {task["id"]: task for task in tasks}
+        unknown = set(selected_ids) - by_id.keys()
+        if unknown:
+            parser.error(f"Selected IDs are absent from this plan: {sorted(unknown)}")
+        selected_tasks = [by_id[key] for key in selected_ids]
+    if args.groups_file is not None:
+        from cluster_layered.groups import load_groups, select_tasks
+        try:
+            selected_tasks = select_tasks(tasks, load_groups(args.groups_file), args.group or ["all"])
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
+        selected_ids = [task["id"] for task in selected_tasks]
     if args.dry_run:
-        print(json.dumps(dict(experiments=len(tasks), datasets=len(cases),
-                             graph_sizes=sorted({len(t["nodes"]) for t in tasks}),
-                             graph_seeds=sorted({t["graph_seed"] for t in tasks}),
-                             rows_per_dataset=sorted({case["rows"] for case in cases.values()}),
-                             requested_workers=sorted({t["n_jobs"] for t in tasks}),
-                             cpu_budgets=sorted({t["limits"]["cpu_budget"] for t in tasks}),
-                             memory_bytes=sorted({t["limits"]["memory_bytes"] for t in tasks}),
+        selected_cases = {task["dataset_id"]: cases[task["dataset_id"]] for task in selected_tasks}
+        print(json.dumps(dict(experiments=len(selected_tasks), plan_experiments=len(tasks), datasets=len(selected_cases),
+                             graph_sizes=sorted({len(t["nodes"]) for t in selected_tasks}),
+                             graph_seeds=sorted({t["graph_seed"] for t in selected_tasks}),
+                             rows_per_dataset=sorted({case["rows"] for case in selected_cases.values()}),
+                             requested_workers=sorted({t["n_jobs"] for t in selected_tasks}),
+                             cpu_budgets=sorted({t["limits"]["cpu_budget"] for t in selected_tasks}),
+                             memory_bytes=sorted({t["limits"]["memory_bytes"] for t in selected_tasks}),
+                             timeout_seconds=sorted({t["limits"]["timeout_seconds"] for t in selected_tasks}),
                              memory_policy=memory,
-                             worst_case_fit_hours=sum(task["limits"]["timeout_seconds"] for task in tasks) / 3600,
-                             by_library=dict(Counter(t["library"] for t in tasks))), indent=2))
+                             worst_case_fit_hours=sum(task["limits"]["timeout_seconds"] for task in selected_tasks) / 3600,
+                             by_library=dict(Counter(t["library"] for t in selected_tasks))), indent=2))
         return
     if args.output is None:
         parser.error("--output is required unless using --dry-run")
@@ -617,6 +673,8 @@ def main(argv=None):
     deadline = time.monotonic() + args.hours * 3600
     saved_manifest = json.loads(manifest_path.read_text())
     saved_manifest.setdefault("sessions", []).append(dict(started_at_unix=time.time(), hours=args.hours))
+    if selected_ids is not None:
+        saved_manifest["sessions"][-1]["selected_task_ids"] = selected_ids
     hardware_session = None
     if args.record_hardware_sessions:
         hardware_session = len(saved_manifest["sessions"]) - 1
@@ -637,6 +695,11 @@ def main(argv=None):
         data = dict(state=state, completed=len(records), total=len(tasks),
                     statuses=dict(Counter(r["result"]["status"] for r in records)), current=current,
                     updated_at_unix=time.time())
+        if selected_ids is not None:
+            selection = set(selected_ids)
+            data.update(selected_total=len(selection),
+                        selected_completed=sum(record["task"]["id"] in selection and
+                                               record["result"]["status"] in FINISHED for record in records))
         if checkpoint and state == "budget_exhausted":
             data["reason"] = checkpoint.reason or "session_time"
         atomic_json(output / "progress.json", data)
@@ -667,7 +730,7 @@ def main(argv=None):
         return score_result(result, task, case, root)
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     records = run_queue(tasks, cases, output, execute, progress, resume=args.resume, deadline=deadline,
-                        checkpoint=checkpoint, hardware_session=hardware_session)
+                        checkpoint=checkpoint, hardware_session=hardware_session, selected_ids=selected_ids)
     from report import write_report
     write_report(output, records)
 

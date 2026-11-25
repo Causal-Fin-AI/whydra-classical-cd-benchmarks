@@ -40,7 +40,9 @@ def test_cluster_recipes_cover_baseline_and_parallel_grid():
 def test_rerun_resumes_partial_shard_and_preserves_recipe(tmp_path, monkeypatch):
     data = tmp_path / "datasets"
     data.mkdir()
-    (data / "manifest.json").write_text("{}")
+    (data / "manifest.json").write_text(json.dumps({"cases": [
+        {"id": f"topology_layered_n100_seed{i}", "seed": i, "suite": "topology", "family": "layered",
+         "nodes": ["A", "B"]} for i in range(5)]}))
     monkeypatch.setattr(launcher, "MANIFEST_SHA256", file_hash(data / "manifest.json"))
     monkeypatch.setattr(launcher.sys, "platform", "linux")
     monkeypatch.setattr(launcher.platform, "machine", lambda: "x86_64")

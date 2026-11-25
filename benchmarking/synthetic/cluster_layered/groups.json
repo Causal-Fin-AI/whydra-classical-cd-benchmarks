@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "source": "studies/2026-11-classical-cpu/data/stage1/all-settings.csv, layered 100-node graphs, seeds 0-4, 600-second cap",
+  "groups": {
+    "fast": {
+      "description": "18 settings finished within 53.42 seconds on all five archived layered graphs; 15 support multiprocessing.",
+      "pairs": [
+        [
+          "whydra",
+          "PC"
+        ],
+        [
+          "whydra",
+          "FCI"
+        ],
+        [
+          "whydra",
+          "RFCI"
+        ],
+        [
+          "whydra",
+          "RAI"
+        ],
+        [
+          "whydra",
+          "FCI+"
+        ],
+        [
+          "andrey",
+          "PC"
+        ],
+        [
+          "pcalg",
+          "RFCI"
+        ],
+        [
+          "pcalg",
+          "PC"
+        ],
+        [
+          "pcalg",
+          "FCI+"
+        ],
+        [
+          "tetrad",
+          "RFCI"
+        ],
+        [
+          "causal-learn",
+          "FCI"
+        ],
+        [
+          "tetrad",
+          "FCI"
+        ],
+        [
+          "tetrad",
+          "PC"
+        ],
+        [
+          "causal-learn",
+          "PC"
+        ],
+        [
+          "gcastle",
+          "PC"
+        ],
+        [
+          "tetrad",
+          "GFCI"
+        ],
+        [
+          "bnlearn-r",
+          "PC"
+        ],
+        [
+          "pgmpy",
+          "PC"
+        ]
+      ]
+    },
+    "heavy": {
+      "description": "All five archived layered attempts reached the 600-second cap for each of these four settings.",
+      "pairs": [
+        [
+          "whydra",
+          "CFCI"
+        ],
+        [
+          "pcalg",
+          "CFCI"
+        ],
+        [
+          "whydra",
+          "GFCI"
+        ],
+        [
+          "pcalg",
+          "FCI"
+        ]
+      ]
+    }
+  }
+}

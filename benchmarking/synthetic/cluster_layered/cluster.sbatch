@@ -4,7 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=250G
-#SBATCH --time=48:00:00
+#SBATCH --time=72:00:00
 #SBATCH --signal=TERM@180
 set -euo pipefail
 
