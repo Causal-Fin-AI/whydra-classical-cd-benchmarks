@@ -30,18 +30,23 @@ def tiny_graph(*, collider=True, directed=True):
 @pytest.fixture
 def archive(tmp_path):
     """Create a genuine case with full DAG, oracle and frozen checksum manifest."""
-    def make(*, collider=True):
+    def make(*, collider=True, pag=False):
         data = tmp_path / ("collider-data" if collider else "chain-data")
         case_dir = data / "cases/toy"
         case_dir.mkdir(parents=True)
         truth = tiny_graph(collider=collider, directed=collider)
+        if pag:
+            truth["kind"] = "pag"
+            for edge in truth["edges"]:
+                edge["source_endpoint"] = "circle"
+                edge["target_endpoint"] = "arrow" if collider else "circle"
         adjacency = np.zeros((3, 3), dtype=np.int8)
         adjacency[0, 1] = 1
         adjacency[2, 1] = 1 if collider else 0
         if not collider:
             adjacency[1, 2] = 1
         np.save(case_dir / "adjacency.npy", adjacency)
-        save_json(case_dir / "truth_cpdag.json", truth)
+        save_json(case_dir / f"truth_{truth['kind']}.json", truth)
         save_json(case_dir / "recipe.json", {
             "nodes": truth["nodes"], "complete_nodes": truth["nodes"], "hidden_nodes": [],
             "adjacency_convention": "A[i,j]=1 means i causes j",
@@ -55,9 +60,9 @@ def archive(tmp_path):
 
 
 def make_run(root, data, graph, *, name, workers=1, total=8, pss_mib=4,
-             cpu="fixture-cpu", timeout=1800, retry=False, planned_only=False):
+             cpu="fixture-cpu", timeout=1800, retry=False, planned_only=False, algorithm="PC"):
     run = root / name
-    task = {"id": f"setting-{workers}", "library": "whydra", "algorithm": "PC", "dataset_id": "toy",
+    task = {"id": f"setting-{workers}", "library": "whydra", "algorithm": algorithm, "dataset_id": "toy",
             "graph_seed": 0, "seed": 0, "family": "layered", "suite": "topology", "n_jobs": workers,
             "nodes": ["A", "B", "C"], "parameters": {"alpha": 0.05, "max_cond_vars": None},
             "limits": {"cpu_budget": 32, "memory_bytes": 200*1024**3, "timeout_seconds": timeout}}
@@ -113,6 +118,29 @@ def test_full_collection_scores_saved_graphs_resources_and_controlled_worker_pai
     assert scaling_summary["to_workers"] == 2
     assert {p.name for p in output.iterdir()} >= {"metrics.json", "metrics.csv", "scaling.csv"}
     json.loads((output / "metrics.json").read_text())
+
+
+@pytest.mark.parametrize(("empty_prediction", "budget", "expected_status", "expected_value"), [
+    (False, 100_000, "ok", 0),
+    (True, 100_000, "ok", 3),
+    (False, 1, "budget_exceeded", None),
+], ids=["matches-oracle", "misses-three-ancestors", "budget-exceeded"])
+def test_pag_ancestry_report(tmp_path, archive, empty_prediction, budget, expected_status, expected_value):
+    # The generating DAG A -> B -> C has three ancestor pairs, including A -> C.
+    # Its oracle PAG leaves both edges unoriented, so matching it earns zero errors.
+    data, oracle = archive(collider=False, pag=True)
+    prediction = {**oracle, "edges": []} if empty_prediction else oracle
+    run = make_run(tmp_path, data, prediction, name="fci", algorithm="FCI")
+    output = tmp_path / "metrics"
+    report = collect([run], data, output, options=full_options(max_orientations=budget))
+
+    attempt, = report["attempts"]
+    score = attempt["quality"]["metrics"]["ancestry_errors"]
+    assert (score["status"], score["value"]) == (expected_status, expected_value)
+    with (output / "metrics.csv").open(newline="") as stream:
+        row, = (row for row in csv.DictReader(stream) if row["metric"] == "ancestry_errors")
+    assert row["status"] == expected_status
+    assert row["value"] == ("" if expected_value is None else str(expected_value))
 
 
 @pytest.mark.parametrize("difference", [{"cpu": "different-cpu"}, {"timeout": 1200}])
