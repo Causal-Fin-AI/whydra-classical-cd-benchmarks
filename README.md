@@ -1,158 +1,107 @@
 # Whydra Classical Causal Discovery Benchmarks
 
-CPU benchmarks of Whydra and other libraries for classical causal discovery. This repository keeps the runner, study designs and measurements together so a later Whydra release can be compared with a recorded baseline.
+Compare Whydra and other causal discovery libraries on the same data. Each attempt records its outcome and any available timings, memory samples and estimated graph. For a short installation check, run the [three-fit Docker smoke test](#test-docker-locally).
 
 ## Run selected experiments and collect metrics
 
-The five-seed layered study uses 100-node graphs with 10,000 observations each. The one-worker baseline has 110 fits. The multiprocessing sweep has 133 fits per seed, 665 total, at 32, 24, 16, 12, 8, 4 and 2 workers. Each fit now has a **30-minute timeout**, configurable with `--timeout-minutes`. A fit is one library–algorithm, input graph, worker count and repeat seed.
+The current study uses five 100-node layered graphs (seeds 0–4), each with 10,000 observations. The one-worker baseline has 110 fits. The parallel sweep has 665 fits across 32, 24, 16, 12, 8, 4 and 2 workers. The default timeout is **30 minutes per fit**.
 
-Clone the repository and run commands from its root.
+### 1. Set up the machine
+
+Run the five-seed study on a Linux x86-64 machine with Docker. The parallel sweep needs 32 logical CPUs and at least 250 GiB of allocated RAM per node. To run only the baseline on a 16 GiB machine, use `single` with the default one-CPU profile. On Slurm, use paths available at the same location on each compute node.
 
 ```bash
 git clone https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks.git
 cd whydra-classical-cd-benchmarks
 bench=benchmarking/synthetic/cluster_layered
 export WHYDRA_WORK="$HOME/whydra-layered-work"
+export WHYDRA_DATA="$WHYDRA_WORK/datasets"
 export WHYDRA_OUTPUT="$WHYDRA_WORK/results-30m"
 ```
 
-### Prepare the runtime and data
+On a prepared machine, point these variables at the existing work directory, the extracted graphs (the directory containing `manifest.json`) and persistent result storage. If your site supplies its own installation, set `WHYDRA_IMAGE` to the installed worker image ID, `WHYDRA_PYTHON` to the launcher Python and `WHYDRA_METRICS_PYTHON` to the evaluator Python.
 
-Use Linux x86-64 and a local Docker daemon. The multiprocessing profile requires 32 logical CPUs and a memory allocation of at least 250 GiB, with a 200 GiB limit per fit. The small one-worker profile uses one CPU and a 12 GiB fit limit on a 16 GiB instance. For controlled worker scaling, run the baseline with `--resource-profile multi` on the same hardware and worker image as the sweep.
+<details>
+<summary>First installation on a new machine</summary>
 
-For a fresh installation, use an internet-connected host with Git, uv 0.12.1, a C++ compiler and GitHub CLI authenticated for the benchmark, metrics, Whydra and SCMGen repositories. This prepares the frozen inputs, coordinator, Docker worker and a separate metrics environment.
+Install Git, Docker, uv 0.12.1, a C++ compiler and GitHub CLI. Sign in with an account that can read the benchmark, metrics, Whydra and SCMGen repositories. Run this once on an internet-connected host to download the frozen inputs and install both Python environments and the worker image.
 
 ```bash
 bash "$bench/prepare.sh" "$WHYDRA_WORK"
 ```
 
-If you have the original benchmark `image.tar.gz`, pass its path as the second argument. On Slurm, mount the checkout and work directory at the same absolute paths on each compute node. Keep results on persistent storage outside the checkout.
+If the original benchmark `image.tar.gz` is already available, pass its path as the second argument. To add just the evaluator to an older installation, run `bash benchmarking/synthetic/env/prepare_metrics.sh "$WHYDRA_WORK"`.
 
-On a prepared instance, set `WHYDRA_PYTHON`, `WHYDRA_IMAGE`, `WHYDRA_DATA` and `WHYDRA_OUTPUT` to the site's coordinator Python, installed benchmark Docker image, extracted `datasets/` directory and results root. Use the same immutable worker image on all nodes. `WHYDRA_METRICS_PYTHON` selects the evaluator Python. The Python, data and result defaults are under `WHYDRA_WORK`. The worker image comes from `worker.id`, with `whydra-layered:cluster` as the local-tag fallback. To add metrics to an existing installation, run the following.
+</details>
+
+### Test Docker locally
+
+With the frozen inputs and worker image installed, this smoke test runs three fits on seed 0. It runs Whydra PC with one and two workers and causal-learn FCI with one worker. Each fit gets two CPUs, 3 GiB of RAM and a two-minute timeout. The generic runner also supports Docker Desktop on Apple Silicon with the Linux amd64 worker image.
 
 ```bash
-bash benchmarking/synthetic/env/prepare_metrics.sh "$WHYDRA_WORK"
+runner=benchmarking/synthetic
+image="${WHYDRA_IMAGE:-$(cat "$WHYDRA_WORK/worker.id")}"
+"${WHYDRA_PYTHON:-$WHYDRA_WORK/venvs/core/bin/python}" "$runner/run.py" \
+    --config "$runner/configs/docker-smoke.json" --data "$WHYDRA_DATA" \
+    --runtime docker --image "$image" --output "$WHYDRA_OUTPUT/docker-smoke"
+
+bash "$bench/run.sh" metrics --runs "$WHYDRA_OUTPUT/docker-smoke" \
+    --data "$WHYDRA_DATA" --output "$WHYDRA_WORK/smoke-metrics" --pag-image "$image"
 ```
 
-### Choose a group and launch
+A successful smoke test shows `"ok": 3` in `docker-smoke/progress.json`. Add `--resume` to the discovery command to reuse an existing smoke run. Open `smoke-metrics/metrics.csv` to see the timings, process-tree memory and graph scores. The PC pair produces a timing ratio in `smoke-metrics/scaling.csv`. Whydra can choose serial execution at two requested workers. Each PC fit records its actual backend in `record.json`.
 
-The groups use earlier measurements on these five layered graphs. `fast` includes settings that returned quickly even when the returned graph failed validation.
+### 2. Run a pilot on one graph
 
-| Group | One-worker fits across five seeds | Multiprocessing fits per seed | Historical evidence |
-| --- | ---: | ---: | --- |
-| `fast` | 90 | 105 | 18 settings returned within 53.42 seconds, including errors and rejected graphs |
-| `heavy` | 20 | 28 | Whydra CFCI/GFCI and pcalg CFCI/FCI timed out on every seed at the old 600-second limit |
-| `all` | 110 | 133 | Runs the fast group before the heavy group |
-
-Begin with the fast baseline and one multiprocessing seed. The dry run verifies inputs and prints selected counts and timeout budgets.
+Start with seed 0 and the `fast` group. In the earlier one-worker study all 18 settings in this group finished or returned an error within 54 seconds on each layered graph. The four `heavy` settings timed out on all five graphs at the old ten-minute limit. [Recorded attempts](studies/2026-11-classical-cpu/data/stage1/all-settings.csv)
 
 ```bash
-bash "$bench/run.sh" --list-groups
-bash "$bench/run.sh" single --resource-profile multi --group fast --seed 0 --dry-run
-bash "$bench/run.sh" single --resource-profile multi --group fast --seed 0
-bash "$bench/run.sh" multi --group fast --seed 0
+bash "$bench/run.sh" single --seed 0 --group fast --resource-profile multi --dry-run
+bash "$bench/run.sh" single --seed 0 --group fast --resource-profile multi
+bash "$bench/run.sh" multi  --seed 0 --group fast --workers 32
 ```
 
-For Slurm, the following runs the fast sweep on all five seeds with at most **one node active at once**. Change `%1` to `%2` when two nodes are available. Each node runs one fit at a time. Add the site's partition/account flags before the script path.
+The first command checks the data and should print **18 planned fits**. The next two commands measure the one-worker baseline and the 15 parallel-capable settings at 32 workers. Use the same machine profile and Docker image for both so their timing ratio measures worker speedup.
+
+### 3. Expand to all five graphs
+
+**Direct launch.** On one prepared machine, run the baseline once and one sweep per seed. To use several machines, assign each a different seed.
 
 ```bash
+bash "$bench/run.sh" single --group fast --resource-profile multi
+for seed in 0 1 2 3 4; do
+    bash "$bench/run.sh" multi --seed "$seed" --group fast
+done
+```
+
+**Slurm.** Submit from the repository root. With one node available, run the baseline first, then submit the array. The array runs one seed at a time. Change `%1` to `%2` for two concurrent seeds.
+
+```bash
+sbatch --exclusive "$bench/cluster.sbatch" single --group fast --resource-profile multi
 sbatch --exclusive --array=0-4%1 "$bench/cluster.sbatch" multi --group fast
 ```
 
-To finish the comparable baseline across all five seeds, run `single --resource-profile multi --group fast` without `--seed`, or submit it as one Slurm job.
+Inspect `progress.json` in each run directory. Then try `--group heavy` on seed 0. To finish the entire matrix, repeat the baseline and all five sweeps with `--group all`. Using the same inputs, image, settings and output directory reuses completed fits. To change the timeout, use `--timeout-minutes 10` and a new output directory. [Custom groups and scheduling by graph size](benchmarking/synthetic/README.md#choose-experiment-groups)
 
-```bash
-sbatch --exclusive "$bench/cluster.sbatch" single --resource-profile multi --group fast
-```
+### 4. Collect and read results
 
-After inspecting those results, try the heavy group on one seed. `--workers` can restrict the selected worker counts while preserving the rest of the plan for later.
-
-```bash
-bash "$bench/run.sh" multi --group heavy --seed 0 --workers 32
-```
-
-Group selections share the same plan and output directory. Running `--group all` later reuses already recorded fits. To change the timeout, pass, for example, `--timeout-minutes 10` and use a new output root such as `--output "$WHYDRA_WORK/results-10m"`. The timeout is part of the experiment identity, so runs with different limits stay distinguishable. The layered launcher and Slurm session limits default to 72 hours and can also be configured. Container startup and shutdown grace can extend the measured end-to-end time beyond the per-fit limit.
-
-### Define your own experiment groups
-
-Copy `benchmarking/synthetic/cluster_layered/groups.json` to a writable configuration file and edit its named groups. Each group can select `pairs`, `workers`, `seeds` and `datasets`. For example, this file selects PC from two libraries for two graph seeds.
-
-```json
-{
-  "schema_version": 1,
-  "groups": {
-    "pc_pilot": {
-      "pairs": [["whydra", "PC"], ["pgmpy", "PC"]],
-      "workers": [32, 16],
-      "seeds": [0, 1],
-      "datasets": ["topology_layered_n100_seed*"]
-    }
-  }
-}
-```
-
-```bash
-bash "$bench/run.sh" multi --seed 0 --groups-file /path/to/groups.json --group pc_pilot --dry-run
-```
-
-The layered launcher uses the five frozen 100-node inputs. Other graph families or sizes use the generic runner with their own recipe and input manifest. The same group selectors and timeout override apply.
-
-```bash
-"$WHYDRA_WORK/venvs/core/bin/python" benchmarking/synthetic/run.py \
-  --config /path/to/experiment.json --data /path/to/datasets --runtime docker \
-  --groups-file /path/to/groups.json --group pc_pilot --timeout-minutes 30 --dry-run
-```
-
-For execution, supply `--image` and `--output` and omit `--dry-run`. Historical recipes retain their explicitly recorded limits. The generic runner's override sets the new limit for a chosen run.
-
-### Collect the metrics
-
-The evaluator uses the pinned `whydra-benchmark-metrics` package. It reads saved records and input graphs, calculates each applicable metric independently, and caches graph scores. Evaluation takes place outside the discovery timers. It covers structural counts and scores, ancestry errors, Ancestor-AID, SID or SID bounds, PAG GAC errors, timings, PSS/RSS, worker/size scaling, reliability and summaries with mean, median, SD, quartiles, IQR and 95% bootstrap intervals. [Metric definitions](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics)
-
-Start with the inexpensive structural and resource calculations. Pass the actual run directories containing `manifest.json`. The example collects the comparable baseline and seed 0, and more seed directories can follow `--runs`.
+After the pilot, run the collector on the two saved run directories. For a site-provided worker, set `WHYDRA_IMAGE` to its installed ID. For a fresh installation the command reads the ID saved by `prepare.sh`.
 
 ```bash
 bash "$bench/run.sh" metrics \
-  --runs "$WHYDRA_OUTPUT/single-32cpu" "$WHYDRA_OUTPUT/multi/seed0" \
-  --data "$WHYDRA_WORK/datasets" --output "$WHYDRA_WORK/metrics" --metrics structural
+    --runs "$WHYDRA_OUTPUT/single-32cpu" "$WHYDRA_OUTPUT/multi/seed0" \
+    --data "$WHYDRA_DATA" --output "$WHYDRA_WORK/metrics" \
+    --metrics all --pag-image "${WHYDRA_IMAGE:-$(cat "$WHYDRA_WORK/worker.id")}"
 ```
 
-For the full pass, use the already-prepared worker image for independent PAG validation. The image must be installed in the local Docker daemon. The launcher loads it automatically on nodes used for discovery. On another scoring node, load `$WHYDRA_WORK/worker.tar.gz` with `docker image load --input` first.
+After the full sweep, replace `"$WHYDRA_OUTPUT/multi/seed0"` with `"$WHYDRA_OUTPUT"/multi/seed*` to include every completed seed directory. For a quick first pass, use `--metrics structural` and omit `--pag-image`.
 
-```bash
-bash "$bench/run.sh" metrics \
-  --runs "$WHYDRA_OUTPUT/single-32cpu" "$WHYDRA_OUTPUT/multi/seed0" \
-  --data "$WHYDRA_WORK/datasets" --output "$WHYDRA_WORK/metrics" \
-  --metrics all --pag-image "$(cat "$WHYDRA_WORK/worker.id")"
-```
-
-For a site-provided image, pass its immutable ID to `--pag-image`. `--metric-timeout-seconds 60` is the separate default budget for each expensive calculation. `--max-orientations 100000` and `--max-path-visits 100000` bound exact enumeration and path search. These limits are configurable. The CPU study records accelerator memory as not applicable.
-
-You can also supply `--pag-python /path/to/tetrad/bin/python` from a host-installed pinned Tetrad environment with Java 21. Both options enable independent checks of the reference against the full generating DAG and of the predicted PAG, allowing GAC to run even when exact PAG ancestry exceeds its enumeration budget. The chosen runtime must be accessible on the machine doing the scoring. An exceeded budget remains an explicit missing value with its reason. Exact PAG ancestry exceeded the default enumeration budget on all 30 archived reference graphs. [Recorded metric audit](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/blob/05bb84d7bebb233bcbc9695520c6671a4bc6128a/AUDIT.md)
-
-The collector writes `metrics.csv`, `scaling.csv` and `metrics.json`. JSON includes per-attempt audit results, calculation statuses, source/input hashes, reliability, descriptive summaries of all computed quality values, validated quality summaries and paired scaling summaries. An unaudited result remains pending. An undefined ratio or missing score stays empty. Summary units are independent input graphs, with technical repeats combined first. Bootstrap intervals need at least three defined graph-level values.
-
-Worker ratios require the same input, library, algorithm, repeat seed, parameters, limits, code, runtime and hardware. Size ratios additionally fix the generator settings except graph size and compare adjacent available sizes. Ratios retain graph-validity flags. An old one-worker baseline measured on different hardware stays visible as measurements and cannot provide a controlled worker-speedup denominator.
-
-### Prioritize work on a small cluster
-
-Run fast layered settings on seed 0, inspect errors and metrics, then finish the fast settings on the other seeds. Try heavy settings on one seed before extending them. For broader studies, start with smaller graphs, then layered and blocks/ER, followed by scale-free and copying. Recheck a seed when increasing graph size. The fast designation at 100 nodes does not predict performance at 500 nodes.
-
-| Archived 100-node family | Attempts | Timeouts at 600 seconds | Total observed wall minutes |
-| --- | ---: | ---: | ---: |
-| Layered | 110 | 20 | 218.86 |
-| Blocks | 110 | 20 | 246.62 |
-| ER | 110 | 20 | 250.24 |
-| Scale-free | 110 | 27 | 341.96 |
-| Copying | 110 | 110 | 1100.90 |
-
-The 20 heavy layered fits consumed about 200 of the 219 minutes. These are measurements from the earlier one-worker machines. They establish the initial execution order. At the new 30-minute cap, all heavy multiprocessing fits have a worst-case budget of 70 node-hours plus overhead, and the complete multiprocessing matrix has a 332.5 node-hour ceiling. Actual elapsed time depends on completions and available nodes. [Recorded attempts](studies/2026-11-classical-cpu/data/stage1/all-settings.csv)
-
-### Check progress and resume
-
-`progress.json` distinguishes completion of the selected group from completion of the whole study. Multiprocessing results are in `multi/seed0/` through `multi/seed4/`, the comparable baseline in `single-32cpu/`, and the small-machine baseline in `single/`. Each `settings/` tree keeps records, logs, process samples and returned graphs.
-
-After an interruption, rerun with the same checkout, image, inputs, limits and output root. The launcher reuses finished attempts, including errors and timeouts. To resume seed 3 on Slurm, use `--array=3`. Confirm an old worker container has exited before moving a forcibly stopped job to another node. The metrics collector includes archived retries and reports unfinished attempts when startup files exist without a final record.
+| File or directory | What to look for |
+| --- | --- |
+| Run directory → `progress.json`, `settings/` | Completion counts and individual graphs, logs, timeouts and process samples |
+| Metrics directory → `metrics.csv` | Scores, timings and memory per attempt, with a reason for missing values |
+| Metrics directory → `scaling.csv` | Worker speedups and memory growth for comparable runs |
+| Metrics directory → `metrics.json` | Graph audits, failure rates, coverage and summaries across independent input graphs |
 
 ## Review the two demo-paper figures
 
