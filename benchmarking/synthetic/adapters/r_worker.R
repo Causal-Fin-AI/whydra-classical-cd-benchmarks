@@ -34,7 +34,11 @@ run_one <- function(request) {
   if (header && !identical(names(data), nodes)) stop("CSV columns differ from the requested node order")
   names(data) <- nodes
   needed <- if (library == "pcalg") c("pcalg", "graph") else if (library == "bnlearn-r") "bnlearn" else stop("Unknown R library")
+  needed <- c(needed, "cli")
   for (package in needed) if (!requireNamespace(package, quietly = TRUE)) stop(paste("Missing package", package))
+  # cli 3.6.6 exposes CLOCK_MONOTONIC through this registered native routine.
+  clock <- getDLLRegisteredRoutines("cli")$.Call[["clic_get_time"]]
+  fit_clock <- "CLOCK_MONOTONIC (cli registered routine clic_get_time)"
   parallel_build <- NULL
   if (library == "pcalg") {
     dll <- getLoadedDLLs()[["pcalg"]][["path"]]
@@ -46,6 +50,7 @@ run_one <- function(request) {
     if (jobs > 1 && !openmp) stop("This pcalg build has no verified OpenMP runtime; numCores would be ignored")
   }
   start_unix <- as.numeric(Sys.time())
+  start_monotonic <- .Call(clock)
   details <- list(requested_jobs = jobs, seed = seed, parameters = settings, warmups = 0)
   details$parallel_build <- parallel_build
   cluster <- NULL
@@ -98,12 +103,12 @@ run_one <- function(request) {
     details$ci_tests_by_order <- if ("n.edgetests" %in% slotNames(fit)) fit@n.edgetests else NULL
     details$ci_tests_pdsep_by_order <- if ("n.edgetestsPDSEP" %in% slotNames(fit)) fit@n.edgetestsPDSEP else NULL
   }
+  elapsed <- .Call(clock) - start_monotonic
   ended <- as.numeric(Sys.time())
-  elapsed <- ended - start_unix
   if (isTRUE(request$capture_native_graph)) {
     saveRDS(matrix, "native-graph.rds")
     convention <- if (kind == "pag") "pcalg column endpoint: 1 circle, 2 arrow, 3 tail" else "R adjacency: row to column"
-    jsonlite::write_json(list(fit_seconds = elapsed, fit_started_at_unix = start_unix,
+    jsonlite::write_json(list(fit_seconds = elapsed, fit_clock = fit_clock, fit_started_at_unix = start_unix,
                               fit_ended_at_unix = ended, convention = convention, file = "native-graph.rds"),
                          "native-fit.json", auto_unbox = TRUE, digits = NA)
   }
@@ -129,7 +134,7 @@ run_one <- function(request) {
   details$r_version <- R.version.string
   details$packages <- setNames(lapply(needed, function(p) as.character(utils::packageVersion(p))), needed)
   details$fit_scope <- "correlation/preparation, worker startup and one search; excludes CSV loading and package imports"
-  details$fit_clock <- "Sys.time wall clock; sub-millisecond resolution"
+  details$fit_clock <- fit_clock
   list(status = "ok", graph = list(nodes = nodes, edges = edges, kind = kind),
        fit_seconds = unname(elapsed), fit_started_at_unix = start_unix,
        fit_ended_at_unix = ended, details = details)

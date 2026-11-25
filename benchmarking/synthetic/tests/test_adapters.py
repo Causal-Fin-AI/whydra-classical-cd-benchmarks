@@ -1,5 +1,9 @@
 """Check graph conventions and reject settings that native APIs would ignore."""
 
+import json
+from pathlib import Path
+import shutil
+import subprocess
 from types import SimpleNamespace
 
 import numpy as np
@@ -7,6 +11,36 @@ import pytest
 
 from adapters import UnsupportedConfiguration, capability, validate_request
 from adapters.conversion import from_binary, from_endpoints, from_pdag, from_pywhy
+
+
+def test_r_fit_duration_survives_a_backward_system_clock_jump(tmp_path):
+    rscript = shutil.which("Rscript")
+    if rscript is None:
+        pytest.skip("Rscript is unavailable")
+    worker = Path(__file__).resolve().parents[1] / "adapters" / "r_worker.R"
+    data = np.random.default_rng(17).normal(size=(50, 3))
+    np.savetxt(tmp_path / "data.csv", data, delimiter=",", header="A,B,C", comments="")
+    request = {"library": "bnlearn-r", "algorithm": "PC", "n_jobs": 1, "seed": 17,
+               "data_path": "data.csv", "capture_native_graph": True}
+    (tmp_path / "request.json").write_text(json.dumps(request))
+    # Override only the worker's Unix timestamps. The real fit and monotonic clock still run.
+    script = '''
+        if (!requireNamespace("bnlearn", quietly = TRUE)) quit(status = 77L)
+        Sys.time <- local({ stamp <- 2000; function() { stamp <<- stamp - 1000; stamp } })
+    ''' + f"source({json.dumps(str(worker))})"
+    run = subprocess.run([rscript, "--vanilla", "-e", script, "request.json", "fit.json"],
+                         cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    if run.returncode == 77:
+        pytest.skip("The R bnlearn package is unavailable")
+    assert run.returncode == 0, run.stderr
+    fit = json.loads((tmp_path / "fit.json").read_text())
+    assert fit["status"] == "ok", fit
+    assert (fit["fit_started_at_unix"], fit["fit_ended_at_unix"]) == (1000, 0)
+    assert fit["fit_seconds"] > 0
+    native = json.loads((tmp_path / "native-fit.json").read_text())
+    assert native["fit_seconds"] == fit["fit_seconds"]
+    assert native["fit_clock"] == fit["details"]["fit_clock"]
+    assert "CLOCK_MONOTONIC" in native["fit_clock"]
 
 
 def test_endpoint_conventions_agree_on_directed_and_uncertain_edges():

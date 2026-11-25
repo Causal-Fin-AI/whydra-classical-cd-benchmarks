@@ -105,6 +105,10 @@ def _calculate(operation, payload):
         validate_oracle(truth, oracle, max_orientations=orientations)
         return True
     if operation == "ancestry_errors":
+        if estimate.kind == "PAG" and payload.get("certified_pags"):
+            from pag_ancestry import certified_ancestry_errors
+
+            return certified_ancestry_errors(truth, estimate, oracle, max_orientations=orientations)
         return ancestry_errors(truth, estimate, oracle, max_orientations=orientations)
     if operation == "ancestor_aid":
         return ancestor_aid(oracle, estimate)
@@ -276,10 +280,17 @@ def score_case(case_dir, graph, *, max_orientations=100_000, max_path_visits=100
         result["provenance"]["pag_certificate"] = certificate
         validation.update(certificate["validation"])
         payload["certified_pags"] = all(outcome["status"] == "ok" for outcome in validation.values())
+        if payload["certified_pags"]:
+            result["provenance"]["pag_ancestry_method"] = "exact_source_local_orientations"
+            result["provenance"]["pag_ancestry_sha256"] = _hash(Path(__file__).with_name("pag_ancestry.py"))
     else:
         validation["prediction"] = _bounded("validate_prediction", payload, metric_timeout_seconds)
         if "truth_dag" in payload:
             validation["reference"] = _bounded("validate_reference", payload, metric_timeout_seconds)
+        if estimate.kind == "PAG" and pag_python is None and pag_image is None:
+            for outcome in validation.values():
+                if outcome["status"] in {"budget_exceeded", "timeout"}:
+                    outcome["reason"] += ". Supply --pag-image or --pag-python to certify the PAG with Tetrad."
 
     for name in ("ancestry_errors", "ancestor_aid", "sid", "pag_gac_errors"):
         if metrics[name]["status"] == "not_applicable":

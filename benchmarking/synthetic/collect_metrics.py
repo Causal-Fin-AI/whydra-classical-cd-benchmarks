@@ -8,6 +8,7 @@ import fcntl
 import importlib.metadata
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 
@@ -32,7 +33,7 @@ def evaluator_identity():
         "gadjid_version": importlib.metadata.version("gadjid"),
         "numpy_version": importlib.metadata.version("numpy"),
         "collector_source": {name: file_hash(HERE / name) for name in (
-            "collect_metrics.py", "quality_metrics.py", "resource_metrics.py", "pag_certificate.py",
+            "collect_metrics.py", "quality_metrics.py", "resource_metrics.py", "pag_certificate.py", "pag_ancestry.py",
             "env/sources.json")},
         "source_pin": json.loads((HERE / "env/metrics-source.json").read_text()),
     }
@@ -103,10 +104,11 @@ def read_attempt(path, task):
     if path.is_file():
         return json.loads(path.read_text())
     folder = path.parent
-    evidence = [name for name in ("request.json", "container.json", "result.json", "fit.json",
-                "worker.log", "processes.csv.gz", "native-fit.json") if (folder / name).is_file()]
+    evidence = [name for name in ("request.json", "container.json", "result.json", "fit.json", "graph.json",
+                "worker.log", "container.log", "processes.csv.gz", "system.csv", "system-info.json",
+                "native-fit.json", "native-graph.rds", "native-graph.json") if (folder / name).is_file()]
     if not evidence:
-        return {"task": task, "result": {"status": "not_run"}}
+        return None
     result = {}
     saved = folder / "result.json"
     if saved.is_file():
@@ -117,6 +119,26 @@ def read_attempt(path, task):
     result.update(status="interrupted", error="Attempt files exist without a finalized record; completion is unconfirmed",
                   incomplete_record_evidence=evidence)
     return {"task": task, "result": result}
+
+
+def selected_task_ids(manifest, planned):
+    sessions = manifest.get("sessions", [])
+    if not isinstance(sessions, list):
+        raise ValueError("Run manifest sessions must be a list")
+    unrestricted = not sessions
+    selected = set()
+    for session in sessions:
+        if not isinstance(session, dict):
+            raise ValueError("Run manifest sessions must contain objects")
+        if "selected_task_ids" not in session:
+            unrestricted = True
+            continue
+        ids = session["selected_task_ids"]
+        if (not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids)
+                or len(set(ids)) != len(ids) or set(ids) - planned.keys()):
+            raise ValueError("selected_task_ids must be a nonempty list of unique planned setting IDs")
+        selected.update(ids)
+    return set(planned) if unrestricted else selected
 
 
 def collect_rows(runs, data, output, options, audits):
@@ -145,8 +167,24 @@ def collect_rows(runs, data, output, options, audits):
         extra = {p.parent.name for p in (run / "settings").glob("*/record.json")} - planned.keys()
         if extra:
             raise ValueError(f"Unplanned records in {run}: {sorted(extra)}")
-        run_receipts.append({"run": str(run), "manifest_sha256": file_hash(run / "manifest.json")})
+        selected = selected_task_ids(manifest, planned)
+        evidence_only = 0
         for task in planned.values():
+            folder = inside(run / "settings", task["id"])
+            current = folder / "record.json"
+            records = {}
+            if folder.is_dir():
+                archived = sorted(p / "record.json" for p in (folder / "attempts").glob("*") if p.is_dir())
+                for path in [*archived, current]:
+                    record = read_attempt(path, task)
+                    if record is not None:
+                        records[path] = record
+            if task["id"] not in selected:
+                if not records:
+                    continue
+                evidence_only += 1
+            elif not records:
+                records[current] = {"task": task, "result": {"status": "not_run"}}
             case = cases[task["dataset_id"]]
             if case["files"] != saved_cases[case["id"]]["files"]:
                 raise ValueError(f"Input files differ from the run for {case['id']}")
@@ -156,12 +194,7 @@ def collect_rows(runs, data, output, options, audits):
                     if file_hash(inside(folder, name)) != sha:
                         raise ValueError(f"Input checksum mismatch: {case['id']}/{name}")
                 checked.add(case["id"])
-            folder = inside(run / "settings", task["id"])
-            paths = [p / "record.json" for p in sorted((folder / "attempts").glob("*")) if p.is_dir()]
-            current = folder / "record.json"
-            paths.append(current)
-            for path in paths:
-                record = read_attempt(path, task)
+            for path, record in records.items():
                 if record["task"] != task:
                     raise ValueError(f"Record disagrees with its manifest: {path}")
                 result = record["result"]
@@ -183,6 +216,10 @@ def collect_rows(runs, data, output, options, audits):
                        "incomplete_record_evidence": result.get("incomplete_record_evidence")}
                 rows.append(row)
                 attempts.append(attempt)
+        run_receipts.append({"run": str(run), "manifest_sha256": file_hash(run / "manifest.json"),
+                             "planned_tasks": len(planned), "selected_tasks": len(selected),
+                             "unrequested_tasks": len(planned) - len(selected), "evidence_only_tasks": evidence_only,
+                             "reported_tasks": len(selected) + evidence_only})
     return rows, attempts, {"evaluator": evaluator, "options": options, "runs": run_receipts}
 
 
@@ -393,12 +430,14 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--metrics", choices=("all", "structural"), default="all")
     parser.add_argument("--metric-timeout-seconds", type=float, default=60)
-    parser.add_argument("--max-orientations", type=int, default=100_000)
+    parser.add_argument("--max-orientations", type=int, default=100_000,
+                        help="Maximum candidate orientations per source for certified PAG ancestry, "
+                             "or per component for the reference package's enumeration")
     parser.add_argument("--max-path-visits", type=int, default=100_000)
     parser.add_argument("--audit", type=Path, action="append", default=[], help="Optional graph-hash-matched audit CSV")
     pag_runtime = parser.add_mutually_exclusive_group()
     pag_runtime.add_argument("--pag-python", type=Path, help="Pinned Tetrad Python for independent PAG certification")
-    pag_runtime.add_argument("--pag-image", help="Installed benchmark Docker image for independent PAG certification")
+    pag_runtime.add_argument("--pag-image", help="Docker image for PAG certification (defaults to WHYDRA_IMAGE in full mode)")
     parser.add_argument("--bootstrap-samples", type=int, default=5000)
     args = parser.parse_args(argv)
     if not math.isfinite(args.metric_timeout_seconds) or args.metric_timeout_seconds <= 0:
@@ -410,8 +449,16 @@ def main(argv=None):
                "structural_only": args.metrics == "structural"}
     if args.pag_python:
         options["pag_python"] = str(args.pag_python.resolve())
-    if args.pag_image:
-        image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", args.pag_image],
+    pag_image = args.pag_image
+    if not args.pag_python and not pag_image and args.metrics == "all":
+        pag_image = os.environ.get("WHYDRA_IMAGE")
+        work = os.environ.get("WHYDRA_WORK")
+        if not pag_image and work and (Path(work) / "worker.id").is_file():
+            from cluster_layered.launch import load_prepared_image
+
+            pag_image = load_prepared_image(Path(work))
+    if pag_image:
+        image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", pag_image],
                                         text=True, timeout=15).strip()
         if not image.startswith("sha256:"):
             parser.error("Docker did not return an immutable image ID")

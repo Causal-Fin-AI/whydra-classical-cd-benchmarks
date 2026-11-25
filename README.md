@@ -10,9 +10,16 @@ The current study uses five 100-node layered graphs (seeds 0–4), each with 10,
 
 Run the five-seed study on a Linux x86-64 machine with Docker. The parallel sweep needs 32 logical CPUs and at least 250 GiB of allocated RAM per node. To run only the baseline on a 16 GiB machine, use `single` with the default one-CPU profile. On Slurm, use paths available at the same location on each compute node.
 
+Clone the repository if needed. If you received a checkout command for a specific revision, use that command.
+
 ```bash
 git clone https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks.git
 cd whydra-classical-cd-benchmarks
+```
+
+From the repository root, set the paths used in the commands below.
+
+```bash
 bench=benchmarking/synthetic/cluster_layered
 export WHYDRA_WORK="$HOME/whydra-layered-work"
 export WHYDRA_DATA="$WHYDRA_WORK/datasets"
@@ -49,11 +56,16 @@ bash "$bench/run.sh" metrics --runs "$WHYDRA_OUTPUT/docker-smoke" \
     --data "$WHYDRA_DATA" --output "$WHYDRA_WORK/smoke-metrics" --pag-image "$image"
 ```
 
-A successful smoke test shows `"ok": 3` in `docker-smoke/progress.json`. Add `--resume` to the discovery command to reuse an existing smoke run. Open `smoke-metrics/metrics.csv` to see the timings, process-tree memory and graph scores. The PC pair produces a timing ratio in `smoke-metrics/scaling.csv`. Whydra can choose serial execution at two requested workers. Each PC fit records its actual backend in `record.json`.
+Check both discovery and scoring before launching the pilot.
+
+- In `$WHYDRA_OUTPUT/docker-smoke/progress.json`, all three fits should report `ok`.
+- In `$WHYDRA_WORK/smoke-metrics/metrics.csv`, find the `causal-learn` / `FCI` row for `ancestry_errors`. On the frozen input with the pinned worker, expect **status `ok`, value `163`** across 9,900 ordered pairs of variables. The `reason` column explains a missing score.
+
+You can rerun the metrics command on saved fits. To resume discovery, add `--resume` to the discovery command. The two PC fits supply a worker timing ratio in `smoke-metrics/scaling.csv`. Each fit records the backend Whydra actually used in `record.json`.
 
 ### 2. Run a pilot on one graph
 
-Start with seed 0 and the `fast` group. In the earlier one-worker study all 18 settings in this group finished or returned an error within 54 seconds on each layered graph. The four `heavy` settings timed out on all five graphs at the old ten-minute limit. [Recorded attempts](studies/2026-11-classical-cpu/data/stage1/all-settings.csv)
+Start with seed 0 and the `fast` group. In the earlier one-worker study, the fast group returned valid graphs in **75 of 90 attempts** across the five layered inputs, including **43 of 45 FCI-family attempts**. All 90 attempts ended within 54 seconds. The four `heavy` settings timed out on all five graphs at the old ten-minute limit. [Recorded attempts](studies/2026-11-classical-cpu/data/stage1/all-settings.csv)
 
 ```bash
 bash "$bench/run.sh" single --seed 0 --group fast --resource-profile multi --dry-run
@@ -61,7 +73,7 @@ bash "$bench/run.sh" single --seed 0 --group fast --resource-profile multi
 bash "$bench/run.sh" multi  --seed 0 --group fast --workers 32
 ```
 
-The first command checks the data and should print **18 planned fits**. The next two commands measure the one-worker baseline and the 15 parallel-capable settings at 32 workers. Use the same machine profile and Docker image for both so their timing ratio measures worker speedup.
+The dry run should print `"experiments": 18`. The next two commands run those 18 one-worker fits and the 15 parallel-capable settings at 32 workers. Use the same machine profile and Docker image for both. [Collect the pilot results](#4-collect-and-read-results) before expanding the sweep.
 
 ### 3. Expand to all five graphs
 
@@ -85,16 +97,18 @@ Inspect `progress.json` in each run directory. Then try `--group heavy` on seed 
 
 ### 4. Collect and read results
 
-After the pilot, run the collector on the two saved run directories. For a site-provided worker, set `WHYDRA_IMAGE` to its installed ID. For a fresh installation the command reads the ID saved by `prepare.sh`.
+After the pilot, run the collector on the two saved run directories. It uses the prepared worker image for independent graph checks. For a site-provided worker, set `WHYDRA_IMAGE` to its installed ID.
 
 ```bash
 bash "$bench/run.sh" metrics \
     --runs "$WHYDRA_OUTPUT/single-32cpu" "$WHYDRA_OUTPUT/multi/seed0" \
     --data "$WHYDRA_DATA" --output "$WHYDRA_WORK/metrics" \
-    --metrics all --pag-image "${WHYDRA_IMAGE:-$(cat "$WHYDRA_WORK/worker.id")}"
+    --metrics all
 ```
 
-After the full sweep, replace `"$WHYDRA_OUTPUT/multi/seed0"` with `"$WHYDRA_OUTPUT"/multi/seed*` to include every completed seed directory. For a quick first pass, use `--metrics structural` and omit `--pag-image`.
+After the full sweep, replace `"$WHYDRA_OUTPUT/multi/seed0"` with `"$WHYDRA_OUTPUT"/multi/seed*` to include every completed seed directory. For a quick first pass that skips causal scoring, use `--metrics structural`.
+
+For a partial sweep, the report counts the settings requested across its launch sessions and includes any additional fits found on disk. It records timeouts, rejected graphs and requested fits that never started. The run provenance in `metrics.json` also shows the size of the full experiment plan.
 
 | File or directory | What to look for |
 | --- | --- |
