@@ -1,5 +1,7 @@
 # Running a classical causal discovery experiment
 
+For selectable experiment groups, the 30-minute fit limit and the independent metrics collector, use the [repository launch guide](../../README.md#run-selected-experiments-and-collect-metrics).
+
 The runner reads a frozen dataset manifest and a JSON recipe listing algorithms, libraries, seeds, worker counts and resource limits. It starts one isolated fit at a time and writes a record for every attempt. A failed fit or timeout is recorded before the next setting starts.
 
 ## Run two PC fits locally

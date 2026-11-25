@@ -1,13 +1,13 @@
 # Five-seed, 100-node layered benchmark
 
-Each of the five frozen SCMGen layered graphs has 100 nodes and 10,000 observations. Each fit uses Fisher Z at α = 0.05, unrestricted conditioning depth and a 20-minute timeout.
+Each of the five frozen SCMGen layered graphs has 100 nodes and 10,000 observations. Each fit uses Fisher Z at α = 0.05, unrestricted conditioning depth and a configurable 30-minute timeout for new launches.
 
 | Job | What runs | Attempts |
 | --- | --- | ---: |
 | `multi` | 19 parallel-capable library–algorithm settings at 32, 24, 16, 12, 8, 4 and 2 workers, in that order | 133 per seed, 665 total |
 | `single` | All 22 settings at one worker on all five graphs | 110 total |
 
-The root README contains the setup, launch and resume commands for both Slurm and prepared Docker instances. [Run the five-seed layered benchmark](../../README.md#run-the-five-seed-layered-benchmark)
+The root README contains the setup, launch and resume commands for both Slurm and prepared Docker instances. [Run the five-seed layered benchmark](../../README.md#run-selected-experiments-and-collect-metrics)
 
 ## Comparing worker counts
 

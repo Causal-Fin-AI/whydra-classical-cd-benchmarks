@@ -68,7 +68,9 @@ def test_preinstalled_image_and_path_precedence(tmp_path, monkeypatch, overrides
     image = 'site/worker:override' if overrides else 'site/worker:configured'
     data.mkdir()
     manifest = data / 'manifest.json'
-    manifest.write_text('{}')
+    manifest.write_text(json.dumps({"cases": [
+        {"id": f"topology_layered_n100_seed{i}", "seed": i, "suite": "topology", "family": "layered",
+         "nodes": ["A", "B"]} for i in range(5)]}))
     monkeypatch.setattr(launcher, 'MANIFEST_SHA256', file_hash(manifest))
     monkeypatch.setattr(launcher.sys, 'platform', 'linux')
     monkeypatch.setattr(launcher.platform, 'machine', lambda: 'x86_64')
