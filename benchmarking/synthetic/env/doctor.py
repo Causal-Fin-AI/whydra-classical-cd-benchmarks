@@ -48,6 +48,14 @@ def verify_versions(result, name):
                 package, version = line.split()[0].split('==')
             if actual.get(normalize(package)) != version:
                 mismatches.append(f'{package}: {actual.get(normalize(package))} != {version}')
+        source_names = versions.get('source_packages', {}).get(name, [])
+        if source_names:
+            sources = json.loads((ROOT / 'sources.json').read_text())['packages']
+            for source in sources:
+                if source['name'] in source_names and 'version' in source:
+                    package, version = source['name'], source['version']
+                    if actual.get(normalize(package)) != version:
+                        mismatches.append(f'{package}: {actual.get(normalize(package))} != {version}')
         if mismatches:
             result.update(status='failed', version_mismatches=mismatches)
     except (KeyError, ValueError, IndexError) as error:

@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 import platform
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import tarfile
@@ -21,8 +21,8 @@ def checked_archive(assets, item, destination):
     with tarfile.open(archive) as stream:
         members = stream.getmembers()
         for member in members:
-            path = Path(member.name)
-            if path.is_absolute() or '..' in path.parts or member.issym() or member.islnk():
+            path = PurePosixPath(member.name)
+            if path.is_absolute() or Path(member.name).is_absolute() or '..' in path.parts or member.issym() or member.islnk():
                 raise ValueError(f'Unsafe archive member: {member.name}')
         # Whydra's source archive also contains old benchmark datasets. Do not install them.
         if item['name'] == 'whydra':
@@ -58,6 +58,8 @@ def install_python(name, args, versions, packages):
             build_env = os.environ.copy()
             if source == 'whydra':
                 build_env['WHYDRA_BUILD_NATIVE'] = 'required'
+                # This is a CPU benchmark even on a host with CUDA installed.
+                build_env['WHYDRA_BUILD_CUDA'] = '0'
             subprocess.run(['uv', 'pip', 'install', '--python', str(python), '--no-deps',
                             '--no-build-isolation', str(checkout)], env=build_env, check=True)
     subprocess.run(['uv', 'pip', 'check', '--python', str(python)], check=True)

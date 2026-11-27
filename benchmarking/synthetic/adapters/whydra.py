@@ -12,6 +12,7 @@ IMPLEMENTATIONS = {
 
 
 def execute(request, data, nodes, parameters):
+    from whydra import __version__
     from whydra.algorithms import create_standalone_algorithm
     from whydra.algorithms.graph_core.native_fisher import NATIVE_AVAILABLE, NATIVE_MATH_COMPATIBLE
     from whydra.algorithms.standalone.profiler import profiler
@@ -47,7 +48,7 @@ def execute(request, data, nodes, parameters):
     save_native_matrix(request, native.graph, nodes, measurement, "Whydra column endpoint: -1 tail, 1 arrow, 2 circle")
     graph = from_endpoints(native.graph, nodes, kind, {-1: "tail", 1: "arrow", 2: "circle"}, "column")
     return {**measurement, "graph": graph,
-            "details": {"implementation": IMPLEMENTATIONS[algorithm], "resolved_options": options,
+            "details": {"version": __version__, "implementation": IMPLEMENTATIONS[algorithm], "resolved_options": options,
                         "native_fisher_available": NATIVE_AVAILABLE, "native_math_compatible": NATIVE_MATH_COMPATIBLE,
                         "execution": native.metadata.get("execution"),
                         "ci_computations": native.metadata.get("ci_computations"),

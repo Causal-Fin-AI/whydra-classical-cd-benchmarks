@@ -13,6 +13,13 @@ fi
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 bench=$repo/benchmarking/synthetic
+# git archive below contains only committed files. Never silently run old pins
+# while the coordinator reads edited files from the working tree.
+if [[ -n $(git -C "$repo" status --porcelain --untracked-files=all -- \
+    benchmarking/synthetic studies/2026-11-classical-cpu/reproduce/verify_inputs.py) ]]; then
+    echo 'Commit or remove local benchmark source changes before preparing the runtime; preparation exports the committed source tree.' >&2
+    exit 1
+fi
 mkdir -p -- "$1"
 work=$(cd -- "$1" && pwd -P)
 exec 9>"$work/.prepare.lock"
@@ -68,6 +75,32 @@ if [[ $# -eq 2 ]]; then
     verify 155e040a169c64dca079d5da058d29768e8bdf53843b4c6227b0372faa717a14 "$2"
     docker image load --input "$2"
     [[ $(docker image inspect --format '{{.Id}}' whydra-synthetic:yc80-v1) == "$base_id" ]]
+    # An overlay cannot upgrade installed packages. The immutable base image's
+    # installation inputs must match before replacing its source and receipts.
+    if ! docker run --rm --network none -i \
+        --mount "type=bind,src=$source_dir,dst=/expected,readonly" \
+        --entrypoint /opt/venvs/core/bin/python "$base_id" \
+        - /opt/benchmark/env /expected/env <<'PYTHON'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+installed, expected = map(Path, sys.argv[1:])
+versions = json.loads((expected / 'versions.json').read_text())
+files = ['sources.json', 'versions.json', 'r-sources.json', 'pcalg.Makevars', 'uv.txt', 'install.py']
+for name in versions['environments']:
+    lock = versions.get('platform_locks', {}).get(name, {}).get('Linux', name)
+    files.append(f'locks/{lock}.txt')
+for name in files:
+    actual, wanted = installed / name, expected / name
+    if not actual.is_file() or hashlib.sha256(actual.read_bytes()).digest() != hashlib.sha256(wanted.read_bytes()).digest():
+        sys.exit(f'Frozen image environment differs from the requested source: {name}')
+PYTHON
+    then
+        echo 'The frozen image cannot supply this release. Rerun prepare.sh without FROZEN_IMAGE_TAR_GZ to build the pinned environments.' >&2
+        exit 1
+    fi
     # Keep the validated package environments and overlay the current worker source.
     docker build --platform linux/amd64 --network none --pull=false --tag "$tag" --file - "$source_dir" <<'DOCKERFILE'
 FROM whydra-synthetic:yc80-v1

@@ -3,11 +3,13 @@
   "packages": [
     {
       "name": "whydra",
-      "repository": "Causal-Fin-AI/Whydra",
-      "revision": "fc387a37ab52e4fa658ebc310bd97c5c73f64231",
-      "file": "whydra-fc387a37ab52e4fa658ebc310bd97c5c73f64231.tar.gz",
-      "private": true,
-      "sha256": "0d51956440aeaf7587042097e7b7393f46b942d6ad812f9c4917e5714e72febe"
+      "repository": "sb-ai-lab/Whydra",
+      "revision": "23e8ca00eb285bac531d515103ef453ba7ef9ce8",
+      "tag": "v0.2.0",
+      "version": "0.2.0",
+      "file": "whydra-23e8ca00eb285bac531d515103ef453ba7ef9ce8.tar.gz",
+      "private": false,
+      "sha256": "04b8e81a59a92ee065fd9778361b0408bb057047b37b62e433f20db631d4ea7b"
     },
     {
       "name": "scmgen",

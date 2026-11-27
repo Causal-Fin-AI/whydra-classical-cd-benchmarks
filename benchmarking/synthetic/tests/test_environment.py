@@ -2,8 +2,10 @@
 import hashlib
 import importlib.util
 import io
+import json
 from pathlib import Path
 import tarfile
+from types import SimpleNamespace
 
 import pytest
 
@@ -55,6 +57,48 @@ def test_wrong_python_version_fails(monkeypatch, tmp_path):
         '{"python":"3.13.0","packages":{"numpy":"2.4.4"}}'}, 'core')
     assert result['status'] == 'failed'
     assert result['version_mismatches'] == ['Python 3.13.0 != 3.12.12']
+
+
+@pytest.mark.parametrize('installed', ['0.1.1', None])
+def test_old_or_missing_whydra_release_fails(monkeypatch, tmp_path, installed):
+    doctor = module('doctor')
+    (tmp_path / 'locks').mkdir()
+    (tmp_path / 'locks/whydra.txt').write_text('numpy==2.4.4 --hash=sha256:abc\n')
+    (tmp_path / 'versions.json').write_text(json.dumps({
+        'python': '3.12.12', 'source_packages': {'whydra': ['whydra']}}))
+    (tmp_path / 'sources.json').write_text(json.dumps({
+        'packages': [{'name': 'whydra', 'version': '0.2.0'}]}))
+    monkeypatch.setattr(doctor, 'ROOT', tmp_path)
+    packages = {'numpy': '2.4.4'}
+    if installed is not None:
+        packages['whydra'] = installed
+    result = doctor.verify_versions({'status': 'passed', 'stdout': json.dumps({
+        'python': '3.12.12', 'packages': packages})}, 'whydra')
+    assert result['status'] == 'failed'
+    assert result['version_mismatches'] == [f'whydra: {installed} != 0.2.0']
+
+
+def test_whydra_build_requires_native_and_disables_cuda(monkeypatch, tmp_path):
+    install = module('install')
+    (tmp_path / 'locks').mkdir()
+    (tmp_path / 'locks/whydra.txt').write_text('setuptools==84.2.1 --hash=sha256:abc\n')
+    monkeypatch.setattr(install, 'ROOT', tmp_path)
+    calls = []
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+        if command[:2] == ['uv', 'venv']:
+            Path(command[-1]).mkdir(parents=True)
+    monkeypatch.setattr(install.subprocess, 'run', run)
+    monkeypatch.setattr(install.subprocess, 'check_output', lambda *args, **kwargs: 'whydra==0.2.0\n')
+    monkeypatch.setattr(install, 'checked_archive', lambda *args: tmp_path / 'source')
+    monkeypatch.setenv('WHYDRA_BUILD_CUDA', '1')
+    monkeypatch.setenv('WHYDRA_BUILD_NATIVE', '0')
+    args = SimpleNamespace(prefix=tmp_path / 'venvs', assets=tmp_path / 'assets')
+    install.install_python('whydra', args, {
+        'python': '3.12.12', 'source_packages': {'whydra': ['whydra']}}, {'whydra': {}})
+    build = next(kwargs for command, kwargs in calls if str(tmp_path / 'source') in command)
+    assert build['env']['WHYDRA_BUILD_NATIVE'] == 'required'
+    assert build['env']['WHYDRA_BUILD_CUDA'] == '0'
 
 
 def test_lock_platform_filter():

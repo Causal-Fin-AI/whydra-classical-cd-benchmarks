@@ -24,6 +24,6 @@ gh api "repos/$repo/tarball/$revision" > "$scratch/source.tar.gz"
 mkdir "$scratch/source"
 tar -xzf "$scratch/source.tar.gz" --strip-components=1 -C "$scratch/source"
 uv pip install --python "$python" --no-deps --no-build-isolation "$scratch/source"
-"$python" -c 'from whydra_metrics import Attempt, score_graph'
+"$python" -c 'import importlib.metadata,json,sys; from whydra_metrics import Attempt, score_graph, sid_whydra; expected=json.load(open(sys.argv[1]))["version"]; actual=importlib.metadata.version("whydra-benchmark-metrics"); actual == expected or sys.exit(f"Metrics version mismatch: {actual} != {expected}")' "$source_spec"
 cp "$source_spec" "$work/metrics-source.json"
 echo "Metrics evaluator ready: $python"

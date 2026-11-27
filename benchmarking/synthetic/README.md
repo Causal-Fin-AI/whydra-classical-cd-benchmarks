@@ -8,7 +8,7 @@ The runner reads a frozen dataset manifest and a JSON recipe listing algorithms,
 
 This example uses the same 10-node layered input for Whydra and causal-learn, one worker each, with 1,000 observations. It is a functionality check. The paper studies used 10,000 observations and separate recipes.
 
-Use a Linux x86-64 machine with at least two available vCPUs, Docker, Git, GitHub CLI, uv 0.12.1 and a C++ toolchain for the host coordinator. The pinned Whydra and SCMGen revisions require GitHub read access when fetching sources. Their code and the resulting worker image belong in local storage. To reproduce plots from the checked-in measurements, use the repository's study instructions; those do not require access to these sources.
+Use a Linux x86-64 machine with at least two available vCPUs, Docker, Git, GitHub CLI, uv 0.12.1 and a C++ toolchain for the host coordinator. The pinned SCMGen revision requires GitHub read access when fetching sources; Whydra v0.2.0 is public. Their code and the resulting worker image belong in local storage. To reproduce plots from the checked-in measurements, use the repository's study instructions; those do not require access to these sources.
 
 Run from the checkout root. Set a separate workspace for the generated data and fits.
 
@@ -100,6 +100,22 @@ Run fast layered settings on seed 0, inspect errors and metrics, then finish the
 The 20 heavy layered fits consumed about 200 of the 219 minutes. These are measurements from the earlier one-worker machines. They establish the initial execution order. At the new 30-minute cap, all heavy multiprocessing fits have a worst-case budget of 70 node-hours plus overhead, and the complete multiprocessing matrix has a 332.5 node-hour ceiling. Actual elapsed time depends on completions and available nodes. [Recorded attempts](../../studies/2026-11-classical-cpu/data/stage1/all-settings.csv)
 
 ## Interpret collected metrics
+
+The evaluator is [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108). Its 27 specification rows expand into the following individual scores. Graph scores and resource measurements appear in `metrics.csv`; scaling pairs appear in `scaling.csv`; reliability and summaries appear in `metrics.json`.
+
+| Family | Outputs |
+| --- | --- |
+| Skeleton | TP, TN, FP, FN, precision, recall, F1, adjacency SHD |
+| Orientations | Directed precision/recall/F1 for CPDAG; arrowhead and tail precision/recall/F1 for PAG; endpoint SHD |
+| Causal quality | Exact ancestry errors, Ancestor-AID for CPDAG, scalar `sid_whydra`, canonical GAC errors for PAG |
+| Cost | End-to-end wall time, fit time, peak process-tree PSS and RSS; accelerator memory is not applicable to this CPU study |
+| Scaling | Worker speedup and PSS growth; time and PSS growth by problem size, from matched configurations |
+| Reliability | Graph-return, timeout and validated-result rates over all started attempts |
+| Summaries | Mean, median, sample SD, quartiles, IQR, coverage and optional 95% bootstrap intervals |
+
+`sid_whydra` counts intervention-formula errors as one integer for all output classes. Its identification oracle is fixed by the task: `truth_cpdag.json` for fully observed data, `truth_pag.json` when `hidden_nodes` is nonempty. It is shared across algorithms, independently of the graph class they return. The collector verifies that oracle against the full generating DAG and records its file hash and validation separately. A missing or uncertified SID oracle leaves this score empty while other eligible scores remain available. Published SID remains under `sid` (including CPDAG bounds), with `sid_lower` and `sid_upper` in summaries; those bounds cannot substitute for `sid_whydra`.
+
+Recollect saved fits with `--metrics all` after updating the evaluator. The source hashes select a new scoring cache automatically; old measured fit times are not rerun or relabelled as results from v0.2.0. Historical study tables retain their original versions.
 
 For full metrics, the layered launcher uses the prepared worker image to run Tetrad. To select a different installed runtime, pass `--pag-image IMAGE` or `--pag-python /path/to/tetrad/bin/python` (pinned Tetrad with Java 21). Tetrad checks the reference PAG against the generating DAG and checks that the predicted PAG represents a valid, complete equivalence class under the benchmark's no-selection model. For a certified pair, the collector computes exact ancestry by testing compatible orientations around one source node at a time. [Method](https://proceedings.mlr.press/v202/wang23ag.html)
 
