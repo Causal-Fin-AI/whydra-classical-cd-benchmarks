@@ -2,6 +2,8 @@
 
 Compare Whydra and other causal discovery libraries on the same data. Each attempt records its outcome and any available timings, memory samples and estimated graph. For a short installation check, run the [three-fit Docker smoke test](#test-docker-locally).
 
+New builds use [Whydra v0.2.0](https://github.com/sb-ai-lab/Whydra/releases/tag/v0.2.0) and [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108), both pinned by source revision and archive checksum. The collector covers all 27 rows of the metric specification, including scalar `sid_whydra` for CPDAG and PAG. [Metric coverage and interpretation](benchmarking/synthetic/README.md#interpret-collected-metrics)
+
 ## Run selected experiments and collect metrics
 
 The current study uses five 100-node layered graphs (seeds 0–4), each with 10,000 observations. The one-worker baseline has 110 fits. The parallel sweep has 665 fits across 32, 24, 16, 12, 8, 4 and 2 workers. The default timeout is **30 minutes per fit**.
@@ -21,23 +23,23 @@ From the repository root, set the paths used in the commands below.
 
 ```bash
 bench=benchmarking/synthetic/cluster_layered
-export WHYDRA_WORK="$HOME/whydra-layered-work"
+export WHYDRA_WORK="$HOME/whydra-layered-v020"
 export WHYDRA_DATA="$WHYDRA_WORK/datasets"
 export WHYDRA_OUTPUT="$WHYDRA_WORK/results-30m"
 ```
 
-On a prepared machine, point these variables at the existing work directory, the extracted graphs (the directory containing `manifest.json`) and persistent result storage. If your site supplies its own installation, set `WHYDRA_IMAGE` to the installed worker image ID, `WHYDRA_PYTHON` to the launcher Python and `WHYDRA_METRICS_PYTHON` to the evaluator Python.
+On a prepared machine, point these variables at the work directory, the extracted graphs (the directory containing `manifest.json`) and persistent result storage. Upgrading from the historical worker requires a new work directory and a rebuilt image; changing the checkout does not update installed packages. Frozen datasets may be reused. If your site supplies its own installation, set `WHYDRA_IMAGE` to its rebuilt worker image ID, `WHYDRA_PYTHON` to the launcher Python and `WHYDRA_METRICS_PYTHON` to the evaluator Python.
 
 <details>
 <summary>First installation on a new machine</summary>
 
-Install Git, Docker, uv 0.12.1, a C++ compiler and GitHub CLI. Sign in with an account that can read the benchmark, metrics, Whydra and SCMGen repositories. Run this once on an internet-connected host to download the frozen inputs and install both Python environments and the worker image.
+Install Git, Docker, uv 0.12.1, a C++ compiler and GitHub CLI. Sign in with an account that can read the benchmark, metrics and SCMGen repositories; the Whydra release is public. Run this once on an internet-connected host from a clean, committed checkout to download the frozen inputs and install both Python environments and the worker image.
 
 ```bash
 bash "$bench/prepare.sh" "$WHYDRA_WORK"
 ```
 
-If the original benchmark `image.tar.gz` is already available, pass its path as the second argument. To add just the evaluator to an older installation, run `bash benchmarking/synthetic/env/prepare_metrics.sh "$WHYDRA_WORK"`.
+The optional frozen-image shortcut requires identical package installation inputs. The original benchmark `image.tar.gz` contains the older Whydra and cannot be used for this upgrade; omit the second argument to build v0.2.0. To update only the evaluator for rescoring saved fits, run `bash benchmarking/synthetic/env/prepare_metrics.sh "$WHYDRA_WORK"`; this leaves the discovery worker version unchanged.
 
 </details>
 

@@ -267,7 +267,8 @@ def summarize_rows(rows, attempts, bootstrap):
                 value = metric_values(row).get(name)
                 if name not in row["resources"]:
                     available_by_task[row["input_fingerprint"]].append(value)
-                    if not row["outcome"].get("valid", False) or row["quality"].get("validation", {}).get("reference", {}).get("status") != "ok":
+                    reference = "sid_reference" if name == "sid_whydra" else "reference"
+                    if not row["outcome"].get("valid", False) or row["quality"].get("validation", {}).get(reference, {}).get("status") != "ok":
                         value = None
                 by_task[row["input_fingerprint"]].append(value)
             summary = summarize_tasks(by_task.values(), bootstrap=bootstrap)

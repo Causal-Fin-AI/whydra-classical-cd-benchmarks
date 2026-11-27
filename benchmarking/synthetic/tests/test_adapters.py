@@ -74,6 +74,27 @@ def test_whydra_and_causal_learn_native_edges_have_opposite_matrix_conventions()
     assert from_endpoints(local.graph, ["A", "B"], "pag", marks, "column") == from_endpoints(external.graph, ["A", "B"], "pag", marks)
 
 
+@pytest.mark.parametrize("algorithm", ["PC", "RAI", "FCI", "CFCI", "RFCI", "GFCI", "FCI+"])
+@pytest.mark.parametrize("jobs", [1, 2])
+def test_whydra_release_adapter_runs_all_algorithms(algorithm, jobs):
+    whydra = pytest.importorskip("whydra")
+    from adapters.whydra import execute
+    from graphs import canonical_graph
+
+    noise = np.random.default_rng(17).normal(size=(200, 4))
+    data = noise.copy()
+    data[:, 1] += data[:, 0]
+    data[:, 2] += data[:, 1]
+    request = {"library": "whydra", "algorithm": algorithm, "n_jobs": jobs}
+    result = execute(request, data, ["A", "B", "C", "D"], validate_request(request))
+    assert result["graph"]["nodes"] == ["A", "B", "C", "D"]
+    assert result["graph"]["kind"] == ("cpdag" if algorithm in {"PC", "RAI"} else "pag")
+    assert result["fit_seconds"] > 0
+    assert result["details"]["version"] == whydra.__version__
+    assert result["details"]["resolved_options"]["n_jobs"] == jobs
+    assert canonical_graph(result["graph"])["edges"]
+
+
 def test_binary_symmetric_entries_are_undirected_not_bidirected():
     graph = from_binary(np.array([[0., 1., 0.], [0., 0., 1.], [0., 1., 0.]]), ["A", "B", "C"])
     assert graph["edges"][0]["target_endpoint"] == "arrow"

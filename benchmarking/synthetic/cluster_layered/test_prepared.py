@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -119,3 +120,108 @@ def test_workspace_loads_archived_image_only_if_absent(tmp_path, monkeypatch):
     monkeypatch.setenv('INSPECT_EXIT', '1')
     assert launcher.load_prepared_image(tmp_path) == image
     assert f'image load --input {archive}' in calls.read_text().splitlines()
+
+
+@pytest.fixture
+def prepare_workspace(tmp_path, monkeypatch):
+    """Run the actual preparation script against a tiny committed source tree."""
+    repo = tmp_path / 'source repo'
+    bench = repo / 'benchmarking/synthetic'
+    here = bench / 'cluster_layered'
+    here.mkdir(parents=True)
+    (here / 'prepare.sh').write_text((HERE / 'prepare.sh').read_text())
+    env = bench / 'env'
+    (env / 'locks').mkdir(parents=True)
+    (env / 'versions.json').write_text(json.dumps({'environments': ['core', 'whydra']}))
+    (env / 'sources.json').write_text(json.dumps({'whydra': 'requested-release'}))
+    for name in ['r-sources.json', 'pcalg.Makevars', 'uv.txt', 'install.py',
+                 'locks/core.txt', 'locks/whydra.txt']:
+        (env / name).write_text('pinned build input\n')
+    (env / 'prepare_metrics.sh').write_text('exit 0\n')
+    verifier = repo / 'studies/2026-11-classical-cpu/reproduce/verify_inputs.py'
+    verifier.parent.mkdir(parents=True)
+    verifier.write_text('pass\n')
+    subprocess.run(['git', 'init', '-q', repo], check=True)
+    subprocess.run(['git', '-C', repo, 'add', '.'], check=True)
+    subprocess.run(['git', '-C', repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                    'commit', '-qm', 'fixture'], check=True)
+
+    installed = tmp_path / 'frozen env'
+    shutil.copytree(env, installed)
+    work = tmp_path / 'prepared work'
+    (work / 'datasets').mkdir(parents=True)
+    (work / 'datasets/manifest.json').write_text('{}')
+    python = work / 'venvs/core/bin/python'
+    python.parent.mkdir(parents=True)
+    python.symlink_to(sys.executable)
+    archive = tmp_path / 'frozen.tar.gz'
+    archive.touch()
+    commands = tmp_path / 'commands'
+    commands.mkdir()
+    executable(commands / 'uv', 'echo "$@" >> "$MOCK_UV_LOG"')
+    # Fixture inputs have no public-release checksums; retain real hashing for exports.
+    executable(commands / 'sha256sum', 'if [ "$1" = -c ]; then cat >/dev/null; '
+               'else exec /usr/bin/sha256sum "$@"; fi')
+    docker = commands / 'docker'
+    docker.write_text(f'#!{sys.executable}\n' + '''import json, os, subprocess, sys
+from pathlib import Path
+args = sys.argv[1:]
+with open(os.environ['MOCK_DOCKER_LOG'], 'a') as stream:
+    stream.write(json.dumps(args) + '\\n')
+if args[:2] == ['image', 'inspect']:
+    print('sha256:ae65a456131523301dce1c794604960c534a3d93a56495acf1a56124bf993cbd'
+          if args[-1] == 'whydra-synthetic:yc80-v1' else 'sha256:' + 'b' * 64)
+elif args[0] == 'run':
+    mount = args[args.index('--mount') + 1]
+    source = dict(part.split('=', 1) for part in mount.split(',') if '=' in part)['src']
+    subprocess.run([sys.executable, '-', os.environ['MOCK_FROZEN_ENV'],
+                    str(Path(source) / 'env')], check=True)
+elif args[:2] == ['image', 'save']:
+    print('fixture image')
+''')
+    docker.chmod(0o755)
+    monkeypatch.setenv('PATH', str(commands) + os.pathsep + os.environ['PATH'])
+    monkeypatch.setenv('MOCK_FROZEN_ENV', str(installed))
+    monkeypatch.setenv('MOCK_DOCKER_LOG', str(tmp_path / 'docker_calls'))
+    monkeypatch.setenv('MOCK_UV_LOG', str(tmp_path / 'uv_calls'))
+    return repo, here / 'prepare.sh', work, archive, installed
+
+
+@pytest.mark.parametrize('dirty', ['modified', 'staged', 'untracked', 'verifier'])
+def test_prepare_rejects_uncommitted_source_before_install(prepare_workspace, tmp_path, dirty):
+    repo, script, work, archive, installed = prepare_workspace
+    target = repo / ('studies/2026-11-classical-cpu/reproduce/verify_inputs.py'
+                     if dirty == 'verifier' else 'benchmarking/synthetic/env/sources.json')
+    if dirty == 'untracked':
+        target = target.with_name('new_adapter.py')
+    target.write_text('uncommitted change\n')
+    if dirty == 'staged':
+        subprocess.run(['git', '-C', repo, 'add', target], check=True)
+    result = subprocess.run(['bash', script, work, archive], capture_output=True, text=True)
+    assert result.returncode != 0
+    assert 'Commit or remove local benchmark source changes' in result.stderr
+    assert not (tmp_path / 'uv_calls').exists()
+    assert not (tmp_path / 'docker_calls').exists()
+    assert not (work / 'worker.id').exists()
+
+
+@pytest.mark.parametrize('changed', [None, 'sources.json', 'locks/whydra.txt', 'missing-lock'])
+def test_prepare_checks_frozen_environment_before_overlay(prepare_workspace, tmp_path, changed):
+    repo, script, work, archive, installed = prepare_workspace
+    if changed == 'missing-lock':
+        (installed / 'locks/whydra.txt').unlink()
+    elif changed:
+        (installed / changed).write_text('previous-release\n')
+    result = subprocess.run(['bash', script, work, archive], capture_output=True, text=True)
+    calls = [json.loads(line) for line in (tmp_path / 'docker_calls').read_text().splitlines()]
+    if changed:
+        assert result.returncode != 0
+        assert 'Frozen image environment differs' in result.stderr
+        assert 'without FROZEN_IMAGE_TAR_GZ' in result.stderr
+        assert not any(call[0] == 'build' or call[:2] == ['image', 'save'] for call in calls)
+        assert not (work / 'worker.id').exists()
+    else:
+        assert result.returncode == 0, result.stderr
+        assert any(call[0] == 'build' for call in calls)
+        assert (work / 'worker.id').read_text().strip() == 'sha256:' + 'b' * 64
+        assert (work / 'worker.tar.gz').is_file()

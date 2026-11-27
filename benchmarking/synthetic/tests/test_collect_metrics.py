@@ -46,6 +46,7 @@ def archive(tmp_path):
         if not collider:
             adjacency[1, 2] = 1
         np.save(case_dir / "adjacency.npy", adjacency)
+        save_json(case_dir / "truth_cpdag.json", tiny_graph(collider=collider, directed=collider))
         save_json(case_dir / f"truth_{truth['kind']}.json", truth)
         save_json(case_dir / "recipe.json", {
             "nodes": truth["nodes"], "complete_nodes": truth["nodes"], "hidden_nodes": [],
@@ -102,9 +103,12 @@ def test_full_collection_scores_saved_graphs_resources_and_controlled_worker_pai
         assert row["quality"]["metrics"]["endpoint_shd"]["value"] == 0
         assert row["quality"]["metrics"]["ancestry_errors"]["value"] == 0
         assert row["quality"]["metrics"]["ancestor_aid"]["value"] == 0
+        assert row["quality"]["metrics"]["sid_whydra"]["value"] == 0
         assert row["resources"]["peak_accelerator_mib"]["status"] == "not_applicable"
     assert all(group["reliability"]["valid_result_rate"] == 1 for group in report["summaries"])
     assert all(group["metrics"]["endpoint_shd"]["by_repeat_mean"]["mean"] == 0
+               for group in report["summaries"])
+    assert all(group["metrics"]["sid_whydra"]["by_repeat_mean"]["mean"] == 0
                for group in report["summaries"])
     pair, = [p for p in report["scaling"] if p["kind"] == "workers"]
     assert pair["time_ratio"] == 4
@@ -118,6 +122,30 @@ def test_full_collection_scores_saved_graphs_resources_and_controlled_worker_pai
     assert scaling_summary["to_workers"] == 2
     assert {p.name for p in output.iterdir()} >= {"metrics.json", "metrics.csv", "scaling.csv"}
     json.loads((output / "metrics.json").read_text())
+    with (output / "metrics.csv").open(newline="") as stream:
+        sid_rows = [row for row in csv.DictReader(stream) if row["metric"] == "sid_whydra"]
+    assert len(sid_rows) == 2
+    assert all(row["status"] == "ok" and row["value"] == "0" for row in sid_rows)
+
+
+def test_sid_summary_uses_task_oracle_audit_independently_of_structural_oracle(tmp_path, archive):
+    data, prediction = archive(pag=True)
+    case_dir = data / "cases/toy"
+    # A stale PAG reference must not hide SID computed against the valid CPDAG
+    # task oracle. The predicted collider PAG remains a valid equivalence class.
+    save_json(case_dir / "truth_pag.json", {**prediction, "edges": []})
+    manifest = json.loads((data / "manifest.json").read_text())
+    manifest["cases"][0]["files"] = {p.name: file_hash(p) for p in case_dir.iterdir()}
+    save_json(data / "manifest.json", manifest)
+    run = make_run(tmp_path, data, prediction, name="fci", algorithm="FCI")
+    report = collect([run], data, tmp_path / "metrics", options=full_options())
+    quality = report["attempts"][0]["quality"]
+    assert quality["validation"]["reference"]["status"] == "invalid_graph"
+    assert quality["validation"]["sid_reference"]["status"] == "ok"
+    assert quality["metrics"]["sid_whydra"]["value"] == 2
+    summary, = report["summaries"]
+    assert summary["metrics"]["sid_whydra"]["by_repeat_mean"]["mean"] == 2
+    assert summary["metrics"]["endpoint_shd"]["by_repeat_mean"]["n_defined"] == 0
 
 
 @pytest.mark.parametrize(("empty_prediction", "budget", "expected_status", "expected_value"), [
