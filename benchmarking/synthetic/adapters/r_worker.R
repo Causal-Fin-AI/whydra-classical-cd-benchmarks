@@ -33,9 +33,15 @@ run_one <- function(request) {
   if (length(nodes) != ncol(data) || anyDuplicated(nodes)) stop("Invalid node labels")
   if (header && !identical(names(data), nodes)) stop("CSV columns differ from the requested node order")
   names(data) <- nodes
-  needed <- if (library == "pcalg") c("pcalg", "graph") else if (library == "bnlearn-r") "bnlearn" else stop("Unknown R library")
+  needed <- switch(library, pcalg = c("pcalg", "graph"), `bnlearn-r` = "bnlearn",
+                   parallelpc = c("ParallelPC", "pcalg", "graph", "parallel"), stop("Unknown R library"))
   needed <- c(needed, "cli")
   for (package in needed) if (!requireNamespace(package, quietly = TRUE)) stop(paste("Missing package", package))
+  if (library == "parallelpc") {
+    # ParallelPC 1.2 calls exported pcalg and parallel helpers by unqualified name.
+    suppressPackageStartupMessages(library(pcalg))
+    suppressPackageStartupMessages(library(parallel))
+  }
   # cli 3.6.6 exposes CLOCK_MONOTONIC through this registered native routine.
   clock <- getDLLRegisteredRoutines("cli")$.Call[["clic_get_time"]]
   fit_clock <- "CLOCK_MONOTONIC (cli registered routine clic_get_time)"
@@ -68,6 +74,21 @@ run_one <- function(request) {
     kind <- "cpdag"
     details$native_backend <- "R PSOCK processes"
     details$ci_tests <- NULL
+  } else if (library == "parallelpc") {
+    if (!(algorithm %in% c("PC", "FCI", "RFCI"))) stop("Unsupported ParallelPC algorithm")
+    if (!is.null(settings$selection_bias)) stop("ParallelPC has no selection-bias switch")
+    # The upstream parallel entry points require at least two workers.
+    method <- paste0(tolower(algorithm), if (jobs == 1) "_stable" else "_parallel")
+    options <- list(suffStat = list(C = stats::cor(data), n = nrow(data)),
+                    indepTest = pcalg::gaussCItest, alpha = alpha, labels = nodes, m.max = depth)
+    if (jobs > 1) options$num.cores <- jobs
+    if (algorithm == "FCI") options$pdsep.max <- depth
+    fit <- do.call(getExportedValue("ParallelPC", method), options)
+    kind <- if (algorithm == "PC") "cpdag" else "pag"
+    matrix <- if (kind == "cpdag") as(fit@graph, "matrix") else fit@amat
+    details$native_function <- paste0("ParallelPC::", method)
+    details$native_backend <- if (jobs == 1) "sequential" else "parallel skeleton batches of at least 100 edge tests"
+    details$ci_tests_by_order <- fit@n.edgetests
   } else {
     stat <- list(C = stats::cor(data), n = nrow(data))
     options <- list(suffStat = stat, indepTest = pcalg::gaussCItest,

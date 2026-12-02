@@ -44,6 +44,15 @@
       "sha256": "3a5860d8d632b461fee5932640858d4985184cbb6c6867a83e138d66e1348f2b",
       "jar_sha256": "0ed834a888dabdd4735b107c646d3c8c7cc7a6dcd4691aacd30bcc2c6affac8d",
       "java_major": 21
+    },
+    {
+      "name": "causality-lab",
+      "repository": "IntelLabs/causality-lab",
+      "revision": "36625da6eeef059e36dab2b4467235a036136b76",
+      "version": "0.1.0",
+      "file": "causality-lab-36625da6eeef059e36dab2b4467235a036136b76.tar.gz",
+      "private": false,
+      "sha256": "d35eddddc79d50b2fcfe71b585581fbb3008631386ad75508608aa7122392b88"
     }
   ]
 }

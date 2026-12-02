@@ -37,6 +37,25 @@ The dry run should list two planned fits. Inspect `$work/fits/progress.json` and
 
 For native smoke testing with pinned environments and Java 21 installed, use `generate.py --config configs/local-smoke-data.json --suites topology --output DATA --pag-python VENVS/tetrad/bin/python` and run `run.py` with `--runtime native --venvs VENVS`. Invoke both scripts with the coordinator interpreter in `VENVS/core/bin/python`; paths in this native example are relative to this directory. The native smoke mode supports up to two workers and a fixed ceiling of 2 GiB per fit. The research recipes use Docker and a memory allowance of 80% of effective capacity.
 
+## Run the Table II CPU comparison
+
+The [Table II recipe](configs/table-ii-cpu.json) schedules all 32 CPU library–algorithm rows in [the comparison sheet](https://docs.google.com/spreadsheets/d/1DzMJexUpM4_LWInx7O5qUIeppbF1-Cdqu1jCUmGkPno/edit?gid=0#gid=0). It uses the seed-zero mixed SCMGen graphs with 10, 50, 100, 250 and 500 variables, 10,000 observations, Fisher-Z at α = 0.05, and a 300-second timeout. The worker grid is 1, 2, 4, 8, 12, 16 and 32 where the library supports parallel search. Sequential methods run once per input. The sheet's bnlearn row uses the R package.
+
+Build the full worker and install the core environment as above. On a host with 32 available logical CPUs, use fresh directories for the inputs and results.
+
+```sh
+sh "$bench/env/generate.sh" "$image" "$work/table-ii-data" \
+    --suites scaling --sizes 10 50 100 250 500 --seeds 0
+"$venvs/core/bin/python" "$bench/run.py" --config "$bench/configs/table-ii-cpu.json" \
+    --data "$work/table-ii-data" --runtime docker --image "$image" --output "$work/table-ii-fits"
+```
+
+- **causality-lab** runs its sequential PC, RAI and FCI implementations.
+- **ParallelPC** runs its stable PC, FCI and RFCI entry points at one worker and its parallel entry points at higher worker counts.
+- **Tigramite** runs contemporaneous PC on independent observations at lag zero. The adapter supplies a Fisher-Z significance test through Tigramite's conditional-independence interface. A conflicting orientation (`x-x`) produces an `invalid_graph` result with its native output and fit time.
+
+Read the saved fit times alongside the independent graph audit before using them in the sheet. See [metric collection](../../README.md#4-collect-and-read-results) for scoring a run.
+
 ## Define and preserve a run
 
 Start with a copy of the two smoke configurations and give the generated data and results their own directories. The input recipe controls topology, size, sample count and graph seeds. The run recipe controls conditional-independence parameters, fit seeds, libraries, workers, limits and whether native outputs are retained. A run recipe's dataset patterns must match the case IDs in the generated manifest. Repeat `--config` to combine run recipes. The worker records the resolved resource limits and the coordinator records the source identity and input hashes.

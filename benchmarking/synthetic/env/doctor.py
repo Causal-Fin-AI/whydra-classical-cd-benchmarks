@@ -12,6 +12,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parent
 NATIVE_FISHER = 'whydra.algorithms.graph_core._fisher_native'
 MODULES = {'core': ['numpy', 'scmgen', 'causallearn', 'psutil', NATIVE_FISHER], 'whydra': ['whydra', NATIVE_FISHER],
+           'tigramite': ['tigramite.pcmci', 'tigramite.independence_tests.parcorr'],
+           'causality-lab': ['causal_discovery_algs', 'causal_discovery_utils.cond_indep_tests', 'graphical_models'],
            'causal-learn': ['causallearn'], 'pgmpy': ['pgmpy'], 'gcastle': ['castle.algorithms'],
            'dodiscover': ['dodiscover', 'pywhy_graphs'], 'andrey': ['andrey'],
            'bnlearn-python': ['bnlearn'], 'tetrad': ['pytetrad', 'jpype']}
@@ -75,7 +77,7 @@ def inspect(prefix, only, r_library=None):
             if r_library is not None:
                 environment['R_LIBS_USER'] = str(r_library)
             results[name] = check(['Rscript', '--vanilla', '-e',
-                                  'library(pcalg);library(bnlearn);library(jsonlite);p<-installed.packages();p<-p[!duplicated(p[,"Package"]),,drop=FALSE];cat(toJSON(list(R=as.character(getRversion()),packages=setNames(as.list(p[,"Version"]),p[,"Package"])),auto_unbox=TRUE))'], environment)
+                                  'library(pcalg);library(ParallelPC);library(bnlearn);library(jsonlite);p<-installed.packages();p<-p[!duplicated(p[,"Package"]),,drop=FALSE];cat(toJSON(list(R=as.character(getRversion()),packages=setNames(as.list(p[,"Version"]),p[,"Package"])),auto_unbox=TRUE))'], environment)
             if results[name]['status'] == 'passed':
                 try:
                     observed = json.loads(results[name]['stdout'].strip().splitlines()[-1])

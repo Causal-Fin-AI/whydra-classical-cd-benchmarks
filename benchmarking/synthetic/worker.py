@@ -24,12 +24,13 @@ def execute(request):
     with threadpool_limits(limits=1):
         result = run(request)
         result["threadpools"] = threadpool_info()
-    result.update(status="ok", started_at_unix=started, finished_at_unix=time.time())
-    try:
-        result["graph"] = canonical_graph(result["graph"])
-        result["graph_hash"] = graph_hash(result["graph"])
-    except (ValueError, KeyError, TypeError) as error:
-        result.update(status="invalid_graph", stage="graph_validation", error=str(error))
+    result.update(started_at_unix=started, finished_at_unix=time.time())
+    if result.setdefault("status", "ok") == "ok":
+        try:
+            result["graph"] = canonical_graph(result["graph"])
+            result["graph_hash"] = graph_hash(result["graph"])
+        except (ValueError, KeyError, TypeError) as error:
+            result.update(status="invalid_graph", stage="graph_validation", error=str(error))
     result["packages"] = {dist.metadata["Name"]: dist.version for dist in importlib.metadata.distributions()}
     for name, who in (("parent", resource.RUSAGE_SELF), ("reaped_children", resource.RUSAGE_CHILDREN)):
         usage = resource.getrusage(who)
