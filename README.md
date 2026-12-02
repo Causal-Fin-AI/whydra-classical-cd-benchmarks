@@ -4,6 +4,8 @@ Compare Whydra and other causal discovery libraries on the same data. Each attem
 
 New builds use [Whydra v0.2.0](https://github.com/sb-ai-lab/Whydra/releases/tag/v0.2.0) and [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108), both pinned by source revision and archive checksum. The collector covers all 27 rows of the metric specification, including scalar `sid_whydra` for CPDAG and PAG. [Metric coverage and interpretation](benchmarking/synthetic/README.md#interpret-collected-metrics)
 
+The [Table II CPU comparison](benchmarking/synthetic/README.md#run-the-table-ii-cpu-comparison) covers 32 library–algorithm combinations on the five mixed graph sizes in the comparison sheet.
+
 ## Run selected experiments and collect metrics
 
 The current study uses five 100-node layered graphs (seeds 0–4), each with 10,000 observations. The one-worker baseline has 110 fits. The parallel sweep has 665 fits across 32, 24, 16, 12, 8, 4 and 2 workers. The default timeout is **30 minutes per fit**.

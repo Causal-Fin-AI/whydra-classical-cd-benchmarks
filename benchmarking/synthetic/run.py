@@ -19,6 +19,7 @@ import uuid
 from collections import Counter
 from pathlib import Path
 
+from adapters import R_LIBRARIES
 from common import atomic_json, digest, file_hash, inside, source_identity, profile_hash
 from isolated import run_isolated
 from monitor import datasphere_memory, load_memory_policy, system_info
@@ -208,13 +209,13 @@ def verify_inputs(root, cases):
 def native_identity(tasks, venvs, override, rscript):
     """A resumed local smoke test must not silently switch Python or packages."""
     r_probe = ('write.csv(installed.packages()[,c("Package","Version")],stdout(),row.names=FALSE);'
-               'roots<-vapply(c("pcalg","bnlearn","jsonlite"),find.package,character(1));'
+               'roots<-vapply(c("pcalg","bnlearn","jsonlite"{extra}),find.package,character(1));'
                'files<-sort(unlist(lapply(roots,list.files,recursive=TRUE,full.names=TRUE)));'
                'write.csv(tools::md5sum(files),stdout())')
     results = {}
     for library in sorted({task["library"] for task in tasks}):
-        command = ([rscript, "--vanilla", "-e", r_probe]
-                   if library in {"pcalg", "bnlearn-r"} else
+        command = ([rscript, "--vanilla", "-e", r_probe.format(extra=',"ParallelPC"' if library == "parallelpc" else '')]
+                   if library in R_LIBRARIES else
                    [override or str(venvs / library / "bin/python"), "-I", str(HERE / "fingerprint.py"), library])
         try:
             result = subprocess.run(command, text=True, capture_output=True, timeout=60)
@@ -268,7 +269,7 @@ def datasphere_hardware(system):
 
 def docker_fit(task, case, root, output, image, run_id):
     request = {**task, "data_path": "/data/" + case["path"] + "/data.npy"}
-    if task["library"] in {"pcalg", "bnlearn-r"}:
+    if task["library"] in R_LIBRARIES:
         request["data_path"] = request["data_path"].replace("data.npy", "data.csv")
     atomic_json(output / "request.json", request)
     name = "whydra-fit-" + run_id + "-" + task["id"]
@@ -704,7 +705,7 @@ def main(argv=None):
             data["reason"] = checkpoint.reason or "session_time"
         atomic_json(output / "progress.json", data)
     def execute(task, case, folder):
-        suffix = "data.csv" if task["library"] in {"pcalg", "bnlearn-r"} else "data.npy"
+        suffix = "data.csv" if task["library"] in R_LIBRARIES else "data.npy"
         if file_hash(inside(inside(root, case["path"]), suffix)) != case["files"][suffix]:
             return dict(status="input_changed", error="Input changed after the study started.")
         remaining = max(.01, deadline - time.monotonic())

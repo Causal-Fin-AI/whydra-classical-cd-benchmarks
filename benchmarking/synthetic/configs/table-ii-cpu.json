@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "order": "comparison_pairs",
+  "jobs": [
+    1,
+    2,
+    4,
+    8,
+    12,
+    16,
+    32
+  ],
+  "reference_workers": 1,
+  "repeat_seeds": [
+    0
+  ],
+  "capture_native_graph": true,
+  "limits": {
+    "timeout_seconds": 300,
+    "memory_fraction": 0.8,
+    "minimum_available_ram_bytes": 2147483648,
+    "minimum_disk_free_bytes": 5368709120,
+    "sample_seconds": 0.5,
+    "cpu_budget": 32,
+    "pids": 2048
+  },
+  "datasets": [
+    "scaling_mixed_n10_seed0",
+    "scaling_mixed_n50_seed0",
+    "scaling_mixed_n100_seed0",
+    "scaling_mixed_n250_seed0",
+    "scaling_mixed_n500_seed0"
+  ],
+  "libraries": {
+    "andrey": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "CFCI",
+        "GFCI"
+      ]
+    },
+    "bnlearn-r": {
+      "algorithms": [
+        "PC"
+      ]
+    },
+    "causal-learn": {
+      "algorithms": [
+        "PC",
+        "FCI"
+      ]
+    },
+    "causality-lab": {
+      "algorithms": [
+        "PC",
+        "RAI",
+        "FCI"
+      ]
+    },
+    "gcastle": {
+      "algorithms": [
+        "PC"
+      ]
+    },
+    "parallelpc": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "RFCI"
+      ]
+    },
+    "pcalg": {
+      "algorithms": [
+        "PC",
+        "FCI+",
+        "FCI",
+        "RFCI",
+        "CFCI"
+      ]
+    },
+    "pgmpy": {
+      "algorithms": [
+        "PC"
+      ]
+    },
+    "tetrad": {
+      "algorithms": [
+        "PC",
+        "FCI",
+        "RFCI",
+        "GFCI"
+      ]
+    },
+    "tigramite": {
+      "algorithms": [
+        "PC"
+      ]
+    },
+    "whydra": {
+      "algorithms": [
+        "PC",
+        "RAI",
+        "FCI+",
+        "FCI",
+        "RFCI",
+        "CFCI",
+        "GFCI"
+      ]
+    }
+  }
+}

@@ -8,7 +8,9 @@
     "core",
     "whydra",
     "causal-learn",
+    "causality-lab",
     "pgmpy",
+    "tigramite",
     "gcastle",
     "dodiscover",
     "andrey",
@@ -16,6 +18,9 @@
     "tetrad"
   ],
   "source_packages": {
+    "causality-lab": [
+      "causality-lab"
+    ],
     "core": [
       "scmgen",
       "whydra"

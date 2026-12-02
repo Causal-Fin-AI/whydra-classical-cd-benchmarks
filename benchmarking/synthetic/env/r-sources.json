@@ -260,6 +260,13 @@
       "file": "pcalg_2.7-12.tar.gz",
       "url": "https://cloud.r-project.org/src/contrib/pcalg_2.7-12.tar.gz",
       "sha256": "898f07401edf426031af9a60e7564fe9e31635631f753df20501a5275127e973"
+    },
+    {
+      "name": "ParallelPC",
+      "version": "1.2",
+      "file": "ParallelPC_1.2.tar.gz",
+      "url": "https://cloud.r-project.org/src/contrib/Archive/ParallelPC/ParallelPC_1.2.tar.gz",
+      "sha256": "222ed4073b2722f2d58df372211551f278ffe9f3616abe6787b31864c2eac71f"
     }
   ]
 }

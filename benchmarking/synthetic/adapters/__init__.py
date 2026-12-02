@@ -6,6 +6,7 @@ import random
 from pathlib import Path
 
 MAX_WORKERS = 128
+R_LIBRARIES = {"bnlearn-r", "pcalg", "parallelpc"}
 
 
 class UnsupportedConfiguration(ValueError):
@@ -17,6 +18,12 @@ CAPABILITIES = {
                "parallel": True, "ci_tests": ["fisherz"], "backend": "processes; FCI is hybrid"},
     "causal-learn": {"algorithms": ["PC", "FCI"], "parallel": False,
                      "ci_tests": ["fisherz"], "backend": "sequential"},
+    "causality-lab": {"algorithms": ["PC", "RAI", "FCI"], "parallel": False,
+                      "ci_tests": ["fisherz"], "backend": "sequential"},
+    "tigramite": {"algorithms": ["PC"], "parallel": False,
+                  "ci_tests": ["fisherz"], "backend": "sequential, contemporaneous PC"},
+    "parallelpc": {"algorithms": ["PC", "FCI", "RFCI"], "parallel": True,
+                   "ci_tests": ["fisherz"], "backend": "R fork workers for parallel skeleton tests"},
     "pgmpy": {"algorithms": ["PC"], "parallel": True,
               "ci_tests": ["fisherz", "pearsonr"], "backend": "joblib processes"},
     "gcastle": {"algorithms": ["PC"], "parallel": True,
@@ -41,7 +48,7 @@ COMMON_PARAMETERS = {"alpha", "ci_test", "max_cond_vars", "max_path_length", "pr
 EXTRA_PARAMETERS = {
     "whydra": {"ges_max_operator_set"}, "andrey": {"penalty_discount", "possible_dsep"},
     "tetrad": {"penalty_discount"}, "gcastle": {"batch_size"},
-    "pcalg": {"selection_bias"}, "dodiscover": {"selection_bias", "max_iter"},
+    "pcalg": {"selection_bias"}, "causality-lab": {"selection_bias"}, "dodiscover": {"selection_bias", "max_iter"},
 }
 
 
@@ -80,6 +87,8 @@ def validate_request(request):
         raise ValueError("max_cond_vars must be null or a nonnegative integer")
     if library == "bnlearn-python" and (cap != 5 or parameters.get("profile") != parameters["ci_test"] + "-depth5"):
         raise UnsupportedConfiguration("Python bnlearn requires a depth-five profile for its CI test")
+    if library == "causality-lab" and cap is not None:
+        raise UnsupportedConfiguration("causality-lab does not expose a conditioning-depth cap")
     if library == "gcastle" and cap is not None:
         raise UnsupportedConfiguration("gCastle PC does not expose a conditioning-depth cap")
     if library == "causal-learn" and algorithm == "PC" and cap is not None:
@@ -96,11 +105,13 @@ def validate_request(request):
     if "selection_bias" in parameters:
         if not isinstance(parameters["selection_bias"], bool):
             raise ValueError("selection_bias must be a boolean")
+        if library == "causality-lab" and algorithm != "FCI":
+            raise UnsupportedConfiguration("Only causality-lab FCI exposes selection_bias")
         if library == "pcalg" and algorithm == "RFCI":
             raise UnsupportedConfiguration("pcalg RFCI has no selection-bias switch")
     if "seed" in request:
         seed = request["seed"]
-        maximum = 2**31 - 1 if library in {"pcalg", "bnlearn-r"} else 2**32 - 1
+        maximum = 2**31 - 1 if library in R_LIBRARIES else 2**32 - 1
         if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= maximum:
             raise ValueError(f"seed must be an integer in 0..{maximum}")
     path_limit = parameters.get("max_path_length")
@@ -121,7 +132,7 @@ def run(request):
     import numpy as np
 
     parameters = validate_request(request)
-    if request["library"] in {"pcalg", "bnlearn-r"}:
+    if request["library"] in R_LIBRARIES:
         raise UnsupportedConfiguration("Use adapters/r_worker.R for R libraries")
     path = Path(request["data_path"])
     if path.suffix == ".npy":
@@ -142,7 +153,8 @@ def run(request):
     random.seed(seed)
     np.random.seed(seed)
     library = request["library"]
-    module_name = library if library in {"whydra", "tetrad"} else "python_libraries"
+    module_name = {"whydra": "whydra", "tetrad": "tetrad", "tigramite": "tigramite",
+                   "causality-lab": "causality_lab"}.get(library, "python_libraries")
     module = importlib.import_module(f"{__name__}.{module_name}")
     result = module.execute(request, data, nodes, parameters)
     result["details"].update({"requested_jobs": request["n_jobs"], "seed": seed,

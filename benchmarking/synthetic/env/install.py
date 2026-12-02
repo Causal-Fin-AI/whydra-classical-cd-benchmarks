@@ -95,7 +95,7 @@ def install_r(args):
                            makevars=(ROOT / 'pcalg.Makevars').read_text(), linkage=linkage)
             (args.r_library / 'pcalg-openmp.json').write_text(json.dumps(receipt, indent=2) + '\n')
     subprocess.run(['Rscript', '--vanilla', '-e',
-                    'library(pcalg); library(bnlearn); library(jsonlite); write.csv(installed.packages()[,c("Package","Version")],stdout(),row.names=FALSE)'],
+                    'library(pcalg);library(ParallelPC); library(bnlearn); library(jsonlite); write.csv(installed.packages()[,c("Package","Version")],stdout(),row.names=FALSE)'],
                    env=env, check=True)
 
 

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import psutil
 
+from adapters import R_LIBRARIES
 from common import atomic_json, worker_environment
 from monitor import Monitor, system_info
 
@@ -78,7 +79,7 @@ def stop_tree(process, known=()):
 
 def worker_command(request, python, rscript, request_path, result_path):
     here = Path(__file__).resolve().parent
-    if request["library"] in {"pcalg", "bnlearn-r"}:
+    if request["library"] in R_LIBRARIES:
         # A PSOCK coordinator needs one connection per worker plus the standard streams.
         return [rscript, "--vanilla", "--max-connections=256", str(here / "adapters" / "r_worker.R"),
                 str(request_path), str(result_path)]
