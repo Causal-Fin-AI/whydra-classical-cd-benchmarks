@@ -8,7 +8,7 @@ The runner reads a frozen dataset manifest and a JSON recipe listing algorithms,
 
 This example uses the same 10-node layered input for Whydra and causal-learn, one worker each, with 1,000 observations. It is a functionality check. The paper studies used 10,000 observations and separate recipes.
 
-Use a Linux x86-64 machine with at least two available vCPUs, Docker, Git, GitHub CLI, uv 0.12.1 and a C++ toolchain for the host coordinator. The pinned SCMGen revision requires GitHub read access when fetching sources; Whydra v0.2.0 is public. Their code and the resulting worker image belong in local storage. To reproduce plots from the checked-in measurements, use the repository's study instructions; those do not require access to these sources.
+Use a Linux x86-64 machine with at least two available vCPUs, Docker, Git, GitHub CLI, uv 0.12.1 and a C++ toolchain for the host coordinator. The pinned SCMGen revision requires GitHub read access when fetching sources; Whydra v0.2.1 is public. Their code and the resulting worker image belong in local storage. To reproduce plots from the checked-in measurements, use the repository's study instructions; those do not require access to these sources.
 
 Run from the checkout root. Set a separate workspace for the generated data and fits.
 
@@ -134,7 +134,7 @@ The evaluator is [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin
 
 `sid_whydra` counts intervention-formula errors as one integer for all output classes. Its identification oracle is fixed by the task: `truth_cpdag.json` for fully observed data, `truth_pag.json` when `hidden_nodes` is nonempty. It is shared across algorithms, independently of the graph class they return. The collector verifies that oracle against the full generating DAG and records its file hash and validation separately. A missing or uncertified SID oracle leaves this score empty while other eligible scores remain available. Published SID remains under `sid` (including CPDAG bounds), with `sid_lower` and `sid_upper` in summaries; those bounds cannot substitute for `sid_whydra`.
 
-Recollect saved fits with `--metrics all` after updating the evaluator. The source hashes select a new scoring cache automatically; old measured fit times are not rerun or relabelled as results from v0.2.0. Historical study tables retain their original versions.
+Recollect saved fits with `--metrics all` after updating the evaluator. The source hashes select a new scoring cache automatically; old measured fit times are not rerun or relabelled as results from v0.2.1. Historical study tables retain their original versions.
 
 For full metrics, the layered launcher uses the prepared worker image to run Tetrad. To select a different installed runtime, pass `--pag-image IMAGE` or `--pag-python /path/to/tetrad/bin/python` (pinned Tetrad with Java 21). Tetrad checks the reference PAG against the generating DAG and checks that the predicted PAG represents a valid, complete equivalence class under the benchmark's no-selection model. For a certified pair, the collector computes exact ancestry by testing compatible orientations around one source node at a time. [Method](https://proceedings.mlr.press/v202/wang23ag.html)
 

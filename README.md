@@ -2,7 +2,7 @@
 
 Compare Whydra and other causal discovery libraries on the same data. Each attempt records its outcome and any available timings, memory samples and estimated graph. For a short installation check, run the [three-fit Docker smoke test](#test-docker-locally).
 
-New builds use [Whydra v0.2.0](https://github.com/sb-ai-lab/Whydra/releases/tag/v0.2.0) and [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108), both pinned by source revision and archive checksum. The collector covers all 27 rows of the metric specification, including scalar `sid_whydra` for CPDAG and PAG. [Metric coverage and interpretation](benchmarking/synthetic/README.md#interpret-collected-metrics)
+New builds use [Whydra v0.2.1](https://github.com/sb-ai-lab/Whydra/releases/tag/v0.2.1) and [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108), both pinned by source revision and archive checksum. The collector covers all 27 rows of the metric specification, including scalar `sid_whydra` for CPDAG and PAG. [Metric coverage and interpretation](benchmarking/synthetic/README.md#interpret-collected-metrics)
 
 The [Table II CPU comparison](benchmarking/synthetic/README.md#run-the-table-ii-cpu-comparison) covers 32 library–algorithm combinations on the five mixed graph sizes in the comparison sheet.
 
@@ -25,7 +25,7 @@ From the repository root, set the paths used in the commands below.
 
 ```bash
 bench=benchmarking/synthetic/cluster_layered
-export WHYDRA_WORK="$HOME/whydra-layered-v020"
+export WHYDRA_WORK="$HOME/whydra-layered-v021"
 export WHYDRA_DATA="$WHYDRA_WORK/datasets"
 export WHYDRA_OUTPUT="$WHYDRA_WORK/results-30m"
 ```
@@ -41,7 +41,7 @@ Install Git, Docker, uv 0.12.1, a C++ compiler and GitHub CLI. Sign in with an a
 bash "$bench/prepare.sh" "$WHYDRA_WORK"
 ```
 
-The optional frozen-image shortcut requires identical package installation inputs. The original benchmark `image.tar.gz` contains the older Whydra and cannot be used for this upgrade; omit the second argument to build v0.2.0. To update only the evaluator for rescoring saved fits, run `bash benchmarking/synthetic/env/prepare_metrics.sh "$WHYDRA_WORK"`; this leaves the discovery worker version unchanged.
+The optional frozen-image shortcut requires identical package installation inputs. The original benchmark `image.tar.gz` contains the older Whydra and cannot be used for this upgrade; omit the second argument to build v0.2.1. To update only the evaluator for rescoring saved fits, run `bash benchmarking/synthetic/env/prepare_metrics.sh "$WHYDRA_WORK"`; this leaves the discovery worker version unchanged.
 
 </details>
 

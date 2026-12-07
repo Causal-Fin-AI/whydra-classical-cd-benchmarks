@@ -220,7 +220,25 @@ def native_identity(tasks, venvs, override, rscript):
         try:
             result = subprocess.run(command, text=True, capture_output=True, timeout=60)
             results[library] = dict(command=command, returncode=result.returncode, output_hash=digest(result.stdout))
+            if library == "whydra":
+                if result.returncode:
+                    raise ValueError("Could not verify the native Whydra worker")
+                pins = json.loads((HERE / "env/sources.json").read_text())["packages"]
+                pin = next(p for p in pins if p["name"] == "whydra")
+                expected = pin["version"]
+                report = json.loads(result.stdout)
+                packages = report["packages"]
+                actual = next((v for k, v in packages.items() if k.lower() == "whydra"), None)
+                if actual != expected:
+                    raise ValueError(f"Native Whydra worker has {actual}, expected {expected}. Rebuild the worker.")
+                # Match the release Python files, including the RAI wrapper, before any timing.
+                files = {k: v for k, v in report["files"].items() if k.endswith(".py")}
+                if digest(files) != pin["python_sha256"]:
+                    raise ValueError("Native Whydra Python sources differ from the pinned release")
+                results[library]["whydra_version"] = actual
         except (OSError, subprocess.TimeoutExpired) as error:
+            if library == "whydra":
+                raise ValueError("Could not verify the native Whydra worker") from error
             results[library] = dict(command=command, unavailable=type(error).__name__)
     return results
 

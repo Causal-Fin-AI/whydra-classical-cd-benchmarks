@@ -4,12 +4,13 @@
     {
       "name": "whydra",
       "repository": "sb-ai-lab/Whydra",
-      "revision": "23e8ca00eb285bac531d515103ef453ba7ef9ce8",
-      "tag": "v0.2.0",
-      "version": "0.2.0",
-      "file": "whydra-23e8ca00eb285bac531d515103ef453ba7ef9ce8.tar.gz",
+      "revision": "3aa91f720f9731fcc0d9c001309c34d2c63ec9c7",
+      "tag": "v0.2.1",
+      "version": "0.2.1",
+      "python_sha256": "788dd9d890d73eeb52f0312487d78d7a172af7acb243ca1005e1928b4b416765",
+      "file": "whydra-3aa91f720f9731fcc0d9c001309c34d2c63ec9c7.tar.gz",
       "private": false,
-      "sha256": "04b8e81a59a92ee065fd9778361b0408bb057047b37b62e433f20db631d4ea7b"
+      "sha256": "252bcfa2b0529d4910d10b24186c9ffe78f4de22adb09735e400bc659858c7f6"
     },
     {
       "name": "scmgen",
