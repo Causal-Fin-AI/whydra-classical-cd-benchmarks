@@ -12,6 +12,14 @@ The CPU rows in Tables II and III of the ICDE demo use the December 8, 2026 rele
 
 The CUDA release provides the combined reproduction package for both final paper tables. It contains the per-fit CSV, regeneration scripts, and rendered tables. [CUDA results release](https://github.com/Causal-Fin-AI/whydra-classical-cd-cuda-benchmarks/releases/tag/cuda-benchmark-evidence-20261208)
 
+### ICDE demo input data
+
+The benchmark uses six synthetic directed acyclic graphs (DAGs), one each at 10, 50, 100, 150, 250 and 500 nodes. Each DAG combines five regions generated with Erdős–Rényi, scale-free, block, layered and copying graph models. The recipe adds causal motifs and limits node degree. SCMGen 0.10.0 samples 10,000 rows from each fully observed graph. Each variable is a weighted sum of its parents plus Gaussian noise. Graph generation uses seed 0. Each benchmark setting schedules five fits with seeds 0–4 on the same saved observations.
+
+The CPU results ZIP contains the inputs used for the CPU runs. Inside it, look for `cases/scaling_mixed_n<N>_seed0/`, where `<N>` is the number of nodes. For 10, 50, 100 and 500 nodes, the case folders are under `comparison/inputs/frozen/datasets/`. For 150 and 250 nodes, they are under `comparison/inputs/n150/` and `comparison/inputs/n250/`, respectively. [Download the CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip)
+
+In each case folder, `data.npy` and `data.csv` are the observations, `column-order.npy` records their variable order, and `adjacency.npy` is the generating DAG. The `truth_cpdag.json` and `truth_pag.json` files contain the reference graphs. The generator settings and serialized model are in `recipe.json` and `scm.json`. Each input directory also contains a manifest with the file checksums.
+
 ## Run selected experiments and collect metrics
 
 The current study uses five 100-node layered graphs (seeds 0–4), each with 10,000 observations. The one-worker baseline has 110 fits. The parallel sweep has 665 fits across 32, 24, 16, 12, 8, 4 and 2 workers. The default timeout is **30 minutes per fit**.
