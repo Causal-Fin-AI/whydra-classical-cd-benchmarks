@@ -18,6 +18,8 @@ datasets/
 *.aux
 *.bbl
 *.blg
+*.fdb_latexmk
+*.fls
 *.toc
 *.out
 *.pdf
