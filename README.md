@@ -4,7 +4,7 @@ Compare Whydra and other causal discovery libraries on the same data. Each attem
 
 New builds use [Whydra v0.2.0](https://github.com/sb-ai-lab/Whydra/releases/tag/v0.2.0) and [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108), both pinned by source revision and archive checksum. The collector covers all 27 rows of the metric specification, including scalar `sid_whydra` for CPDAG and PAG. [Metric coverage and interpretation](benchmarking/synthetic/README.md#interpret-collected-metrics)
 
-The [Table II CPU comparison](benchmarking/synthetic/README.md#run-the-table-ii-cpu-comparison) covers 32 library–algorithm combinations on the five mixed graph sizes in the comparison sheet.
+The earlier [five-size CPU comparison](benchmarking/synthetic/README.md#run-the-table-ii-cpu-comparison) covers 32 library–algorithm combinations.
 
 ## ICDE demo results
 
@@ -14,7 +14,7 @@ The CUDA release provides the combined reproduction package for both final paper
 
 ### ICDE demo input data
 
-The benchmark uses six synthetic directed acyclic graphs (DAGs), one each at 10, 50, 100, 150, 250 and 500 nodes. Each DAG combines five regions generated with Erdős–Rényi, scale-free, block, layered and copying graph models. The recipe adds causal motifs and limits node degree. SCMGen 0.10.0 samples 10,000 rows from each fully observed graph. Each variable is a weighted sum of its parents plus Gaussian noise. Graph generation uses seed 0. Each benchmark setting schedules five fits with seeds 0–4 on the same saved observations.
+The benchmark uses six synthetic directed acyclic graphs (DAGs), one each at 10, 50, 100, 150, 250 and 500 nodes. Each DAG combines five regions generated with Erdős–Rényi, scale-free, block, layered and copying graph models. The recipe adds causal motifs and limits node degree. SCMGen 0.10.0 sampled 10,000 rows from each fully observed graph. Each variable is a weighted sum of its parents plus Gaussian noise. Graph generation uses seed 0. Each benchmark setting schedules five fits with seeds 0–4 on the same saved observations.
 
 The CPU results ZIP contains the inputs used for the CPU runs. Inside it, look for `cases/scaling_mixed_n<N>_seed0/`, where `<N>` is the number of nodes. For 10, 50, 100 and 500 nodes, the case folders are under `comparison/inputs/frozen/datasets/`. For 150 and 250 nodes, they are under `comparison/inputs/n150/` and `comparison/inputs/n250/`, respectively. [Download the CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip)
 
@@ -22,7 +22,7 @@ In each case folder, `data.npy` and `data.csv` are the observations, `column-ord
 
 ## Run selected experiments and collect metrics
 
-The current study uses five 100-node layered graphs (seeds 0–4), each with 10,000 observations. The one-worker baseline has 110 fits. The parallel sweep has 665 fits across 32, 24, 16, 12, 8, 4 and 2 workers. The default timeout is **30 minutes per fit**.
+The following commands run the earlier study on five 100-node layered graphs (seeds 0–4), each with 10,000 observations. The one-worker baseline has 110 fits. The parallel sweep has 665 fits across 32, 24, 16, 12, 8, 4 and 2 workers. The default timeout is **30 minutes per fit**.
 
 ### 1. Set up the machine
 
@@ -135,7 +135,7 @@ For a partial sweep, the report counts the settings requested across its launch 
 | Metrics directory → `scaling.csv` | Worker speedups and memory growth for comparable runs |
 | Metrics directory → `metrics.json` | Graph audits, failure rates, coverage and summaries across independent input graphs |
 
-## Review the two demo-paper figures
+## Earlier two-figure demo
 
 The [reviewer edition](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) contains the figure PDFs, paper source and frozen inputs. From a clone of this repository, two commands verify every printed ratio using only Python 3.
 
