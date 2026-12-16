@@ -12,14 +12,6 @@
       "sha256": "04b8e81a59a92ee065fd9778361b0408bb057047b37b62e433f20db631d4ea7b"
     },
     {
-      "name": "scmgen",
-      "repository": "Causal-Fin-AI/scmgen",
-      "revision": "972c3c87b3ee473f9dcf3029889061593a04a358",
-      "file": "scmgen-972c3c87b3ee473f9dcf3029889061593a04a358.tar.gz",
-      "private": true,
-      "sha256": "e258c623459a2171bd8d3fcf3f30e662d9bbd1fb8c5de25b4d77670a52a6ab92"
-    },
-    {
       "name": "pywhy-graphs",
       "repository": "py-why/pywhy-graphs",
       "revision": "4b0b061de4d14bb677d6916f5d0fc242b8a32df9",

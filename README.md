@@ -73,7 +73,7 @@ On a prepared machine, point these variables at the work directory, the extracte
 <details>
 <summary>First installation on a new machine</summary>
 
-Install Git, Docker, uv 0.12.1, a C++ compiler and GitHub CLI. Sign in with an account that can read the benchmark, metrics and SCMGen repositories; the Whydra release is public. Run this once on an internet-connected host from a clean, committed checkout to download the frozen inputs and install both Python environments and the worker image.
+Install Git, Docker, uv 0.12.1, a C++ compiler and GitHub CLI. Sign in with an account that can read the benchmark and metrics repositories. Whydra v0.2.0 includes `whydra.scmgen`. Run this once on an internet-connected host from a clean, committed checkout to download the frozen inputs and install both Python environments and the worker image.
 
 ```bash
 bash "$bench/prepare.sh" "$WHYDRA_WORK"
@@ -189,7 +189,7 @@ cd studies/2026-11-classical-cpu
 python3 reproduce/figures.py
 ```
 
-This uses the checked-in measurements and runs locally. To rerun fits, see the [runner setup and smoke run](benchmarking/synthetic/README.md). The pinned Whydra and SCMGen source archives require access to those repositories; rebuilding the figures does not.
+This uses the checked-in measurements and runs locally. To rerun fits, see the [runner setup and smoke run](benchmarking/synthetic/README.md).
 
 </details>
 

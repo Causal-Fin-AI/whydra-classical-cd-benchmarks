@@ -22,7 +22,6 @@
       "causality-lab"
     ],
     "core": [
-      "scmgen",
       "whydra"
     ],
     "whydra": [

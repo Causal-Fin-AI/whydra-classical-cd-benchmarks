@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from generate import generate_case, make_arrays, mixed_graph, validate_case
 
-pytest.importorskip('scmgen')
+scmgen = pytest.importorskip('whydra.scmgen')
 
 
 def spec(n=10, hidden=0):
@@ -57,6 +57,7 @@ def test_latents_remain_in_complete_dag():
 def test_generator_seeds_are_repeatable_and_independent():
     a = make_arrays(spec())
     b = make_arrays(spec())
+    assert json.loads(a[-1])['scmgen_version'] == scmgen.__version__
     assert np.array_equal(a[0], b[0])
     assert np.array_equal(a[1], b[1])
     changed = spec(); changed['seed'] += 1

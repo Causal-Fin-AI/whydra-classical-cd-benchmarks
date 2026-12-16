@@ -21,7 +21,8 @@ import psutil
 
 from graphs import canonical_graph, dag_truth
 
-SCMGEN_COMMIT = '972c3c87b3ee473f9dcf3029889061593a04a358'
+SCMGEN_COMMIT = next(p['revision'] for p in json.loads(
+    (Path(__file__).parent / 'env/sources.json').read_text())['packages'] if p['name'] == 'whydra')
 FAMILIES = ('er', 'scale_free', 'blocks', 'layered', 'copying')
 
 
@@ -37,7 +38,7 @@ def write_json(path, value):
 
 
 def graph_config(n, family, parents=2, cap=4, adjacency=None):
-    from scmgen import GraphConfig
+    from whydra.scmgen import GraphConfig
     density = min(1., 2 * parents / max(1, n - 1))
     blocks = min(4, n)
     sizes = np.bincount(np.arange(n) % blocks)
@@ -56,7 +57,7 @@ def mixed_graph(n, rng, parents=2, cap=4, degree_cap=12):
     Small regions cannot express every pattern. Global motifs fit at n>=10;
     metadata describes this constructed mixture, not a pure distribution draw.
     """
-    from scmgen import sample_graph
+    from whydra.scmgen import sample_graph
     if n < 10:
         raise ValueError('mixed graphs need at least 10 observed variables')
     a, protected = np.zeros((n, n), np.int8), np.zeros((n, n), bool)
@@ -151,8 +152,8 @@ def case_specs(config, suites):
 
 
 def make_arrays(spec):
-    from scmgen import MechanismConfig, ScenarioConfig, TauConfig, sample_graph, sample_scm
-    from scmgen.scm import clear_cache
+    from whydra.scmgen import MechanismConfig, ScenarioConfig, TauConfig, sample_graph, sample_scm
+    from whydra.scmgen.scm import clear_cache
     family_code = int.from_bytes(hashlib.sha256(spec['family'].encode()).digest()[:4], 'little')
     values = np.random.SeedSequence([spec['seed'], spec['variables'], family_code]).generate_state(4)
     seeds = dict(zip(('graph', 'coefficient', 'sample', 'column'), map(int, values)))
@@ -257,7 +258,7 @@ def generate_case(root, spec, timeout, memory_gb=4, pag_python=None):
         raise ValueError('case escapes collection root')
     if case.exists():
         recipe = json.loads((case / 'recipe.json').read_text())
-        if recipe['spec'] != spec:
+        if recipe['spec'] != spec or recipe.get('scmgen_commit') != SCMGEN_COMMIT:
             raise ValueError(f'case recipe changed: {spec["id"]}')
         validate_case(case, replay=False)
     else:
@@ -344,7 +345,7 @@ def validate_case(case, replay=False, *, portable=False):
             if set(truth['nodes']) != set(recipe['nodes']):
                 raise ValueError('truth node alignment failed')
     if replay or portable:
-        from scmgen import SCM
+        from whydra.scmgen import SCM
         model = SCM.from_json((case / 'scm.json').read_text())
         regenerated = model.sample(len(data), recipe['seeds']['sample']).x.to_numpy()[:, order]
         # Decimal exchange must round-trip independently of the NPY input.
@@ -418,7 +419,9 @@ def main():
     root.mkdir(parents=True, exist_ok=True)
     if shutil.disk_usage(root).free < 1024 ** 3:
         raise ValueError('less than 1 GiB free disk space')
-    versions = {name: importlib.metadata.version(name) for name in ('numpy', 'networkx', 'causal-learn', 'scmgen')}
+    from whydra import scmgen
+    versions = {name: importlib.metadata.version(name) for name in ('numpy', 'networkx', 'causal-learn')}
+    versions['scmgen'] = scmgen.__version__
     manifest = dict(schema_version=1, config=config, generator=dict(scmgen_commit=SCMGEN_COMMIT,
                     source_sha256=sha(Path(__file__)), graph_code_sha256=sha(Path(__file__).with_name('graphs.py')),
                       pag_code_sha256=sha(Path(__file__).with_name('pag_truth.py')),
