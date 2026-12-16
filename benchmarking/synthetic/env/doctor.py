@@ -11,7 +11,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parent
 NATIVE_FISHER = 'whydra.algorithms.graph_core._fisher_native'
-MODULES = {'core': ['numpy', 'scmgen', 'causallearn', 'psutil', NATIVE_FISHER], 'whydra': ['whydra', NATIVE_FISHER],
+MODULES = {'core': ['numpy', 'whydra.scmgen', 'causallearn', 'psutil', NATIVE_FISHER], 'whydra': ['whydra', NATIVE_FISHER],
            'tigramite': ['tigramite.pcmci', 'tigramite.independence_tests.parcorr'],
            'causality-lab': ['causal_discovery_algs', 'causal_discovery_utils.cond_indep_tests', 'graphical_models'],
            'causal-learn': ['causallearn'], 'pgmpy': ['pgmpy'], 'gcastle': ['castle.algorithms'],

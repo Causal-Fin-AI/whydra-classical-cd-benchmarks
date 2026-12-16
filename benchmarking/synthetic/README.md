@@ -8,7 +8,7 @@ The runner reads a frozen dataset manifest and a JSON recipe listing algorithms,
 
 This example uses the same 10-node layered input for Whydra and causal-learn, one worker each, with 1,000 observations. It is a functionality check. The paper studies used 10,000 observations and separate recipes.
 
-Use a Linux x86-64 machine with at least two available vCPUs, Docker, Git, GitHub CLI, uv 0.12.1 and a C++ toolchain for the host coordinator. The pinned SCMGen revision requires GitHub read access when fetching sources; Whydra v0.2.0 is public. Their code and the resulting worker image belong in local storage. To reproduce plots from the checked-in measurements, use the repository's study instructions; those do not require access to these sources.
+Use a Linux x86-64 machine with at least two available vCPUs, Docker, Git, GitHub CLI, uv 0.12.1 and a C++ toolchain for the host coordinator. Whydra v0.2.0 includes `whydra.scmgen`. Keep the source code and worker image in local storage. Rebuilding plots from the checked-in measurements requires no source downloads.
 
 Run from the checkout root. Set a separate workspace for the generated data and fits.
 
