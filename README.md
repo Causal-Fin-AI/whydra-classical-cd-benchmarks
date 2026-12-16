@@ -172,4 +172,4 @@ The runner was extracted from [whydra-experiments at the revision used for the s
 
 ## License
 
-The original benchmark code and documentation in this repository are licensed under the [Apache License, Version 2.0](LICENSE). Third-party components retain their own licenses.
+Original benchmark code and documentation are licensed under [Apache 2.0](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for software included in the releases.
