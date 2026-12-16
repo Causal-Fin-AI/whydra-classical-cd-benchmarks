@@ -1,6 +1,46 @@
 # Running a classical causal discovery experiment
 
-For selectable experiment groups, the 30-minute fit limit and the independent metrics collector, use the [repository launch guide](../../README.md#run-selected-experiments-and-collect-metrics).
+For both paper tables, start with the [ICDE demo results](../../README.md#icde-demo-results). The runner below uses saved observations to measure new fits.
+
+## Rerun a Table II cell
+
+This example reruns **Whydra PC at 10 nodes with two workers**. Table II displays **0.541 s** for this setting. New timings depend on the machine.
+
+Extract the [CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip) so that `$HOME/icde-cpu/comparison/` exists. From the repository root on Linux x86-64 with two available CPUs, Docker, uv 0.12.1, Git, GitHub CLI and a C++ toolchain, prepare the Whydra 0.2.0 worker.
+
+```sh
+bench=benchmarking/synthetic
+work="$(mktemp -d)"
+image=whydra-classical:local
+sh "$bench/env/build.sh" "$image"
+uv run --no-project --python 3.12.12 "$bench/env/install.py" \
+    --assets "$bench/vendor" --prefix "$work/venvs" --only core
+```
+
+The five fits completed in the initial 30-minute phase. This recipe uses the settings from `comparison/30m/manifest.json`, including the two-worker limit and seeds 0–4.
+
+```sh
+cat > "$work/pc.json" <<'JSON'
+{
+  "datasets": ["scaling_mixed_n10_seed0"], "jobs": [2], "repeat_seeds": [0, 1, 2, 3, 4],
+  "capture_native_graph": true,
+  "libraries": {"whydra": {"algorithms": ["PC"],
+    "parameters": {"ci_test": "fisherz", "alpha": 0.05, "max_cond_vars": null}}},
+  "limits": {"cpu_budget": 2, "timeout_seconds": 1800, "memory_bytes": 54760833024,
+    "minimum_available_ram_bytes": 2147483648, "minimum_disk_free_bytes": 5368709120,
+    "sample_seconds": 0.5, "pids": 2048}
+}
+JSON
+"$work/venvs/core/bin/python" "$bench/run.py" --config "$work/pc.json" \
+    --data "$HOME/icde-cpu/comparison/inputs/frozen/datasets" \
+    --runtime docker --image "$image" --output "$work/fits"
+```
+
+Append `--dry-run` to the last command to check the plan before launching. Expect five fits on one dataset with 10,000 rows. After the run, take the median of `result.wall_seconds` across the five `$work/fits/settings/*/record.json` files.
+
+## Optional launch examples
+
+For layered graphs, selectable experiment groups and metric collection, use the [Docker and Slurm guide](../../README.md#run-selected-experiments-and-collect-metrics).
 
 The runner reads a frozen dataset manifest and a JSON recipe listing algorithms, libraries, seeds, worker counts and resource limits. It starts one isolated fit at a time and writes a record for every attempt. A failed fit or timeout is recorded before the next setting starts.
 
@@ -37,9 +77,9 @@ The dry run should list two planned fits. Inspect `$work/fits/progress.json` and
 
 For native smoke testing with pinned environments and Java 21 installed, use `generate.py --config configs/local-smoke-data.json --suites topology --output DATA --pag-python VENVS/tetrad/bin/python` and run `run.py` with `--runtime native --venvs VENVS`. Invoke both scripts with the coordinator interpreter in `VENVS/core/bin/python`; paths in this native example are relative to this directory. The native smoke mode supports up to two workers and a fixed ceiling of 2 GiB per fit. The research recipes use Docker and a memory allowance of 80% of effective capacity.
 
-## Run the Table II CPU comparison
+## Optional five-size comparison
 
-The [Table II recipe](configs/table-ii-cpu.json) schedules all 32 CPU library–algorithm rows in [the comparison sheet](https://docs.google.com/spreadsheets/d/1DzMJexUpM4_LWInx7O5qUIeppbF1-Cdqu1jCUmGkPno/edit?gid=0#gid=0). It uses the seed-zero mixed SCMGen graphs with 10, 50, 100, 250 and 500 variables, 10,000 observations, Fisher-Z at α = 0.05, and a 300-second timeout. The worker grid is 1, 2, 4, 8, 12, 16 and 32 where the library supports parallel search. Sequential methods run once per input. The sheet's bnlearn row uses the R package.
+This [five-size recipe](configs/table-ii-cpu.json) schedules all 32 CPU library–algorithm rows in [the comparison sheet](https://docs.google.com/spreadsheets/d/1DzMJexUpM4_LWInx7O5qUIeppbF1-Cdqu1jCUmGkPno/edit?gid=0#gid=0). It uses the seed-zero mixed SCMGen graphs with 10, 50, 100, 250 and 500 variables, 10,000 observations, Fisher-Z at α = 0.05, and a 300-second timeout. The worker grid is 1, 2, 4, 8, 12, 16 and 32 where the library supports parallel search. Sequential methods run once per input. The sheet's bnlearn row uses the R package.
 
 Build the full worker and install the core environment as above. On a host with 32 available logical CPUs, use fresh directories for the inputs and results.
 
