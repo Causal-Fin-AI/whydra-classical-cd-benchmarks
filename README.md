@@ -1,28 +1,52 @@
 # Whydra Classical Causal Discovery Benchmarks
 
-Compare Whydra and other causal discovery libraries on the same data. Each attempt records its outcome and any available timings, memory samples and estimated graph. For a short installation check, run the [three-fit Docker smoke test](#test-docker-locally).
-
-New builds use [Whydra v0.2.0](https://github.com/sb-ai-lab/Whydra/releases/tag/v0.2.0) and [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108), both pinned by source revision and archive checksum. The collector covers all 27 rows of the metric specification, including scalar `sid_whydra` for CPDAG and PAG. [Metric coverage and interpretation](benchmarking/synthetic/README.md#interpret-collected-metrics)
-
-The [Table II CPU comparison](benchmarking/synthetic/README.md#run-the-table-ii-cpu-comparison) covers 32 library–algorithm combinations on the five mixed graph sizes in the comparison sheet.
-
 ## ICDE demo results
 
-The CPU rows in Tables II and III of the ICDE demo use the December 8, 2026 release for the six mixed graph sizes from 10 to 500 nodes. The runs used a dual Intel Xeon 6960P system. The release includes the frozen inputs, per-fit records, hardware and software versions, and timeout policy. The archive's `comparison/rai-v021/report/comment.md` is the combined CPU report. [CPU results release](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/tag/riki-rai-v021-tables-2-4-2026-12-08)
+[Download the ICDE reproduction package](https://github.com/Causal-Fin-AI/whydra-classical-cd-cuda-benchmarks/releases/download/cuda-benchmark-evidence-20261208/whydra-icde-benchmark-reproduction.zip), extract it and open `tables/generated/paper-tables.html` for **Table II (runtime)** and **Table III (peak memory)**. The package covers both CPU and GPU.
 
-The CUDA release provides the combined reproduction package for both final paper tables. It contains the per-fit CSV, regeneration scripts, and rendered tables. [CUDA results release](https://github.com/Causal-Fin-AI/whydra-classical-cd-cuda-benchmarks/releases/tag/cuda-benchmark-evidence-20261208)
+From the extracted directory, rebuild both tables offline with Python 3.9+ (`python3` on some systems).
+
+```sh
+python tables/build_tables.py --out regenerated
+```
+
+Open `regenerated/paper-tables.html`. To verify a measured cell, look up its median and worker count in `regenerated/paper-cells.csv`. Filter `tables/runs.csv` by device, algorithm, library ID (e.g. `whydra`), nodes and workers. The `asset`, `source` and `setting_id` columns identify the original records. See `tables/README.md` to rebuild from the raw archives.
+
+## CPU setup for the paper
+
+We used **one mixed graph at each of 10, 50, 100, 150, 250 and 500 nodes**. SCMGen 0.10.0 sampled 10,000 fully observed rows per graph from a linear Gaussian model. Each graph combines Erdős–Rényi, scale-free, block, layered and copying regions, with added causal motifs and bounded node degrees. We fixed the graph seed at 0 and scheduled five fits per setting (seeds 0–4) on the same observations. We used Fisher–Z tests at α = 0.05 with unrestricted conditioning depth.
+
+The CPU runs used Linux on two Intel Xeon 6960P processors, with one logical CPU per worker. We compared PC, FCI, RFCI and RAI.
+
+| Paper result | CPU measurement |
+| --- | --- |
+| Table II, seconds | End-to-end wall time from worker startup through cleanup. Take the median of five fits at each worker count, then the fastest median. |
+| Table III, MiB | At 100 and 500 nodes, use 32 requested workers and take the median peak proportional set size (PSS) summed over the process tree. |
+
+Parallel runs used **1, 2, 4, 8, 12 or 16 workers** at 10 and 50 nodes and **32, 64 or 128** at 100–500 nodes. Sequential methods used one worker. The 100-node comparison also includes selected one-worker baselines. Gray entries flag a directed cycle in at least one fit. TMO marks a measured or inferred three-hour timeout.
 
 ### ICDE demo input data
 
-The benchmark uses six synthetic directed acyclic graphs (DAGs), one each at 10, 50, 100, 150, 250 and 500 nodes. Each DAG combines five regions generated with Erdős–Rényi, scale-free, block, layered and copying graph models. The recipe adds causal motifs and limits node degree. SCMGen 0.10.0 samples 10,000 rows from each fully observed graph. Each variable is a weighted sum of its parents plus Gaussian noise. Graph generation uses seed 0. Each benchmark setting schedules five fits with seeds 0–4 on the same saved observations.
-
-The CPU results ZIP contains the inputs used for the CPU runs. Inside it, look for `cases/scaling_mixed_n<N>_seed0/`, where `<N>` is the number of nodes. For 10, 50, 100 and 500 nodes, the case folders are under `comparison/inputs/frozen/datasets/`. For 150 and 250 nodes, they are under `comparison/inputs/n150/` and `comparison/inputs/n250/`, respectively. [Download the CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip)
+[Download the CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip). Under `comparison/inputs/`, open `frozen/datasets/` for 10, 50, 100 and 500 nodes, `n150/` for 150 or `n250/` for 250. Each contains a manifest and `cases/scaling_mixed_n<N>_seed0/`.
 
 In each case folder, `data.npy` and `data.csv` are the observations, `column-order.npy` records their variable order, and `adjacency.npy` is the generating DAG. The `truth_cpdag.json` and `truth_pag.json` files contain the reference graphs. The generator settings and serialized model are in `recipe.json` and `scm.json`. Each input directory also contains a manifest with the file checksums.
 
-## Run selected experiments and collect metrics
+### Rerun CPU fits
 
-The current study uses five 100-node layered graphs (seeds 0–4), each with 10,000 observations. The one-worker baseline has 110 fits. The parallel sweep has 665 fits across 32, 24, 16, 12, 8, 4 and 2 workers. The default timeout is **30 minutes per fit**.
+The [CPU release](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/tag/riki-rai-v021-tables-2-4-2026-12-08) lists the versions and run directories. The paper uses completed fits from the initial 30-minute runs and three-hour retries for timed-out settings. RAI used the warning patch on Whydra 0.2.0 through 150 nodes and 0.2.1 at 250 and 500 nodes.
+
+[Rerun Whydra PC at 10 nodes with two workers](benchmarking/synthetic/README.md#rerun-a-table-ii-cell) · [GPU runs and logs](https://github.com/Causal-Fin-AI/whydra-classical-cd-cuda-benchmarks/releases/tag/cuda-benchmark-evidence-20261208)
+
+## Optional launches
+
+[Two-fit installation check](benchmarking/synthetic/README.md#run-two-pc-fits-locally) · [Five-size comparison](benchmarking/synthetic/README.md#optional-five-size-comparison)
+
+<details>
+<summary>Docker smoke test and layered graph sweeps on one machine or Slurm</summary>
+
+### Run selected experiments and collect metrics
+
+This example uses five layered graphs (100 nodes, graph seeds 0–4) and a 30-minute default timeout. [Test Docker locally](#test-docker-locally) before launching a sweep.
 
 ### 1. Set up the machine
 
@@ -83,7 +107,7 @@ You can rerun the metrics command on saved fits. To resume discovery, add `--res
 
 ### 2. Run a pilot on one graph
 
-Start with seed 0 and the `fast` group. In the earlier one-worker study, the fast group returned valid graphs in **75 of 90 attempts** across the five layered inputs, including **43 of 45 FCI-family attempts**. All 90 attempts ended within 54 seconds. The four `heavy` settings timed out on all five graphs at the old ten-minute limit. [Recorded attempts](studies/2026-11-classical-cpu/data/stage1/all-settings.csv)
+Start with seed 0 and the `fast` group. [Recorded attempts](studies/2026-11-classical-cpu/data/stage1/all-settings.csv)
 
 ```bash
 bash "$bench/run.sh" single --seed 0 --group fast --resource-profile multi --dry-run
@@ -135,7 +159,12 @@ For a partial sweep, the report counts the settings requested across its launch 
 | Metrics directory → `scaling.csv` | Worker speedups and memory growth for comparable runs |
 | Metrics directory → `metrics.json` | Graph audits, failure rates, coverage and summaries across independent input graphs |
 
-## Review the two demo-paper figures
+</details>
+
+<details>
+<summary>Rebuild figures from previous studies</summary>
+
+### Two-figure demo
 
 The [reviewer edition](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/releases/tag/demo-cpu-review-v1) contains the figure PDFs, paper source and frozen inputs. From a clone of this repository, two commands verify every printed ratio using only Python 3.
 
@@ -144,9 +173,9 @@ git switch --detach demo-cpu-review-v1
 python3 review.py
 ```
 
-For an agent, ask it to run `python3 review.py --json` at this tag and summarize which pairs qualified, who finished sooner and which timings were close. To run 22 actual fits locally, follow the [reviewer guide](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/blob/demo-cpu-review-v1/studies/2026-11-classical-cpu/REVIEW.md). The [local replay results](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/tree/demo-cpu-review-v1/studies/2026-11-classical-cpu/data/local-replay) compare the same inputs on the original machines and on a Mac.
+Use `python3 review.py --json` for machine-readable results. To run 22 actual fits locally, follow the [reviewer guide](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/blob/demo-cpu-review-v1/studies/2026-11-classical-cpu/REVIEW.md). The [local replay results](https://github.com/Causal-Fin-AI/whydra-classical-benchmarks/tree/demo-cpu-review-v1/studies/2026-11-classical-cpu/data/local-replay) compare the same inputs on the original machines and on a Mac.
 
-## Original four-figure edition
+### Four-figure edition
 
 The [first study](studies/2026-11-classical-cpu/) benchmarks PC, RAI, FCI, CFCI, RFCI, GFCI and FCI+. At 100 nodes, it compares one-worker runs across five SCMGen graph families. At 500 nodes, it measures how five layered graphs scale from 8 to 32 requested workers. The study records failed fits and timeouts alongside successful returns.
 
@@ -162,7 +191,11 @@ python3 reproduce/figures.py
 
 This uses the checked-in measurements and runs locally. To rerun fits, see the [runner setup and smoke run](benchmarking/synthetic/README.md). The pinned Whydra and SCMGen source archives require access to those repositories; rebuilding the figures does not.
 
+</details>
+
 ## Track a new experiment
+
+New builds use [Whydra v0.2.0](https://github.com/sb-ai-lab/Whydra/releases/tag/v0.2.0) and [whydra-benchmark-metrics v0.3.0](https://github.com/Causal-Fin-AI/whydra-benchmark-metrics/tree/33b0cedae10ad0df168f867ac66d68d7a4f25108), both pinned by source revision and archive checksum. The collector covers all 27 rows of the metric specification, including scalar `sid_whydra` for CPDAG and PAG. [Metric coverage and interpretation](benchmarking/synthetic/README.md#interpret-collected-metrics)
 
 [Open a study issue](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/issues/new?template=benchmark-study.yml) and add a dated entry to the [study index](studies/README.md). Record the input and result archives there so each study can be traced to its data and measurements.
 
