@@ -2,7 +2,7 @@
 
 | Study | Whydra revision | Design | Status |
 | --- | --- | --- | --- |
-| [ICDE demo CPU results](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/tag/riki-rai-v021-tables-2-4-2026-12-08) | 0.2.0 and 0.2.1, with revisions recorded in the archive | Six mixed graph sizes from 10 to 500 nodes, five fit seeds per setting | Published December 8, 2026 |
+| [CPU benchmark results](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/tag/riki-rai-v021-tables-2-4-2026-12-08) | 0.2.0 and 0.2.1, with revisions recorded in the archive | Six mixed graph sizes from 10 to 500 nodes, five fit seeds per setting | Published December 8, 2026 |
 | [Classical causal discovery on CPUs](2026-11-classical-cpu/) | `fc387a37` | 550 single-worker settings at 100 nodes and 475 parallel settings at 500 nodes | Complete |
 | [Layered 100-node cluster benchmark](2026-11-layered-n100/) | `fc387a37` | Five seeds, one-worker baseline and seven multiprocessing settings | Baseline complete, sweep interrupted |
 

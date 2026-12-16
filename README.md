@@ -1,8 +1,8 @@
 # Whydra Classical Causal Discovery Benchmarks
 
-## ICDE demo results
+## Benchmark results
 
-[Download the ICDE reproduction package](https://github.com/Causal-Fin-AI/whydra-classical-cd-cuda-benchmarks/releases/download/cuda-benchmark-evidence-20261208/whydra-icde-benchmark-reproduction.zip), extract it and open `tables/generated/paper-tables.html` for **Table II (runtime)** and **Table III (peak memory)**. The package covers both CPU and GPU.
+[Download the benchmark reproduction package](https://github.com/Causal-Fin-AI/whydra-classical-cd-cuda-benchmarks/releases/download/cuda-benchmark-evidence-20261208/whydra-benchmark-reproduction.zip), extract it and open `tables/generated/paper-tables.html` for **Table II (runtime)** and **Table III (peak memory)**. The package covers both CPU and GPU.
 
 From the extracted directory, rebuild both tables offline with Python 3.9+ (`python3` on some systems).
 
@@ -25,7 +25,7 @@ The CPU runs used Linux on two Intel Xeon 6960P processors, with one logical CPU
 
 Parallel runs used **1, 2, 4, 8, 12 or 16 workers** at 10 and 50 nodes and **32, 64 or 128** at 100–500 nodes. Sequential methods used one worker. The 100-node comparison also includes selected one-worker baselines. Gray entries flag a directed cycle in at least one fit. TMO marks a measured or inferred three-hour timeout.
 
-### ICDE demo input data
+### Benchmark input data
 
 [Download the CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip). Under `comparison/inputs/`, open `frozen/datasets/` for 10, 50, 100 and 500 nodes, `n150/` for 150 or `n250/` for 250. Each contains a manifest and `cases/scaling_mixed_n<N>_seed0/`.
 

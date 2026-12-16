@@ -1,12 +1,12 @@
 # Running a classical causal discovery experiment
 
-For both paper tables, start with the [ICDE demo results](../../README.md#icde-demo-results). The runner below uses saved observations to measure new fits.
+For both paper tables, start with the [Benchmark results](../../README.md#benchmark-results). The runner below uses saved observations to measure new fits.
 
 ## Rerun a Table II cell
 
 This example reruns **Whydra PC at 10 nodes with two workers**. Table II displays **0.541 s** for this setting. New timings depend on the machine.
 
-Extract the [CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip) so that `$HOME/icde-cpu/comparison/` exists. From the repository root on Linux x86-64 with two available CPUs, Docker, uv 0.12.1, Git, GitHub CLI and a C++ toolchain, prepare the Whydra 0.2.0 worker.
+Extract the [CPU results ZIP](https://github.com/Causal-Fin-AI/whydra-classical-cd-benchmarks/releases/download/riki-rai-v021-tables-2-4-2026-12-08/whydra-riki-comparison-results-2026-12-08.zip) so that `$HOME/whydra-cpu/comparison/` exists. From the repository root on Linux x86-64 with two available CPUs, Docker, uv 0.12.1, Git, GitHub CLI and a C++ toolchain, prepare the Whydra 0.2.0 worker.
 
 ```sh
 bench=benchmarking/synthetic
@@ -32,7 +32,7 @@ cat > "$work/pc.json" <<'JSON'
 }
 JSON
 "$work/venvs/core/bin/python" "$bench/run.py" --config "$work/pc.json" \
-    --data "$HOME/icde-cpu/comparison/inputs/frozen/datasets" \
+    --data "$HOME/whydra-cpu/comparison/inputs/frozen/datasets" \
     --runtime docker --image "$image" --output "$work/fits"
 ```
 
